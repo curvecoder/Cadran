@@ -1,13 +1,13 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 29/11/2026 (release `v1.4.0` publiée). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (release `v1.5.0` publiée). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
-- `main` (poussé sur `origin`) ; dernière release publiée `v1.4.0` (tag sur `e743df4`, https://github.com/curvecoder/Cadran/releases/tag/v1.4.0 : zip Windows, tar.gz Linux, `SHA256SUMS.txt`). Produite par `scripts/package-release.ps1 -Version 1.4.0` puis `gh release create` (pas `publish-github-release.ps1`, qui lit le jeton du gestionnaire d'identifiants Git).
+- `main` (poussé sur `origin`) ; dernière release publiée `v1.5.0` (tag annoté sur `c2d607b`, https://github.com/curvecoder/Cadran/releases/tag/v1.5.0, titre « Cadran v1.5.0 » : zip Windows, tar.gz Linux, `update-cadran.ps1`, `update-cadran.sh`, `SHA256SUMS.txt`). Produite par `scripts/package-release.ps1 -Version 1.5.0` puis `gh release create` (pas `publish-github-release.ps1`, qui lit le jeton du gestionnaire d'identifiants Git), après `verify.ps1` PASSED sur `c2d607b` (38 + 843 + 74 E2E). Binaire `1.5.0+c2d607b`, archives sans `*.db`, `appsettings.Development.json` ni `.sonar-token`. Release précédente : `v1.4.0` (tag sur `e743df4`).
 - Lot livré (29/11) : scripts de mise à jour `scripts/update-cadran.ps1` (Windows : lanceur ou service NSSM) et `scripts/update-cadran.sh` (Linux : service `systemd` ou dossier), §3.4 du guide (4 langues).
   - Dernière release (ou `-Version`/`--version`) via l'API GitHub, contrôle `SHA256SUMS.txt` (BOM et CRLF de PowerShell 5.1 gérés), instantané dans `update-backups/` (3 gardés), redémarrage puis attente d'une réponse HTTP, retour à l'instantané sinon.
-  - `package-release.ps1` écrit `VERSION` dans les deux archives, y copie le script et le joint à la release : effectif à partir de la prochaine release ; une installation 1.4.0 récupère le script depuis `main` (URL dans le guide).
+  - `package-release.ps1` écrit `VERSION` dans les deux archives, y copie le script et le joint à la release : effectif depuis `v1.5.0` ; une installation 1.4.0 récupère le script depuis `main` (URL dans le guide).
   - Tests : Pester `tests/scripts/update-cadran.Tests.ps1` (26, Pester 3.4) et bash `tests/scripts/update-cadran.tests.sh` (33, via WSL), étapes 5b/5c de `verify.ps1` (échoue sans distribution WSL). Essais réels sur l'archive v1.4.0 : lanceur Windows et service `systemd` WSL (mise à jour, déjà à jour, retour arrière), mode dossier Linux ; le mode service NSSM n'a pas été essayé.
-- Côté utilisateur : redéployer la version Linux avec l'archive `v1.4.0` ; renommer les widgets « Épargne nette » existants ou réinitialiser le tableau de bord ; marquer ses catégories d'épargne.
+- Côté utilisateur : installer `v1.5.0` à la main (les scripts de mise à jour servent pour les versions suivantes) ; renommer les widgets « Épargne nette » existants ou réinitialiser le tableau de bord ; marquer ses catégories d'épargne.
 - Guide utilisateur §2.4 (4 langues) réécrit pour les rapports : sélecteur de comptes, Monter/Descendre, marqueur Épargne, pied du TCD. §3.3 du guide et section Linux des README (4 langues) alignés sur la distribution réelle : archive tar.gz seule, plus de binaire autonome.
 - Lot livré (29/11) : rapports.
   - « Épargne nette » renommé « Solde net » (4 langues) : c'est revenus moins dépenses, pas de l'épargne.
