@@ -158,6 +158,33 @@ public sealed class ReportService(
         return true;
     }
 
+    public async Task<bool> ReorderWidgetsAsync(Guid dashboardId, IReadOnlyList<Guid> orderedWidgetIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(orderedWidgetIds);
+
+        // Le filtre global par utilisateur porte sur le tableau de bord : le charger avec ses widgets
+        // écarte d'emblée un tableau de bord étranger.
+        var dashboard = await dbContext.ReportDashboards
+            .Include(d => d.Widgets)
+            .FirstOrDefaultAsync(d => d.Id == dashboardId, cancellationToken).ConfigureAwait(false);
+        if (dashboard is null) return false;
+
+        // Exiger l'ensemble exact des widgets évite qu'une liste partielle ou falsifiée laisse des rangs incohérents.
+        var widgetsById = dashboard.Widgets.ToDictionary(w => w.Id);
+        var isExactSet = orderedWidgetIds.Count == widgetsById.Count
+            && orderedWidgetIds.Distinct().Count() == orderedWidgetIds.Count
+            && orderedWidgetIds.All(widgetsById.ContainsKey);
+        if (!isExactSet) return false;
+
+        for (var i = 0; i < orderedWidgetIds.Count; i++)
+        {
+            widgetsById[orderedWidgetIds[i]].DisplayOrder = i + 1;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
     private static IOrderedEnumerable<ReportWidget> OrderForDisplay(IEnumerable<ReportWidget> widgets)
     {
         return widgets

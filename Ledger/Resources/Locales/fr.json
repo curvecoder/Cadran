@@ -590,6 +590,8 @@
     "ConfirmDeleteWidget": "Voulez-vous supprimer ce widget ?",
     "MoveWidgetUp": "Monter",
     "MoveWidgetDown": "Descendre",
+    "WidgetDragHandleTitle": "Glisser pour déplacer le widget",
+    "WidgetOrderSaveFailed": "Le nouvel ordre des widgets n'a pas pu être enregistré. L'ordre précédent a été rétabli.",
     "WidgetActionsLabel": "Actions du widget {0}",
     "DebitedSoFar": "prélèvements passés",
     "IncomeMinusFixedExpenses": "Revenus ({0}) - Charges fixes ({1})",

@@ -89,7 +89,7 @@ Wenn ein Kassenbon Artikel unterschiedlicher Budgetbereiche umfasst (z. B. Leben
 1. Klicken Sie auf **Widget hinzufügen**, um eine Kennzahlkarte, ein Diagramm oder eine Liste auf dem aktuellen Dashboard zu platzieren.
 2. Die Auswahl **Konten** oben im Dashboard legt die ausgewerteten Konten fest. **Anwenden** gilt nur für die aktuelle Ansicht (die Auswahl zeigt dann **Nicht gespeicherte Auswahl**); **Als Standard speichern** speichert sie für dieses Dashboard. Solange keine Auswahl gespeichert ist, werden nur aktive Girokonten ausgewertet; kein angehaktes Konto bedeutet alle Konten.
 3. Ein Widget kann eigene **Konten des Widgets** haben, die Vorrang vor der Auswahl des Dashboards haben.
-4. Öffnen Sie das Menü eines Widgets und verwenden Sie **Nach oben** oder **Nach unten**, um seine Position im Raster zu ändern.
+4. Ziehen Sie ein Widget am Griff links neben seinem Titel, um seine Position im Raster zu ändern; das funktioniert auf einem Touchscreen auch mit dem Finger. Mit der Tastatur öffnen Sie das Menü des Widgets und verwenden **Nach oben** oder **Nach unten**. Die neue Reihenfolge wird sofort gespeichert, ohne die Seite neu zu laden; schlägt das Speichern fehl, erscheint eine Fehlermeldung und die vorherige Reihenfolge wird wiederhergestellt.
 5. **Nettosaldo** = Einnahmen minus Ausgaben. **Ersparnis** summiert die Buchungen der als Ersparnis markierten Kategorien (eine Belastung ist eine Einzahlung, eine Gutschrift eine Entnahme) auf allen Konten, unabhängig von der Auswahl des Dashboards.
 
 **Eine Kategorie als Ersparnis markieren**

@@ -89,7 +89,7 @@ Abra **Informes y Gráficos** (`/Reports`). La página tiene dos pestañas, **Pa
 1. Haga clic en **Añadir widget** para colocar una tarjeta KPI, un gráfico o una lista en el panel actual.
 2. El selector **Cuentas**, en la parte superior del panel, elige las cuentas analizadas. **Aplicar** usa la selección solo para la vista actual (el selector muestra entonces **Selección no guardada**); **Guardar como predeterminado** la guarda para este panel. Mientras no haya una selección guardada, solo se analizan las cuentas corrientes activas; no marcar ninguna cuenta significa todas las cuentas.
 3. Un widget puede tener sus propias **Cuentas del widget**, que prevalecen sobre la selección del panel.
-4. Abra el menú de un widget y use **Subir** o **Bajar** para cambiar su posición en la cuadrícula.
+4. Arrastre un widget por el asa situada a la izquierda de su título para cambiar su posición en la cuadrícula; el gesto también funciona con el dedo en una pantalla táctil. Con el teclado, abra el menú del widget y use **Subir** o **Bajar**. El nuevo orden se guarda al instante, sin recargar la página; si falla el guardado, aparece un mensaje de error y se recupera el orden anterior.
 5. **Saldo neto** = ingresos menos gastos. **Ahorro** suma las operaciones de las categorías marcadas como ahorro (un cargo es una aportación, un abono una retirada) en todas las cuentas, sea cual sea la selección del panel.
 
 **Marcar una categoría como ahorro**

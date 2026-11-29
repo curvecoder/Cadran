@@ -82,6 +82,18 @@ public interface IReportService
     Task<bool> MoveWidgetAsync(Guid widgetId, WidgetMoveDirection direction, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Applique l'ordre complet des widgets d'un tableau de bord, puis renumérote leur ordre d'affichage à partir de 1.
+    /// </summary>
+    /// <param name="dashboardId">Identifiant du tableau de bord de l'utilisateur courant.</param>
+    /// <param name="orderedWidgetIds">Identifiants de tous les widgets du tableau de bord, dans le nouvel ordre, chacun une seule fois.</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns>
+    /// Vrai si l'ordre a été enregistré ; faux si le tableau de bord est introuvable pour l'utilisateur ou si la liste
+    /// ne correspond pas exactement à ses widgets (identifiant étranger, inconnu, manquant ou répété).
+    /// </returns>
+    Task<bool> ReorderWidgetsAsync(Guid dashboardId, IReadOnlyList<Guid> orderedWidgetIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Calcule les séries de données et métriques pour un widget donné.
     /// </summary>
     /// <param name="widget">Entité du widget à évaluer.</param>

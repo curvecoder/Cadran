@@ -196,6 +196,16 @@ public class IndexModel(
         return RedirectToPage(new { tab = "dashboards", dashboardId });
     }
 
+    public async Task<IActionResult> OnPostReorderWidgetsAsync([FromBody] WidgetOrderRequest? request, CancellationToken cancellationToken = default)
+    {
+        // Appel fetch sans rechargement : la page restaure l'ordre précédent sur tout statut d'échec,
+        // d'où une réponse vide plutôt qu'une redirection PRG.
+        if (request?.WidgetIds is null) return BadRequest();
+
+        var reordered = await reportService.ReorderWidgetsAsync(request.DashboardId, request.WidgetIds, cancellationToken);
+        return reordered ? new NoContentResult() : BadRequest();
+    }
+
     public async Task<IActionResult> OnPostDeleteWidgetAsync(Guid widgetId, Guid dashboardId, CancellationToken cancellationToken = default)
     {
         await reportService.DeleteWidgetAsync(widgetId, cancellationToken);

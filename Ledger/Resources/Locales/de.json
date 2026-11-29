@@ -590,6 +590,8 @@
     "ConfirmDeleteWidget": "Möchten Sie dieses Widget wirklich löschen?",
     "MoveWidgetUp": "Nach oben",
     "MoveWidgetDown": "Nach unten",
+    "WidgetDragHandleTitle": "Ziehen, um das Widget zu verschieben",
+    "WidgetOrderSaveFailed": "Die neue Reihenfolge der Widgets konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.",
     "WidgetActionsLabel": "Aktionen für Widget {0}",
     "DebitedSoFar": "Buchungen abgewickelt",
     "IncomeMinusFixedExpenses": "Einnahmen ({0}) - Fixkosten ({1})",

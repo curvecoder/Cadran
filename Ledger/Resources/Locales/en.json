@@ -590,6 +590,8 @@
     "ConfirmDeleteWidget": "Are you sure you want to delete this widget?",
     "MoveWidgetUp": "Move up",
     "MoveWidgetDown": "Move down",
+    "WidgetDragHandleTitle": "Drag to move the widget",
+    "WidgetOrderSaveFailed": "The new widget order could not be saved. The previous order has been restored.",
     "WidgetActionsLabel": "Actions for widget {0}",
     "DebitedSoFar": "charges processed",
     "IncomeMinusFixedExpenses": "Income ({0}) - Fixed costs ({1})",

@@ -106,6 +106,66 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     }
 
     [Fact]
+    public async Task MoveWidget_WhenMovedUp_SavesOrderWithoutReloadingThePage()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        await reportsPage.MarkCurrentDocumentAsync();
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[2], "Monter");
+
+        // Assert
+        (await reportsPage.IsMarkedDocumentStillLoadedAsync()).Should().BeTrue();
+        var expected = new List<string> { before[0], before[2], before[1] };
+        expected.AddRange(before.Skip(3));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+        await reportsPage.ReloadAsync();
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task MoveWidget_WhenSavingFails_RestoresPreviousOrderAndShowsError()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        await reportsPage.SimulateReorderFailureAsync();
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[1], "Monter");
+
+        // Assert
+        await Expect(reportsPage.WidgetOrderError).ToBeVisibleAsync();
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(before);
+    }
+
+    [Fact]
+    public async Task DragWidget_WhenSecondWidgetIsDroppedFirst_KeepsExactOrderAfterReload()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        before.Should().HaveCountGreaterThan(2);
+
+        // Act
+        await reportsPage.DragWidgetToFrontAsync(before[1]);
+        await reportsPage.ReloadAsync();
+
+        // Assert
+        var expected = new List<string> { before[1], before[0] };
+        expected.AddRange(before.Skip(2));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
+    [Fact]
     public async Task DashboardAccounts_WhenOneAccountIsSavedAsDefault_ExpensesKpiCountsOnlyThatAccount()
     {
         // Arrange

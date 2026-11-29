@@ -89,7 +89,7 @@ Ouvrez **Rapports & Graphiques** (`/Reports`). La page a deux onglets, **Tableau
 1. Cliquez sur **Ajouter un widget** pour placer une vignette, un graphique ou une liste sur le tableau de bord affiché.
 2. Le sélecteur **Comptes**, en tête du tableau de bord, choisit les comptes analysés. **Appliquer** vaut pour l'affichage en cours (le sélecteur indique alors **Sélection non enregistrée**) ; **Enregistrer par défaut** la conserve pour ce tableau de bord. Tant qu'aucune sélection n'est enregistrée, seuls les comptes courants actifs sont analysés ; aucun compte coché signifie tous les comptes.
 3. Un widget peut avoir ses propres **Comptes du widget**, qui priment sur la sélection du tableau de bord.
-4. Ouvrez le menu d'un widget et utilisez **Monter** ou **Descendre** pour changer sa place dans la grille.
+4. Faites glisser un widget par la poignée située à gauche de son titre pour changer sa place dans la grille ; le geste fonctionne aussi au doigt sur un écran tactile. Au clavier, ouvrez le menu du widget et utilisez **Monter** ou **Descendre**. Le nouvel ordre est enregistré aussitôt, sans rechargement de la page ; si l'enregistrement échoue, un message d'erreur s'affiche et l'ordre précédent revient.
 5. **Solde net** = revenus moins dépenses. **Épargne** additionne les opérations des catégories marquées Épargne (un débit est un versement, un crédit un retrait) sur tous les comptes, quelle que soit la sélection du tableau de bord.
 
 **Marquer une catégorie comme épargne**
