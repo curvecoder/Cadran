@@ -82,14 +82,25 @@ Cuando un único recibo o ticket incluye compras pertenecientes a diferentes par
 3. Confirme o ajuste la periodicidad (Mensual, Trimestral, Anual) y el día de cobro previsto.
 4. La métrica **Margen Disponible** (*Safe-to-Spend*) descuenta de forma dinámica los compromisos periódicos pendientes de su saldo actual a medida que avanza el mes.
 
-### 2.4. Generar Tablas Dinámicas (TCD)
-1. Acceda a **Informes > Tabla Dinámica** (`/Reports/Pivot`).
-2. Seleccione sus dimensiones:
-   - **Eje de Filas**: Categorías, Comercios o Cuentas.
-   - **Eje de Columnas**: Mes, Trimestre o Año.
-   - **Valores**: Total Neto, Ingresos, Gastos o Número de Transacciones.
-3. Haga clic en cualquier celda para examinar las transacciones subyacentes en una ventana modal detallada.
-4. Exporte la agregación resultante a CSV en cualquier momento.
+### 2.4. Leer los informes: paneles y tabla dinámica (TCD)
+Abra **Informes y Gráficos** (`/Reports`). La página tiene dos pestañas, **Paneles** y **Tabla Dinámica (TCD)**.
+
+**Paneles**
+1. Haga clic en **Añadir widget** para colocar una tarjeta KPI, un gráfico o una lista en el panel actual.
+2. El selector **Cuentas**, en la parte superior del panel, elige las cuentas analizadas. **Aplicar** usa la selección solo para la vista actual (el selector muestra entonces **Selección no guardada**); **Guardar como predeterminado** la guarda para este panel. Mientras no haya una selección guardada, solo se analizan las cuentas corrientes activas; no marcar ninguna cuenta significa todas las cuentas.
+3. Un widget puede tener sus propias **Cuentas del widget**, que prevalecen sobre la selección del panel.
+4. Abra el menú de un widget y use **Subir** o **Bajar** para cambiar su posición en la cuadrícula.
+5. **Saldo neto** = ingresos menos gastos. **Ahorro** suma las operaciones de las categorías marcadas como ahorro (un cargo es una aportación, un abono una retirada) en todas las cuentas, sea cual sea la selección del panel.
+
+**Marcar una categoría como ahorro**
+En **Categorías**, edite una categoría o subcategoría y active **Ahorro (tarjeta Ahorro de los informes)**. Categorice solo un lado de una transferencia interna; si no, ambos lados se anulan.
+
+**Tabla Dinámica (TCD)**
+1. Elija las dimensiones **Filas (Eje vertical)** y **Columnas (Eje horizontal)** (categorías, comercios, cuentas, periodos), el **Tipo de flujo** y la **Métrica**: **Suma**, **Promedio por operación** o **Número de operaciones**.
+2. Restrinja las cuentas analizadas con **Filtrar cuentas**; sin filtro ni vista predeterminada guardada, se aplica la selección del panel predeterminado.
+3. Con la métrica **Suma**, el pie muestra **Total ingresos**, **Total gastos** (sin el ahorro), **Ahorro** (si lo hay) y el **Saldo** con signo = ingresos - gastos - ahorro, por columna, en total y como media mensual. Cada porcentaje se calcula sobre el total de su sentido.
+4. Con la métrica **Promedio por operación**, el pie muestra el importe medio de un ingreso, de un gasto y de una operación de ahorro, sin saldo.
+5. Haga clic en una celda para ver las operaciones que la componen, y use **Exportar a CSV** en cualquier momento.
 
 ---
 

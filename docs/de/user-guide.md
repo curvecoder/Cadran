@@ -82,14 +82,25 @@ Wenn ein Kassenbon Artikel unterschiedlicher Budgetbereiche umfasst (z. B. Leben
 3. Bestätigen oder korrigieren Sie die Abbuchungsfrequenz (Monatlich, Quartalsweise, Jährlich) und den Fälligkeitstag.
 4. Das **Verfügbare Budget** (*Safe-to-Spend*) zieht ausstehende Fixkosten im Laufe des Monats dynamisch von Ihrem aktuellen Saldo ab.
 
-### 2.4. Dynamische Pivot-Tabellen (TCD) erstellen
-1. Wechseln Sie zu **Berichte > Pivot-Tabelle** (`/Reports/Pivot`).
-2. Wählen Sie Ihre Dimensionen:
-   - **Zeilenachse**: Kategorien, Zahlungsempfänger oder Konten.
-   - **Spaltenachse**: Monat, Quartal oder Jahr.
-   - **Werte**: Nettosumme, Einnahmen, Ausgaben oder Transaktionsanzahl.
-3. Klicken Sie auf eine beliebige Zelle, um die zugrunde liegenden Einzelbuchungen im Detailmodal zu prüfen.
-4. Exportieren Sie die Auswertung jederzeit nach CSV.
+### 2.4. Berichte lesen: Dashboards und Pivot-Tabelle (TCD)
+Öffnen Sie **Berichte & Grafiken** (`/Reports`). Die Seite hat zwei Registerkarten, **Dashboards** und **Pivot-Tabelle**.
+
+**Dashboards**
+1. Klicken Sie auf **Widget hinzufügen**, um eine Kennzahlkarte, ein Diagramm oder eine Liste auf dem aktuellen Dashboard zu platzieren.
+2. Die Auswahl **Konten** oben im Dashboard legt die ausgewerteten Konten fest. **Anwenden** gilt nur für die aktuelle Ansicht (die Auswahl zeigt dann **Nicht gespeicherte Auswahl**); **Als Standard speichern** speichert sie für dieses Dashboard. Solange keine Auswahl gespeichert ist, werden nur aktive Girokonten ausgewertet; kein angehaktes Konto bedeutet alle Konten.
+3. Ein Widget kann eigene **Konten des Widgets** haben, die Vorrang vor der Auswahl des Dashboards haben.
+4. Öffnen Sie das Menü eines Widgets und verwenden Sie **Nach oben** oder **Nach unten**, um seine Position im Raster zu ändern.
+5. **Nettosaldo** = Einnahmen minus Ausgaben. **Ersparnis** summiert die Buchungen der als Ersparnis markierten Kategorien (eine Belastung ist eine Einzahlung, eine Gutschrift eine Entnahme) auf allen Konten, unabhängig von der Auswahl des Dashboards.
+
+**Eine Kategorie als Ersparnis markieren**
+Bearbeiten Sie unter **Kategorien** eine Kategorie oder Unterkategorie und aktivieren Sie **Ersparnis (Karte Ersparnis in Berichten)**. Kategorisieren Sie nur eine Seite einer internen Überweisung, sonst heben sich beide Seiten auf.
+
+**Pivot-Tabelle (TCD)**
+1. Wählen Sie die Dimensionen **Zeilen (Vertikale Achse)** und **Spalten (Horizontale Achse)** (Kategorien, Händler, Konten, Zeiträume), den **Zahlungsfluss** und die **Kennzahl**: **Summe**, **Durchschnitt pro Buchung** oder **Anzahl der Buchungen**.
+2. Schränken Sie die ausgewerteten Konten mit **Konten filtern** ein; ohne Filter und ohne gespeicherte Standardansicht gilt die Auswahl des Standard-Dashboards.
+3. Bei der Kennzahl **Summe** zeigt die Fußzeile **Summe Einnahmen**, **Summe Ausgaben** (ohne Ersparnisse), **Ersparnisse** (falls vorhanden) und den vorzeichenbehafteten **Saldo** = Einnahmen - Ausgaben - Ersparnisse, je Spalte, insgesamt und als Monatsdurchschnitt. Jeder Anteil (%) bezieht sich auf die Summe seiner Richtung.
+4. Bei der Kennzahl **Durchschnitt pro Buchung** zeigt die Fußzeile den durchschnittlichen Betrag einer Einnahme, einer Ausgabe und einer Sparbuchung, ohne Saldo.
+5. Klicken Sie auf eine Zelle, um die zugrunde liegenden Buchungen zu sehen, und verwenden Sie jederzeit **Als CSV exportieren**.
 
 ---
 

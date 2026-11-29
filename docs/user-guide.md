@@ -82,14 +82,25 @@ When a single store receipt contains items that belong to different budget bucke
 3. Confirm or adjust payment frequency (Monthly, Quarterly, Annual) and expected due day.
 4. The **Safe-to-Spend** metric dynamically deducts pending recurring obligations from your current balance as the month progresses.
 
-### 2.4. Generating Dynamic Pivot Tables (TCD)
-1. Go to **Reports > Pivot Table** (`/Reports/Pivot`).
-2. Select your dimensions:
-   - **Row Axis**: Categories, Merchants, or Accounts.
-   - **Column Axis**: Month, Quarter, or Year.
-   - **Values**: Net Total, Inflow, Outflow, or Transaction Count.
-3. Click any cell to inspect the underlying transactions in a drill-down modal.
-4. Export the resulting aggregation to CSV at any time.
+### 2.4. Reading Reports: Dashboards and Pivot Table (TCD)
+Open **Reports & Charts** (`/Reports`). The page has two tabs, **Dashboards** and **Pivot Table (TCD)**.
+
+**Dashboards**
+1. Click **Add widget** to place a KPI card, a chart or a list on the current dashboard.
+2. Use the **Accounts** selector at the top of the dashboard to choose the analysed accounts. **Apply** uses the selection for the current view only (the selector then shows **Unsaved selection**); **Save as default** stores it for this dashboard. Until a selection is saved, only active checking accounts are analysed; ticking no account means all accounts.
+3. A widget can carry its own **Widget accounts**, which take precedence over the dashboard selection.
+4. Open a widget's menu and use **Move up** or **Move down** to change its position in the grid.
+5. **Net balance** is income minus expenses. **Savings** sums the transactions of the categories marked as savings (a debit is a deposit, a credit a withdrawal) on all accounts, whatever the dashboard selection.
+
+**Marking a category as savings**
+In **Categories**, edit a category or subcategory and switch on **Savings (Savings card in reports)**. Categorize only one side of an internal transfer, otherwise both sides cancel out.
+
+**Pivot Table (TCD)**
+1. Choose the **Rows (Vertical axis)** and **Columns (Horizontal axis)** dimensions (categories, merchants, bank accounts, periods), the **Flow type** and the **Metric**: **Sum**, **Average per transaction** or **Transaction count**.
+2. Narrow the analysed accounts with **Filter accounts**; without a filter or a saved default view, the selection of the default dashboard is applied.
+3. With the **Sum** metric, the footer shows **Total income**, **Total expenses** (excluding savings), **Savings** (when there is any) and the signed **Balance** = income - expenses - savings, per column, in total and as a monthly average. Each share (%) is relative to the total of its own direction.
+4. With the **Average per transaction** metric, the footer shows the average income, expense and savings transaction, without a balance.
+5. Click any cell to inspect the underlying transactions, and use **Export to CSV** at any time.
 
 ---
 

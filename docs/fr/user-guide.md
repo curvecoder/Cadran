@@ -82,14 +82,25 @@ Lorsqu'un ticket de caisse comporte des achats relevant de postes budgétaires d
 3. Confirmez ou ajustez la fréquence de prélèvement (Mensuelle, Trimestrielle, Annuelle) et le jour prévu.
 4. L'indicateur **Reste à Vivre** (*Safe-to-Spend*) déduit dynamiquement de votre solde courant les engagements récurrents à venir jusqu'au prochain revenu prévu.
 
-### 2.4. Générer des Tableaux Croisés Dynamiques (TCD)
-1. Rendez-vous dans **Rapports > Tableau Croisé Dynamique** (`/Reports/Pivot`).
-2. Sélectionnez vos axes :
-   - **Axe des Lignes** : Catégories, Tiers ou Comptes.
-   - **Axe des Colonnes** : Mois, Trimestre ou Année.
-   - **Valeurs** : Total Net, Entrées, Sorties ou Nombre d'écritures.
-3. Cliquez sur n'importe quelle cellule pour explorer les transactions sous-jacentes dans une fenêtre modale d'inspection.
-4. Exportez l'agrégation résultante au format CSV à tout moment.
+### 2.4. Lire les rapports : tableaux de bord et tableau croisé dynamique (TCD)
+Ouvrez **Rapports & Graphiques** (`/Reports`). La page a deux onglets, **Tableaux de bord** et **Tableau croisé dynamique (TCD)**.
+
+**Tableaux de bord**
+1. Cliquez sur **Ajouter un widget** pour placer une vignette, un graphique ou une liste sur le tableau de bord affiché.
+2. Le sélecteur **Comptes**, en tête du tableau de bord, choisit les comptes analysés. **Appliquer** vaut pour l'affichage en cours (le sélecteur indique alors **Sélection non enregistrée**) ; **Enregistrer par défaut** la conserve pour ce tableau de bord. Tant qu'aucune sélection n'est enregistrée, seuls les comptes courants actifs sont analysés ; aucun compte coché signifie tous les comptes.
+3. Un widget peut avoir ses propres **Comptes du widget**, qui priment sur la sélection du tableau de bord.
+4. Ouvrez le menu d'un widget et utilisez **Monter** ou **Descendre** pour changer sa place dans la grille.
+5. **Solde net** = revenus moins dépenses. **Épargne** additionne les opérations des catégories marquées Épargne (un débit est un versement, un crédit un retrait) sur tous les comptes, quelle que soit la sélection du tableau de bord.
+
+**Marquer une catégorie comme épargne**
+Dans **Catégories**, modifiez une catégorie ou une sous-catégorie et activez **Épargne (vignette Épargne des rapports)**. Ne catégorisez qu'un côté d'un virement interne : sinon, les deux côtés s'annulent.
+
+**Tableau croisé dynamique (TCD)**
+1. Choisissez les dimensions **Lignes (Axe vertical)** et **Colonnes (Axe horizontal)** (catégories, commerçants, comptes, périodes), la **Nature du flux** et la **Métrique** : **Somme**, **Moyenne par opération** ou **Nombre d'opérations**.
+2. Restreignez les comptes analysés avec **Filtrer les comptes** ; sans filtre ni vue par défaut enregistrée, la sélection du tableau de bord par défaut s'applique.
+3. En métrique **Somme**, le pied affiche **Total revenus**, **Total dépenses** (hors épargne), **Épargne** (s'il y en a) et le **Solde** signé = revenus - dépenses - épargne, par colonne, au total et en moyenne mensuelle. Chaque part (%) est rapportée au total de son sens.
+4. En métrique **Moyenne par opération**, le pied affiche le montant moyen d'un revenu, d'une dépense et d'une opération d'épargne, sans solde.
+5. Cliquez sur une cellule pour voir les opérations qui la composent, et utilisez **Exporter en CSV** à tout moment.
 
 ---
 
