@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
+using Ledger.Features.Categories.Entities;
 using Ledger.Features.Recurring.Services;
 using Ledger.Features.Reports.Entities;
 using Ledger.Features.Reports.Services;
@@ -72,61 +73,79 @@ public sealed class ReportServiceSavingsTests : IDisposable
     }
 
     [Fact]
-    public async Task ComputeWidgetDataAsync_WhenKpiSavingsAccounts_SumsNetFlowOfSavingsAndInvestmentAccountsOnly()
+    public async Task ComputeWidgetDataAsync_WhenKpiSavingsAccounts_SumsDebitsMinusCreditsOfSavingsMarkedCategoriesOnly()
     {
         // Arrange
         var checking = AddAccount("Compte courant", AccountType.Checking);
         var livret = AddAccount("Livret A", AccountType.LivretA);
-        var lifeInsurance = AddAccount("Assurance-vie", AccountType.Checking, AccountCategoryGroup.Investment);
-        var reclassifiedAsLiquid = AddAccount("Livret reclassé", AccountType.Savings, AccountCategoryGroup.Liquid);
+        var salary = AddCategory("Salaire", isIncome: true);
+        var groceries = AddCategory("Courses");
+        var savingsTransfer = AddCategory("Virement épargne", isSavings: true);
 
-        AddTransaction(checking, new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc), 2000m, TransactionType.Credit);
-        AddTransaction(checking, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 500m, TransactionType.Debit);
+        AddTransaction(checking, new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc), 2000m, TransactionType.Credit, salary);
+        AddTransaction(checking, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 500m, TransactionType.Debit, savingsTransfer);
+        AddTransaction(checking, new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc), 80m, TransactionType.Debit, groceries);
+        AddTransaction(checking, new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc), 100m, TransactionType.Credit, savingsTransfer);
         AddTransaction(livret, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 500m, TransactionType.Credit);
-        AddTransaction(livret, new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc), 100m, TransactionType.Debit);
-        AddTransaction(lifeInsurance, new DateTime(2026, 10, 5, 0, 0, 0, DateTimeKind.Utc), 300m, TransactionType.Credit);
-        AddTransaction(reclassifiedAsLiquid, new DateTime(2026, 10, 6, 0, 0, 0, DateTimeKind.Utc), 999m, TransactionType.Credit);
         await _context.SaveChangesAsync();
 
         // Act
         var result = await _reportService.ComputeWidgetDataAsync(Widget("KpiSavingsAccounts", "{\"Period\":\"current_month\"}"));
 
         // Assert
-        result.KpiValue.Should().Be(700m);
+        result.KpiValue.Should().Be(400m);
+        result.KpiFormattedValue.Should().StartWith("+");
     }
 
     [Fact]
-    public async Task ComputeWidgetDataAsync_WhenKpiSavingsAccountsIsFilteredOnAccounts_KeepsOnlySelectedSavingsAccounts()
+    public async Task ComputeWidgetDataAsync_WhenKpiSavingsAccountsIsFilteredOnAccounts_KeepsOnlySavingsOperationsOfSelectedAccounts()
     {
         // Arrange
-        var livret = AddAccount("Livret A", AccountType.LivretA);
-        var pel = AddAccount("PEL", AccountType.Pel);
-        AddTransaction(livret, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 500m, TransactionType.Credit);
-        AddTransaction(livret, new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc), 100m, TransactionType.Debit);
-        AddTransaction(pel, new DateTime(2026, 10, 5, 0, 0, 0, DateTimeKind.Utc), 45m, TransactionType.Credit);
+        var checking = AddAccount("Compte courant", AccountType.Checking);
+        var joint = AddAccount("Compte joint", AccountType.Checking);
+        var savingsTransfer = AddCategory("Virement épargne", isSavings: true);
+        AddTransaction(checking, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 300m, TransactionType.Debit, savingsTransfer);
+        AddTransaction(joint, new DateTime(2026, 10, 5, 0, 0, 0, DateTimeKind.Utc), 45m, TransactionType.Debit, savingsTransfer);
         await _context.SaveChangesAsync();
 
         // Act
         var result = await _reportService.ComputeWidgetDataAsync(
-            Widget("KpiSavingsAccounts", $"{{\"Period\":\"current_month\",\"AccountIds\":[\"{livret.Id}\"]}}"));
+            Widget("KpiSavingsAccounts", $"{{\"Period\":\"current_month\",\"AccountIds\":[\"{checking.Id}\"]}}"));
 
         // Assert
-        result.KpiValue.Should().Be(400m);
+        result.KpiValue.Should().Be(300m);
     }
 
-    private BankAccount AddAccount(string name, AccountType type, AccountCategoryGroup? customGroup = null)
+    [Fact]
+    public async Task ComputeWidgetDataAsync_WhenNoCategoryIsMarkedSavings_ReturnsZeroEvenWithSavingsAccountFlows()
+    {
+        // Arrange
+        var livret = AddAccount("Livret A", AccountType.LivretA);
+        AddTransaction(livret, new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), 500m, TransactionType.Credit);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var result = await _reportService.ComputeWidgetDataAsync(Widget("KpiSavingsAccounts", "{\"Period\":\"current_month\"}"));
+
+        // Assert
+        result.KpiValue.Should().Be(0m);
+    }
+
+    private Category AddCategory(string name, bool isIncome = false, bool isSavings = false)
+    {
+        var category = new Category { UserId = TestUserId, Name = name, IsIncome = isIncome, IsSavings = isSavings };
+        _context.Categories.Add(category);
+        return category;
+    }
+
+    private BankAccount AddAccount(string name, AccountType type)
     {
         var account = new BankAccount { UserId = TestUserId, BankId = _bank.Id, Name = name, Type = type };
-        if (customGroup is { } group)
-        {
-            account.CustomAccountType = new CustomAccountType { UserId = TestUserId, Name = name, CategoryGroup = group };
-        }
-
         _context.BankAccounts.Add(account);
         return account;
     }
 
-    private void AddTransaction(BankAccount account, DateTime date, decimal amount, TransactionType type)
+    private void AddTransaction(BankAccount account, DateTime date, decimal amount, TransactionType type, Category? category = null)
     {
         _context.Transactions.Add(new Transaction
         {
@@ -135,6 +154,7 @@ public sealed class ReportServiceSavingsTests : IDisposable
             Date = date,
             Amount = amount,
             Type = type,
+            CategoryId = category?.Id,
             Label = "Opération"
         });
     }

@@ -15,6 +15,7 @@ internal static class SupplementarySchemaCatalog
         new("CategorizationRules", "ShiftToNextMonth", "INTEGER NOT NULL DEFAULT 0"),
         new("Transactions", "CustomStatusId", "TEXT"),
         new("Categories", "IsSalary", "INTEGER NOT NULL DEFAULT 0"),
+        new("Categories", "IsSavings", "INTEGER NOT NULL DEFAULT 0"),
         new("BankAccounts", "CustomAccountTypeId", "TEXT"),
         new("BankAccounts", "OfxAccountId", "TEXT"),
         new("Transactions", "MerchantId", "TEXT"),

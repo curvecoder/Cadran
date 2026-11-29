@@ -7,14 +7,18 @@ Mis à jour : 29/11/2026 (TCD : totaux signés). Note condensée : le détail de
   - « Épargne nette » renommé « Solde net » (4 langues) : c'est revenus moins dépenses, pas de l'épargne.
   - La courbe `ChartLineSavings` est devenue un vrai cumul sur 6 mois (elle traçait le solde de chaque mois).
   - Nouveau KPI `KpiSavingsAccounts` (« Épargne ») : versements moins retraits des comptes du groupe Épargne ou Placement (`BankAccount.ResolveCategoryGroup()`, extrait de `NetWorthTotals`), avec les filtres de comptes et de catégories du widget.
-  - Tests : `ReportServiceSavingsTests` (3), E2E `AddWidget_WhenSavingsAccountsKpiIsAdded_DisplaysNetFlowOfSavingsAccountsOnly`.
+  - Tests remplacés par ceux du marqueur Épargne (voir ci-dessous).
   - Les widgets déjà enregistrés gardent le titre stocké en base (« Épargne nette ») : l'utilisateur doit les renommer ou réinitialiser le tableau de bord.
+- Lot livré (29/11) : marqueur « Épargne » sur les catégories (`Category.IsSavings`, migration `AddIsSavingsToCategories` + `SupplementarySchemaCatalog`, interrupteur dans `/Categories/CreateOrEdit`, badge dans la liste, 4 langues).
+  - Règle retenue par l'utilisateur (option a) : le KPI `KpiSavingsAccounts` ne compte que les opérations des catégories marquées, débits moins crédits ; le type des comptes n'intervient plus (`LoadSavingsAccountIdsAsync` supprimé).
+  - Si les deux côtés d'un virement interne sont catégorisés Épargne, ils s'annulent : l'aide du marqueur demande de ne catégoriser que le côté d'origine.
+  - Tests : `ReportServiceSavingsTests` (4), `CategoryPagesTests` (+2), E2E `AddWidget_WhenSubcategoryIsMarkedSavings_DisplaysDepositsMinusWithdrawalsOfThatSubcategory` (Page Object `EditCategoryPage`).
 - Lot livré (29/11) : TCD `/Reports`, totaux signés.
   - Pied à 3 lignes : total revenus, total dépenses, solde signé (par colonne, total, moyenne) ; le badge au-dessus de la grille affiche le solde. En métrique Nombre ou Moyenne, une seule ligne de total comme avant.
   - `PivotTotalsCalculator` : catégorie selon `IsIncome` ; compte et commerçant en flux bruts (`PivotRowDto.CellCredits` / `CellDebits`). Chaque % est rapporté au total de son sens.
   - `GrandTotal` est désormais signé : un TCD de dépenses seules affiche un solde négatif.
   - Tests : `PivotAggregationCalculatorTests` (5 nouveaux), E2E `PivotTab_WhenCategoriesMixIncomeAndExpenses_…` et `PivotTab_WhenGroupedByAccount_…`.
-- `verify.ps1` du 29/11 : 38 + 791 + 64 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- `verify.ps1` : voir le dernier lot. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
   - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.

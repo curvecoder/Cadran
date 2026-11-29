@@ -361,4 +361,57 @@ public sealed class CategoryPagesTests : IDisposable
         updated.IconName.Should().Be("bi-cash-coin");
         updated.IsSalary.Should().BeTrue();
     }
+
+    [Fact]
+    public async Task OnPostAsync_WhenSavingsMarkerIsChecked_PersistsIsSavings()
+    {
+        // Arrange
+        var cat = new Category { Id = Guid.NewGuid(), UserId = "test-user-id", Name = "Virement livret", IconName = "bi-safe", ColorHex = "#3b82f6" };
+        _context.Categories.Add(cat);
+        await _context.SaveChangesAsync();
+
+        var (pageContext, tempData) = CreateContext();
+        var model = new CreateOrEditModel(_context, _mockLocalizedEntityService.Object, _mockLanguageService.Object)
+        {
+            PageContext = pageContext,
+            TempData = tempData,
+            Input = new CreateOrEditModel.InputModel
+            {
+                Name = "Virement livret",
+                IconName = "bi-safe",
+                ColorHex = "#3b82f6",
+                IsSavings = true,
+                TranslationsJson = "{}"
+            }
+        };
+
+        // Act
+        await model.OnPostAsync(cat.Id);
+
+        // Assert
+        var updated = await _context.Categories.FindAsync(cat.Id);
+        updated!.IsSavings.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task OnGetAsync_WhenCategoryIsMarkedSavings_PreloadsSavingsSwitch()
+    {
+        // Arrange
+        var cat = new Category { Id = Guid.NewGuid(), UserId = "test-user-id", Name = "Virement livret", IsSavings = true };
+        _context.Categories.Add(cat);
+        await _context.SaveChangesAsync();
+
+        var (pageContext, tempData) = CreateContext();
+        var model = new CreateOrEditModel(_context, _mockLocalizedEntityService.Object, _mockLanguageService.Object)
+        {
+            PageContext = pageContext,
+            TempData = tempData
+        };
+
+        // Act
+        await model.OnGetAsync(cat.Id);
+
+        // Assert
+        model.Input.IsSavings.Should().BeTrue();
+    }
 }

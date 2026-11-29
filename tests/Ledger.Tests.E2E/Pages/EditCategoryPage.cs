@@ -1,0 +1,31 @@
+using Microsoft.Playwright;
+
+namespace Ledger.Tests.E2E.Pages;
+
+/// <summary>
+/// Page Object de la page d'édition d'une catégorie /Categories/CreateOrEdit/{id}.
+/// </summary>
+public sealed class EditCategoryPage(IPage page) : BasePage(page)
+{
+    private ILocator SavingsSwitch => Page.GetByTestId("category-is-savings");
+    private ILocator SaveButton => Page.Locator("#categoryForm button[type='submit']");
+
+    /// <summary>
+    /// Navigue vers la page d'édition de la catégorie indiquée.
+    /// </summary>
+    public Task<IResponse?> NavigateAsync(string baseUrl, Guid categoryId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
+        return Page.GotoAsync(new Uri(new Uri(baseUrl), $"/Categories/CreateOrEdit/{categoryId}").ToString());
+    }
+
+    /// <summary>
+    /// Coche le marqueur « Épargne » puis enregistre la catégorie et attend le retour à la liste.
+    /// </summary>
+    public async Task MarkAsSavingsAndSaveAsync()
+    {
+        await SavingsSwitch.CheckAsync();
+        await SaveButton.ClickAsync();
+        await Page.WaitForURLAsync("**/Categories");
+    }
+}

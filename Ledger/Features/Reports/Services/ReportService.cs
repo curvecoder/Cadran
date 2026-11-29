@@ -190,7 +190,7 @@ public sealed class ReportService(
                 KpiWidgetFiller.FillSavings(result, transactions, periodLabel);
                 break;
             case "KpiSavingsAccounts":
-                KpiWidgetFiller.FillSavingsAccounts(result, transactions, await LoadSavingsAccountIdsAsync(cancellationToken).ConfigureAwait(false), periodLabel);
+                KpiWidgetFiller.FillSavingsAccounts(result, transactions, periodLabel);
                 break;
             case "KpiRemainingToLive":
                 await FillRemainingToLiveAsync(result, cancellationToken).ConfigureAwait(false);
@@ -237,18 +237,6 @@ public sealed class ReportService(
         }
 
         return query.ToListAsync(cancellationToken);
-    }
-
-    private async Task<IReadOnlySet<Guid>> LoadSavingsAccountIdsAsync(CancellationToken cancellationToken)
-    {
-        var accounts = await dbContext.BankAccounts
-            .Include(a => a.CustomAccountType)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-
-        return accounts
-            .Where(a => a.ResolveCategoryGroup() is AccountCategoryGroup.Savings or AccountCategoryGroup.Investment)
-            .Select(a => a.Id)
-            .ToHashSet();
     }
 
     private async Task FillRemainingToLiveAsync(WidgetDataDto result, CancellationToken cancellationToken)

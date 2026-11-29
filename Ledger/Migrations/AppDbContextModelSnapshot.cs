@@ -15,7 +15,7 @@ namespace Ledger.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.22");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.23");
 
             modelBuilder.Entity("Ledger.Domain.Entities.EntityTranslation", b =>
                 {
@@ -448,6 +448,9 @@ namespace Ledger.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsSalary")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSavings")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
