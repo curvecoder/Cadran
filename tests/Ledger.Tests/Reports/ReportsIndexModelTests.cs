@@ -340,6 +340,31 @@ public sealed class ReportsIndexModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OnPostMoveWidgetAsync_WhenCalled_MovesWidgetAndRedirectsToDashboard()
+    {
+        var widgetId = Guid.NewGuid();
+        var (pageContext, tempData) = CreateContext();
+        _mockReportService.Setup(r => r.MoveWidgetAsync(widgetId, WidgetMoveDirection.Down, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var model = new IndexModel(
+            _mockReportService.Object,
+            _mockPivotService.Object,
+            _context,
+            _mockLocalizedEntityService.Object,
+            _mockLocalizer.Object)
+        {
+            PageContext = pageContext,
+            TempData = tempData
+        };
+
+        var result = await model.OnPostMoveWidgetAsync(widgetId, _defaultDashboard.Id, WidgetMoveDirection.Down);
+
+        var redirect = result.Should().BeOfType<RedirectToPageResult>().Subject;
+        redirect.RouteValues!["tab"].Should().Be("dashboards");
+        redirect.RouteValues["dashboardId"].Should().Be(_defaultDashboard.Id);
+        _mockReportService.Verify(r => r.MoveWidgetAsync(widgetId, WidgetMoveDirection.Down, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task OnPostDeleteWidgetAsync_WhenCalled_DeletesWidgetAndRedirects()
     {
         var widgetId = Guid.NewGuid();

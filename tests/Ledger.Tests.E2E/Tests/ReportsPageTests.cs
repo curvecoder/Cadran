@@ -82,6 +82,25 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
         await Expect(reportsPage.KpiValueOf("Épargne E2E")).ToHaveTextAsync(new Regex(@"^\s*\+400,00\s€\s*$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
+    [Fact]
+    public async Task MoveWidget_WhenSecondWidgetIsMovedUp_SwapsTheFirstTwoWidgetsAndKeepsTheRest()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        before.Should().HaveCountGreaterThan(2);
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[1], "Monter");
+
+        // Assert
+        var expected = new List<string> { before[1], before[0] };
+        expected.AddRange(before.Skip(2));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
     // Le compte courant verse 500 sur le livret puis le livret rend 100 : seul le flux du livret (+400) est de l'épargne.
     private async Task SeedCheckingAndLivretFlowsAsync(Guid checkingId)
     {

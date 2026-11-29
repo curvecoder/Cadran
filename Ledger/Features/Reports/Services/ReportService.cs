@@ -125,6 +125,47 @@ public sealed class ReportService(
         return true;
     }
 
+    public async Task<bool> MoveWidgetAsync(Guid widgetId, WidgetMoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        var dashboardId = await dbContext.ReportWidgets
+            .Where(w => w.Id == widgetId)
+            .Select(w => (Guid?)w.DashboardId)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (dashboardId is null) return false;
+
+        // Le filtre global par utilisateur porte sur le tableau de bord, pas sur le widget :
+        // passer par la navigation garantit qu'on ne réordonne que les widgets d'un tableau visible.
+        var dashboard = await dbContext.ReportDashboards
+            .Include(d => d.Widgets)
+            .FirstOrDefaultAsync(d => d.Id == dashboardId, cancellationToken).ConfigureAwait(false);
+        if (dashboard is null) return false;
+
+        var ordered = OrderForDisplay(dashboard.Widgets).ToList();
+        var index = ordered.FindIndex(w => w.Id == widgetId);
+        var targetIndex = direction == WidgetMoveDirection.Up ? index - 1 : index + 1;
+        if (targetIndex < 0 || targetIndex >= ordered.Count) return false;
+
+        (ordered[index], ordered[targetIndex]) = (ordered[targetIndex], ordered[index]);
+
+        // Renuméroter tout le tableau élimine les doublons laissés par AddWidgetAsync après une
+        // suppression ; un simple échange de deux valeurs égales ne changerait rien à l'affichage.
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            ordered[i].DisplayOrder = i + 1;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    private static IOrderedEnumerable<ReportWidget> OrderForDisplay(IEnumerable<ReportWidget> widgets)
+    {
+        return widgets
+            .OrderBy(w => w.DisplayOrder)
+            .ThenBy(w => w.CreatedAtUtc)
+            .ThenBy(w => w.Id);
+    }
+
     public async Task ResetDefaultDashboardAsync(CancellationToken cancellationToken = default)
     {
         var existing = await dbContext.ReportDashboards
@@ -150,7 +191,7 @@ public sealed class ReportService(
         if (dashboard == null) return new List<WidgetDataDto>();
 
         var list = new List<WidgetDataDto>();
-        foreach (var widget in dashboard.Widgets.OrderBy(w => w.DisplayOrder))
+        foreach (var widget in OrderForDisplay(dashboard.Widgets))
         {
             var data = await ComputeWidgetDataAsync(widget, cancellationToken).ConfigureAwait(false);
             list.Add(data);

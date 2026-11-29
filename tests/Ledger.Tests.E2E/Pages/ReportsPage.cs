@@ -69,6 +69,27 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
         Page.GetByTestId("report-widget").Filter(new() { HasText = widgetTitle }).GetByTestId("kpi-value");
 
     /// <summary>
+    /// Titres des widgets du tableau de bord affiché, dans l'ordre de la grille.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> GetWidgetTitlesAsync()
+    {
+        var titles = await Page.GetByTestId("report-widget").GetByRole(AriaRole.Heading, new() { Level = 6 }).AllInnerTextsAsync();
+        return titles.Select(t => t.Trim()).ToList();
+    }
+
+    /// <summary>
+    /// Ouvre le menu du widget portant ce titre et le déplace d'un rang avec le bouton nommé (« Monter » ou « Descendre »),
+    /// puis attend le rechargement de la page.
+    /// </summary>
+    public async Task MoveWidgetAsync(string widgetTitle, string moveButtonName)
+    {
+        var card = Page.GetByTestId("report-widget").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = widgetTitle, Exact = true }) });
+        await card.GetByRole(AriaRole.Button, new() { Name = $"Actions du widget {widgetTitle}" }).ClickAsync();
+        await card.GetByRole(AriaRole.Button, new() { Name = moveButtonName, Exact = true }).ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
     /// Indique si l'onglet TCD est actif.
     /// </summary>
     public async Task<bool> IsPivotTabActiveAsync()

@@ -72,6 +72,16 @@ public interface IReportService
     Task<bool> DeleteWidgetAsync(Guid widgetId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Déplace un widget d'un rang vers le haut ou vers le bas dans son tableau de bord,
+    /// puis renumérote l'ordre d'affichage de tous les widgets du tableau de bord à partir de 1.
+    /// </summary>
+    /// <param name="widgetId">Identifiant unique du widget à déplacer.</param>
+    /// <param name="direction">Sens du déplacement.</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns>Vrai si le widget a changé de rang ; faux s'il est introuvable ou déjà en bord de grille.</returns>
+    Task<bool> MoveWidgetAsync(Guid widgetId, WidgetMoveDirection direction, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Calcule les séries de données et métriques pour un widget donné.
     /// </summary>
     /// <param name="widget">Entité du widget à évaluer.</param>

@@ -163,6 +163,12 @@ public class IndexModel(
         return RedirectToPage(new { tab = "dashboards", dashboardId = WidgInput.DashboardId });
     }
 
+    public async Task<IActionResult> OnPostMoveWidgetAsync(Guid widgetId, Guid dashboardId, WidgetMoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        await reportService.MoveWidgetAsync(widgetId, direction, cancellationToken);
+        return RedirectToPage(new { tab = "dashboards", dashboardId });
+    }
+
     public async Task<IActionResult> OnPostDeleteWidgetAsync(Guid widgetId, Guid dashboardId, CancellationToken cancellationToken = default)
     {
         await reportService.DeleteWidgetAsync(widgetId, cancellationToken);
