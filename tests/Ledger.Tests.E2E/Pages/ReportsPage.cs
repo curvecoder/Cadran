@@ -78,19 +78,24 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
     }
 
     /// <summary>
-    /// Ouvre l'onglet TCD du mois en cours avec le filtre de sens et la dimension de lignes donnés.
+    /// Ouvre l'onglet TCD du mois en cours avec le filtre de sens, la dimension de lignes et la métrique donnés.
     /// </summary>
-    public Task NavigateToCurrentMonthPivotAsync(string baseUrl, string flowFilter, string rowDimension)
+    public Task NavigateToCurrentMonthPivotAsync(string baseUrl, string flowFilter, string rowDimension, string metricType = "Sum")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
-        var query = $"/Reports?tab=pivot&FlowFilter={flowFilter}&RowDimension={rowDimension}&ColumnDimension=Month&MetricType=Sum&PeriodPreset=CurrentMonth";
+        var query = $"/Reports?tab=pivot&FlowFilter={flowFilter}&RowDimension={rowDimension}&ColumnDimension=Month&MetricType={metricType}&PeriodPreset=CurrentMonth";
         return Page.GotoAsync(new Uri(new Uri(baseUrl), query).ToString());
     }
 
     /// <summary>
-    /// Cellule « Total » d'une ligne du pied du TCD : <c>income</c>, <c>expense</c> ou <c>balance</c>.
+    /// Cellule « Total » d'une ligne du pied du TCD : <c>income</c>, <c>expense</c>, <c>savings</c> ou <c>balance</c>.
     /// </summary>
     public ILocator PivotFooterTotalOf(string footerRow) => Page.GetByTestId($"pivot-footer-{footerRow}-total");
+
+    /// <summary>
+    /// Ligne entière du pied du TCD : <c>income</c>, <c>expense</c>, <c>savings</c> ou <c>balance</c>.
+    /// </summary>
+    public ILocator PivotFooterRow(string footerRow) => Page.GetByTestId($"pivot-footer-{footerRow}");
 
     /// <summary>
     /// Solde signé affiché au-dessus de la grille du TCD.

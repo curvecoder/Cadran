@@ -90,6 +90,7 @@ public sealed class PivotAggregationCalculator(IStringLocalizer localizer) : IPi
             var delta = isAnomaly ? -t.Amount : t.Amount;
 
             PivotRowFactory.Accumulate(parentRow, colKey, delta, isAnomaly);
+            PivotCellFlowsRecorder.RecordForCategory(parentRow.CellFlows[colKey], t, parentRow.IsIncome, delta);
             tree.Add(parentRow, placement, ResolveMerchantName(t), colKey, delta, isAnomaly);
         }
 

@@ -1,5 +1,5 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 29/11/2026 (TCD : totaux signés). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (TCD : ligne Épargne et moyenne par sens). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
 - `main` ; dernière release publiée `v1.3.7`. La version Linux de l'utilisateur reste à redéployer avec cette archive.
@@ -18,12 +18,16 @@ Mis à jour : 29/11/2026 (TCD : totaux signés). Note condensée : le détail de
   - `PivotTotalsCalculator` : catégorie selon `IsIncome` ; compte et commerçant en flux bruts (`PivotRowDto.CellCredits` / `CellDebits`). Chaque % est rapporté au total de son sens.
   - `GrandTotal` est désormais signé : un TCD de dépenses seules affiche un solde négatif.
   - Tests : `PivotAggregationCalculatorTests` (5 nouveaux), E2E `PivotTab_WhenCategoriesMixIncomeAndExpenses_…` et `PivotTab_WhenGroupedByAccount_…`.
-- `verify.ps1` : voir le dernier lot. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- Lot livré (29/11) : TCD, ligne Épargne et moyenne par sens.
+  - Pied en Somme : revenus, dépenses hors épargne, Épargne (affichée seulement s'il y en a), solde = revenus − dépenses − épargne. Même règle que la vignette Épargne : catégorie de l'opération marquée `IsSavings`, débit = versement, crédit = retrait.
+  - Pied en Moyenne : montant moyen d'un revenu, d'une dépense et d'une opération d'épargne (somme ÷ nombre), sans solde.
+  - `PivotRowDto.CellFlows` (`PivotCellFlows`, rempli par `PivotCellFlowsRecorder`) remplace `CellCredits` / `CellDebits`.
+  - Correctif : `PivotReportService` ne chargeait pas `Transaction.Category` (seules les catégories des scissions l'étaient) ; ajout de `.Include(t => t.Category)`.
+  - Tests : `PivotAggregationCalculatorTests` (+4), `PivotReportServiceTests` (+1), E2E `PivotTab_WhenSubcategoryIsMarkedSavings_…` et `PivotTab_WhenMetricIsAverage_…`.
+- `verify.ps1` du 29/11 (après la ligne Épargne du TCD) : 38 + 799 + 66 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
   - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.
-  - TCD : sortir l'épargne des dépenses ou l'afficher sur une 4e ligne de pied « Épargne » (question de l'utilisateur, à trancher avec lui après la session « catégorie marquée épargne »). Point d'extension : `PivotTotalsCalculator.CategoryFlows` / `GrossFlows`.
-  - TCD en métrique Moyenne : le total additionne des moyennes, ce qui n'a pas de sens (défaut antérieur).
   - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
 ## Acquis majeurs (résumé)

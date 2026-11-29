@@ -700,6 +700,7 @@
     "PivotGrandTotal": "GESAMTSUMME",
     "PivotIncomeTotal": "Summe Einnahmen",
     "PivotExpenseTotal": "Summe Ausgaben",
+    "PivotSavingsTotal": "Ersparnisse",
     "PivotBalance": "Saldo",
     "PivotNoData": "Keine Buchungen entsprechen Ihren Filtern für diesen Zeitraum.",
     "PivotOperationsAnalyzed": "{0} Buchung(en) analysiert vom {1} bis {2}",

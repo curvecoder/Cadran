@@ -3,7 +3,7 @@ using Ledger.Features.Reports.Models;
 namespace Ledger.Features.Reports.Services;
 
 /// <summary>
-/// Calcule les totaux du tableau croisé par sens (revenus, dépenses, solde signé) et la part de chaque ligne dans le total de son sens.
+/// Calcule les totaux du tableau croisé par sens (revenus, dépenses, épargne, solde signé) et la part de chaque ligne dans le total de son sens.
 /// </summary>
 internal static class PivotTotalsCalculator
 {
@@ -18,61 +18,28 @@ internal static class PivotTotalsCalculator
             result.ColumnTotals[colKey] = 0m;
             result.IncomeColumnTotals[colKey] = 0m;
             result.ExpenseColumnTotals[colKey] = 0m;
+            result.SavingsColumnTotals[colKey] = 0m;
         }
 
-        if (result.Query.MetricType == PivotMetricType.Sum)
+        AccumulateValueTotals(result, colKeys);
+
+        var columnFlows = SumFlowsByColumn(result, colKeys);
+        var periodFlows = SumFlows(columnFlows.Values);
+        switch (result.Query.MetricType)
         {
-            AccumulateFlowTotals(result, colKeys);
-        }
-        else
-        {
-            AccumulateMetricTotals(result, colKeys);
+            case PivotMetricType.Sum:
+                ApplyFlowSums(result, columnFlows, periodFlows);
+                break;
+            case PivotMetricType.Average:
+                ApplyFlowAverages(result, columnFlows, periodFlows);
+                break;
         }
 
         ApplyPercentages(result);
     }
 
-    // En métrique Somme, le solde se lit revenus moins dépenses ; additionner les montants des deux sens n'aurait pas de sens.
-    private static void AccumulateFlowTotals(PivotResultDto result, List<string> colKeys)
-    {
-        var byCategory = result.Query.RowDimension == PivotRowDimension.Category;
-        foreach (var row in result.Rows)
-        {
-            foreach (var colKey in colKeys)
-            {
-                var (income, expense) = byCategory ? CategoryFlows(row, colKey) : GrossFlows(row, colKey);
-                result.IncomeColumnTotals[colKey] += income;
-                result.ExpenseColumnTotals[colKey] += expense;
-            }
-        }
-
-        foreach (var colKey in colKeys)
-        {
-            result.ColumnTotals[colKey] = result.IncomeColumnTotals[colKey] - result.ExpenseColumnTotals[colKey];
-        }
-
-        result.IncomeTotal = result.IncomeColumnTotals.Values.Sum();
-        result.ExpenseTotal = result.ExpenseColumnTotals.Values.Sum();
-        result.GrandTotal = result.IncomeTotal - result.ExpenseTotal;
-    }
-
-    // Une ligne de catégorie porte un montant positif dans son propre sens, remboursements déjà déduits.
-    private static (decimal Income, decimal Expense) CategoryFlows(PivotRowDto row, string colKey)
-    {
-        var value = row.CellValues.TryGetValue(colKey, out var v) ? v : 0m;
-        return row.IsIncome ? (value, 0m) : (0m, value);
-    }
-
-    // Une ligne de compte ou de commerçant ne porte que le net : les flux bruts gardent les entrées et sorties qu'il compense.
-    private static (decimal Income, decimal Expense) GrossFlows(PivotRowDto row, string colKey)
-    {
-        var credits = row.CellCredits.TryGetValue(colKey, out var c) ? c : 0m;
-        var debits = row.CellDebits.TryGetValue(colKey, out var d) ? d : 0m;
-        return (credits, debits);
-    }
-
-    // Nombre d'opérations ou montant moyen : pas de sens à opposer, on conserve la somme des valeurs.
-    private static void AccumulateMetricTotals(PivotResultDto result, List<string> colKeys)
+    // Somme des valeurs affichées : seul total pertinent en métrique Nombre, écrasé par le solde en métrique Somme.
+    private static void AccumulateValueTotals(PivotResultDto result, List<string> colKeys)
     {
         foreach (var row in result.Rows)
         {
@@ -87,8 +54,65 @@ internal static class PivotTotalsCalculator
 
         result.IncomeTotal = 0m;
         result.ExpenseTotal = 0m;
+        result.SavingsTotal = 0m;
         result.GrandTotal = result.Rows.Sum(r => r.RowTotal);
     }
+
+    private static Dictionary<string, PivotCellFlows> SumFlowsByColumn(PivotResultDto result, List<string> colKeys) =>
+        colKeys.ToDictionary(
+            colKey => colKey,
+            colKey => SumFlows(result.Rows.Select(row => row.CellFlows.TryGetValue(colKey, out var flows) ? flows : new PivotCellFlows())),
+            StringComparer.Ordinal);
+
+    private static PivotCellFlows SumFlows(IEnumerable<PivotCellFlows> cells)
+    {
+        var total = new PivotCellFlows();
+        foreach (var cell in cells)
+        {
+            total.IncomeAmount += cell.IncomeAmount;
+            total.IncomeCount += cell.IncomeCount;
+            total.ExpenseAmount += cell.ExpenseAmount;
+            total.ExpenseCount += cell.ExpenseCount;
+            total.SavingsAmount += cell.SavingsAmount;
+            total.SavingsCount += cell.SavingsCount;
+        }
+
+        return total;
+    }
+
+    // L'argent mis de côté n'est pas une dépense de consommation : il a sa ligne, et le solde reste ce qui demeure sur les comptes.
+    private static void ApplyFlowSums(PivotResultDto result, Dictionary<string, PivotCellFlows> columnFlows, PivotCellFlows periodFlows)
+    {
+        foreach (var (colKey, flows) in columnFlows)
+        {
+            result.IncomeColumnTotals[colKey] = flows.IncomeAmount;
+            result.ExpenseColumnTotals[colKey] = flows.ExpenseAmount;
+            result.SavingsColumnTotals[colKey] = flows.SavingsAmount;
+            result.ColumnTotals[colKey] = flows.IncomeAmount - flows.ExpenseAmount - flows.SavingsAmount;
+        }
+
+        result.IncomeTotal = periodFlows.IncomeAmount;
+        result.ExpenseTotal = periodFlows.ExpenseAmount;
+        result.SavingsTotal = periodFlows.SavingsAmount;
+        result.GrandTotal = periodFlows.IncomeAmount - periodFlows.ExpenseAmount - periodFlows.SavingsAmount;
+    }
+
+    // Additionner des moyennes de lignes ne veut rien dire : la moyenne d'un sens se recalcule sur ses montants et ses opérations.
+    private static void ApplyFlowAverages(PivotResultDto result, Dictionary<string, PivotCellFlows> columnFlows, PivotCellFlows periodFlows)
+    {
+        foreach (var (colKey, flows) in columnFlows)
+        {
+            result.IncomeColumnTotals[colKey] = Average(flows.IncomeAmount, flows.IncomeCount);
+            result.ExpenseColumnTotals[colKey] = Average(flows.ExpenseAmount, flows.ExpenseCount);
+            result.SavingsColumnTotals[colKey] = Average(flows.SavingsAmount, flows.SavingsCount);
+        }
+
+        result.IncomeTotal = Average(periodFlows.IncomeAmount, periodFlows.IncomeCount);
+        result.ExpenseTotal = Average(periodFlows.ExpenseAmount, periodFlows.ExpenseCount);
+        result.SavingsTotal = Average(periodFlows.SavingsAmount, periodFlows.SavingsCount);
+    }
+
+    private static decimal Average(decimal amount, int count) => count > 0 ? Math.Round(amount / count, 2) : 0m;
 
     private static void ApplyPercentages(PivotResultDto result)
     {

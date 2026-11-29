@@ -438,6 +438,7 @@
         @if (Model.PivotResult != null)
         {
             var pivotIsSum = Model.PivotQuery.MetricType == PivotMetricType.Sum;
+            var pivotIsAverage = Model.PivotQuery.MetricType == PivotMetricType.Average;
             var pivotByCategory = Model.PivotQuery.RowDimension == PivotRowDimension.Category;
             var heatmapReference = pivotIsSum ? Model.PivotResult.IncomeTotal + Model.PivotResult.ExpenseTotal : Model.PivotResult.GrandTotal;
             <!-- Information d'analyse -->
@@ -469,7 +470,7 @@
                             @FormatSigned(Model.PivotResult.GrandTotal, "C2", culture)
                         </span>
                     }
-                    else
+                    else if (!pivotIsAverage)
                     {
                         <span class="text-muted me-2">@Localizer["Reports.PivotGrandTotal"] :</span>
                         <span>@Model.PivotResult.GrandTotal.ToString(Model.PivotQuery.MetricType == PivotMetricType.Count ? "N0" : "C2", culture)</span>
@@ -799,18 +800,25 @@
                             }
                         </tbody>
                         <tfoot class="table-light fw-bold sticky-bottom shadow-sm" style="z-index: 2;">
-                            @if (pivotIsSum)
+                            @if (pivotIsSum || pivotIsAverage)
                             {
-                                var footerRows = new[]
+                                var hasSavings = Model.PivotResult.SavingsTotal != 0 || Model.PivotResult.SavingsColumnTotals.Values.Any(v => v != 0);
+                                var footerRows = new List<(string TestId, string Label, string Icon, Dictionary<string, decimal> Values, decimal Sign, decimal Total)>
                                 {
-                                    (TestId: "pivot-footer-income", Label: Localizer["Reports.PivotIncomeTotal"].Value, Icon: "bi-arrow-down-circle", Values: Model.PivotResult.IncomeColumnTotals, Total: Model.PivotResult.IncomeTotal),
-                                    (TestId: "pivot-footer-expense", Label: Localizer["Reports.PivotExpenseTotal"].Value, Icon: "bi-arrow-up-circle", Values: Model.PivotResult.ExpenseColumnTotals, Total: -Model.PivotResult.ExpenseTotal),
-                                    (TestId: "pivot-footer-balance", Label: Localizer["Reports.PivotBalance"].Value, Icon: "bi-sigma", Values: Model.PivotResult.ColumnTotals, Total: Model.PivotResult.GrandTotal)
+                                    ("pivot-footer-income", Localizer["Reports.PivotIncomeTotal"].Value, "bi-arrow-down-circle", Model.PivotResult.IncomeColumnTotals, 1m, Model.PivotResult.IncomeTotal),
+                                    ("pivot-footer-expense", Localizer["Reports.PivotExpenseTotal"].Value, "bi-arrow-up-circle", Model.PivotResult.ExpenseColumnTotals, -1m, -Model.PivotResult.ExpenseTotal)
                                 };
+                                if (hasSavings)
+                                {
+                                    footerRows.Add(("pivot-footer-savings", Localizer["Reports.PivotSavingsTotal"].Value, "bi-safe", Model.PivotResult.SavingsColumnTotals, -1m, -Model.PivotResult.SavingsTotal));
+                                }
+                                if (pivotIsSum)
+                                {
+                                    footerRows.Add(("pivot-footer-balance", Localizer["Reports.PivotBalance"].Value, "bi-sigma", Model.PivotResult.ColumnTotals, 1m, Model.PivotResult.GrandTotal));
+                                }
                                 var footerColsCount = Math.Max(1, Model.PivotResult.Columns.Count);
                                 @foreach (var footer in footerRows)
                                 {
-                                    var isExpenseRow = footer.TestId == "pivot-footer-expense";
                                     var isBalanceRow = footer.TestId == "pivot-footer-balance";
                                     var balanceClass = footer.Total >= 0 ? "text-success bg-success-subtle" : "text-danger bg-danger-subtle";
                                     var totalClass = isBalanceRow ? balanceClass : "text-dark";
@@ -821,7 +829,7 @@
                                         @foreach (var colKey in Model.PivotResult.Columns.Select(c => c.Key))
                                         {
                                             var raw = footer.Values.TryGetValue(colKey, out var fv) ? fv : 0m;
-                                            var signedValue = isExpenseRow ? -raw : raw;
+                                            var signedValue = footer.Sign * raw;
                                             <td class="text-end px-2 py-2 font-monospace @(signedValue >= 0 ? "text-success" : "text-dark")" data-testid="@($"{footer.TestId}-{colKey}")">
                                                 @if (signedValue != 0)
                                                 {
@@ -837,9 +845,12 @@
                                             <span>@FormatSigned(footer.Total, "C2", culture)</span>
                                         </td>
                                         <td class="text-end px-2 py-2 font-monospace text-dark">
-                                            <span>@FormatSigned(footer.Total / footerColsCount, "C2", culture)</span>
+                                            @if (pivotIsSum)
+                                            {
+                                                <span>@FormatSigned(footer.Total / footerColsCount, "C2", culture)</span>
+                                            }
                                         </td>
-                                        <td class="text-center px-2 py-2 font-monospace">@(isBalanceRow ? "" : "100%")</td>
+                                        <td class="text-center px-2 py-2 font-monospace">@(isBalanceRow || pivotIsAverage ? "" : "100%")</td>
                                     </tr>
                                 }
                             }

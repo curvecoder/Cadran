@@ -700,6 +700,7 @@
     "PivotGrandTotal": "TOTAL GENERAL",
     "PivotIncomeTotal": "Total ingresos",
     "PivotExpenseTotal": "Total gastos",
+    "PivotSavingsTotal": "Ahorro",
     "PivotBalance": "Saldo",
     "PivotNoData": "Ninguna operación coincide con sus filtros para este período.",
     "PivotOperationsAnalyzed": "{0} operación(es) analizada(s) del {1} al {2}",

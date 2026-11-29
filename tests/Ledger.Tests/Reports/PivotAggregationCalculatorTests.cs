@@ -205,9 +205,105 @@ public class PivotAggregationCalculatorTests
         // Assert
         var row = rows.Should().ContainSingle().Subject;
         row.RowTotal.Should().Be(1150m);
-        row.CellCredits["2026-01"].Should().Be(2000m);
-        row.CellDebits["2026-01"].Should().Be(850m);
-        row.CellCredits["2026-02"].Should().Be(0m);
+        row.CellFlows["2026-01"].IncomeAmount.Should().Be(2000m);
+        row.CellFlows["2026-01"].ExpenseAmount.Should().Be(850m);
+        row.CellFlows["2026-01"].ExpenseCount.Should().Be(2);
+        row.CellFlows["2026-02"].IncomeAmount.Should().Be(0m);
+    }
+
+    [Fact]
+    public void AggregateRows_WhenSubcategoryIsMarkedSavings_TracksDepositsMinusWithdrawalsAsSavings()
+    {
+        // Arrange
+        var account = new BankAccount { UserId = "u", Name = "Courant" };
+        var movements = new Category { UserId = "u", Name = "Mouvements" };
+        var livret = new Category { UserId = "u", Name = "Virement livret", ParentCategoryId = movements.Id, IsSavings = true };
+        var rent = new Category { UserId = "u", Name = "Loyer" };
+        var transactions = new[]
+        {
+            AccountTx(account.Id, 500m, TransactionType.Debit, livret),
+            AccountTx(account.Id, 100m, TransactionType.Credit, livret),
+            AccountTx(account.Id, 800m, TransactionType.Debit, rent)
+        };
+
+        // Act
+        var rows = AggregateCategories(transactions, [movements, livret, rent]);
+
+        // Assert
+        var movementsFlows = rows.Single(r => string.Equals(r.Label, "Mouvements", StringComparison.Ordinal)).CellFlows["2026-01"];
+        movementsFlows.SavingsAmount.Should().Be(400m);
+        movementsFlows.SavingsCount.Should().Be(2);
+        movementsFlows.ExpenseAmount.Should().Be(0m);
+        rows.Single(r => string.Equals(r.Label, "Loyer", StringComparison.Ordinal)).CellFlows["2026-01"].ExpenseAmount.Should().Be(800m);
+    }
+
+    [Fact]
+    public void AggregateRows_WhenAccountTransactionIsMarkedSavings_KeepsItOutOfIncomeAndExpenses()
+    {
+        // Arrange
+        var account = new BankAccount { UserId = "u", Name = "Courant" };
+        var livret = new Category { UserId = "u", Name = "Virement livret", IsSavings = true };
+        var columns = _calculator.BuildColumnHeaders(January, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), PivotColumnDimension.Month);
+        var query = new PivotQueryDto { RowDimension = PivotRowDimension.Account, FlowFilter = PivotFlowFilter.All, MetricType = PivotMetricType.Sum };
+        var transactions = new[]
+        {
+            AccountTx(account.Id, 2000m, TransactionType.Credit),
+            AccountTx(account.Id, 500m, TransactionType.Debit, livret)
+        };
+
+        // Act
+        var rows = _calculator.AggregateRows(transactions, columns, [livret], [account], new Dictionary<Guid, string>(), query);
+
+        // Assert
+        var flows = rows.Should().ContainSingle().Subject.CellFlows["2026-01"];
+        flows.IncomeAmount.Should().Be(2000m);
+        flows.ExpenseAmount.Should().Be(0m);
+        flows.SavingsAmount.Should().Be(500m);
+    }
+
+    [Fact]
+    public void CalculateTotalsAndPercentages_WhenSavingsFlowsPresent_ReturnsSavingsLineAndBalanceNetOfSavings()
+    {
+        // Arrange
+        var salary = CategoryRow("salary", isIncome: true, 2000m, 0m);
+        var rent = CategoryRow("rent", isIncome: false, 800m, 0m);
+        var movements = CategoryRow("movements", isIncome: false, 500m, 0m);
+        movements.CellFlows["2026-01"] = new PivotCellFlows { SavingsAmount = 500m, SavingsCount = 1 };
+        var result = CategoryResult(salary, rent, movements);
+
+        // Act
+        _calculator.CalculateTotalsAndPercentages(result);
+
+        // Assert
+        result.IncomeTotal.Should().Be(2000m);
+        result.ExpenseTotal.Should().Be(800m);
+        result.SavingsTotal.Should().Be(500m);
+        result.SavingsColumnTotals["2026-01"].Should().Be(500m);
+        result.GrandTotal.Should().Be(700m);
+        result.ColumnTotals["2026-01"].Should().Be(700m);
+    }
+
+    [Fact]
+    public void CalculateTotalsAndPercentages_WhenMetricIsAverage_ReturnsAverageAmountPerDirection()
+    {
+        // Arrange
+        var salary = CategoryRow("salary", isIncome: true, 2000m, 2200m);
+        var rent = CategoryRow("rent", isIncome: false, 800m, 0m);
+        var groceries = CategoryRow("groceries", isIncome: false, 400m, 0m);
+        groceries.CellFlows["2026-01"] = new PivotCellFlows { ExpenseAmount = 400m, ExpenseCount = 2 };
+        var result = CategoryResult(salary, rent, groceries);
+        result.Query.MetricType = PivotMetricType.Average;
+
+        // Act
+        _calculator.CalculateTotalsAndPercentages(result);
+
+        // Assert
+        result.IncomeColumnTotals["2026-01"].Should().Be(2000m);
+        result.ExpenseColumnTotals["2026-01"].Should().Be(400m);
+        result.ExpenseColumnTotals["2026-02"].Should().Be(0m);
+        result.IncomeTotal.Should().Be(2100m);
+        result.ExpenseTotal.Should().Be(400m);
+        result.SavingsTotal.Should().Be(0m);
     }
 
     private static readonly PivotColumnHeaderDto January2026 = new() { Key = "2026-01", Label = "Jan 2026", SortOrder = 1 };
@@ -219,8 +315,21 @@ public class PivotAggregationCalculatorTests
         Label = key,
         IsIncome = isIncome,
         RowTotal = january + february,
-        CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", january }, { "2026-02", february } }
+        CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", january }, { "2026-02", february } },
+        CellFlows = new Dictionary<string, PivotCellFlows>(StringComparer.Ordinal)
+        {
+            { "2026-01", DirectionFlows(isIncome, january) },
+            { "2026-02", DirectionFlows(isIncome, february) }
+        }
     };
+
+    private static PivotCellFlows DirectionFlows(bool isIncome, decimal amount)
+    {
+        var count = amount == 0 ? 0 : 1;
+        return isIncome
+            ? new PivotCellFlows { IncomeAmount = amount, IncomeCount = count }
+            : new PivotCellFlows { ExpenseAmount = amount, ExpenseCount = count };
+    }
 
     private static PivotResultDto CategoryResult(params PivotRowDto[] rows) => new()
     {
@@ -239,17 +348,22 @@ public class PivotAggregationCalculatorTests
             { "2026-01", credits.January - debits.January },
             { "2026-02", credits.February - debits.February }
         },
-        CellCredits = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", credits.January }, { "2026-02", credits.February } },
-        CellDebits = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", debits.January }, { "2026-02", debits.February } }
+        CellFlows = new Dictionary<string, PivotCellFlows>(StringComparer.Ordinal)
+        {
+            { "2026-01", new PivotCellFlows { IncomeAmount = credits.January, ExpenseAmount = debits.January } },
+            { "2026-02", new PivotCellFlows { IncomeAmount = credits.February, ExpenseAmount = debits.February } }
+        }
     };
 
-    private static PivotTransactionItem AccountTx(Guid accountId, decimal amount, TransactionType type) => new()
+    private static PivotTransactionItem AccountTx(Guid accountId, decimal amount, TransactionType type, Category? category = null) => new()
     {
         Id = Guid.NewGuid(),
         Date = January,
         Amount = amount,
         Type = type,
         BankAccountId = accountId,
+        CategoryId = category?.Id,
+        Category = category,
         Label = "Opération"
     };
 

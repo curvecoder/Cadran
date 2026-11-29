@@ -147,6 +147,44 @@ public sealed class PivotReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ComputePivotAsync_WhenTransactionCategoryIsMarkedSavings_CountsItAsSavingsNotExpense()
+    {
+        // Arrange
+        var livret = new Category { UserId = "test-user-id", Name = "Virement livret", IsSavings = true };
+        _context.Categories.Add(livret);
+        _context.Transactions.Add(new Transaction
+        {
+            UserId = "test-user-id",
+            BankAccountId = _bankAccountId,
+            Date = new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Utc),
+            Amount = 500m,
+            Type = TransactionType.Debit,
+            Label = "VIREMENT LIVRET",
+            CategoryId = livret.Id
+        });
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+        var query = new PivotQueryDto
+        {
+            FlowFilter = PivotFlowFilter.All,
+            RowDimension = PivotRowDimension.Category,
+            ColumnDimension = PivotColumnDimension.Month,
+            MetricType = PivotMetricType.Sum,
+            PeriodPreset = PivotPeriodPreset.Custom,
+            StartDate = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+            EndDate = new DateTime(2026, 3, 31, 0, 0, 0, DateTimeKind.Utc)
+        };
+
+        // Act
+        var result = await _pivotService.ComputePivotAsync(query);
+
+        // Assert
+        result.SavingsTotal.Should().Be(500m);
+        result.ExpenseTotal.Should().Be(0m);
+        result.GrandTotal.Should().Be(-500m);
+    }
+
+    [Fact]
     public async Task ComputePivotAsync_WhenDebitsOnlyByCategory_CalculatesAccurateSumsAndTotals()
     {
         // Arrange

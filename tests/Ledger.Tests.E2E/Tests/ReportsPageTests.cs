@@ -123,6 +123,62 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
         await Expect(reportsPage.PivotFooterTotalOf("balance")).ToHaveTextAsync(Amount(@"\+\s1\s900,00"));
     }
 
+    [Fact]
+    public async Task PivotTab_WhenSubcategoryIsMarkedSavings_DisplaysSavingsLineAndBalanceNetOfSavings()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedSalaryRentAndSavingsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+
+        // Act
+        await reportsPage.NavigateToCurrentMonthPivotAsync(BaseUrl, "All", "Category");
+
+        // Assert
+        await Expect(reportsPage.PivotFooterTotalOf("income")).ToHaveTextAsync(Amount(@"\+\s2\s000,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("expense")).ToHaveTextAsync(Amount(@"-\s800,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("savings")).ToHaveTextAsync(Amount(@"-\s500,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("balance")).ToHaveTextAsync(Amount(@"\+\s700,00"));
+    }
+
+    [Fact]
+    public async Task PivotTab_WhenMetricIsAverage_DisplaysAverageAmountPerDirectionWithoutBalance()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedCategorizedFlowsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+
+        // Act
+        await reportsPage.NavigateToCurrentMonthPivotAsync(BaseUrl, "All", "Category", "Average");
+
+        // Assert
+        await Expect(reportsPage.PivotFooterTotalOf("income")).ToHaveTextAsync(Amount(@"\+\s2\s000,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("expense")).ToHaveTextAsync(Amount(@"-\s475,00"));
+        await Expect(reportsPage.PivotFooterRow("balance")).ToHaveCountAsync(0);
+    }
+
+    // Salaire en revenu, loyer en dépense, virement vers le livret sous une sous-catégorie marquée Épargne : solde 2 000 - 800 - 500 = +700.
+    private async Task SeedSalaryRentAndSavingsAsync(Guid checkingId)
+    {
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var checking = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == checkingId);
+        var salary = new Category { UserId = checking.UserId, Name = "Salaire E2E", IsIncome = true };
+        var rent = new Category { UserId = checking.UserId, Name = "Loyer E2E" };
+        var movements = new Category { UserId = checking.UserId, Name = "Mouvements E2E" };
+        var livret = new Category { UserId = checking.UserId, Name = "Virement livret E2E", ParentCategoryId = movements.Id, IsSavings = true };
+        db.Categories.AddRange(salary, rent, movements, livret);
+        var today = DateTime.Today;
+        db.Transactions.AddRange(
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 2000m, Type = TransactionType.Credit, Label = "Salaire", CategoryId = salary.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 800m, Type = TransactionType.Debit, Label = "Loyer", CategoryId = rent.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 500m, Type = TransactionType.Debit, Label = "Virement vers livret", CategoryId = livret.Id });
+        await db.SaveChangesAsync();
+    }
+
     private static Regex Amount(string signedNumber, bool anchored = true)
     {
         var pattern = $@"{signedNumber}\s€";

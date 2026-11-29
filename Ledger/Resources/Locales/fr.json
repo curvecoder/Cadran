@@ -700,6 +700,7 @@
     "PivotGrandTotal": "TOTAL GÉNÉRAL",
     "PivotIncomeTotal": "Total revenus",
     "PivotExpenseTotal": "Total dépenses",
+    "PivotSavingsTotal": "Épargne",
     "PivotBalance": "Solde",
     "PivotNoData": "Aucune opération ne correspond à vos filtres pour cette période.",
     "PivotOperationsAnalyzed": "{0} opération(s) analysée(s) du {1} au {2}",
