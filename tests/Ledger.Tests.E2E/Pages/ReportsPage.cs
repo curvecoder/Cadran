@@ -63,6 +63,31 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
     }
 
     /// <summary>
+    /// Ouvre la modale « Modifier » du widget portant ce titre, remplace son titre et sa période,
+    /// puis enregistre et attend le rechargement de la page.
+    /// </summary>
+    public async Task EditWidgetAsync(string widgetTitle, string newTitle, string period)
+    {
+        var card = WidgetCard(widgetTitle);
+        await card.GetByRole(AriaRole.Button, new() { Name = $"Actions du widget {widgetTitle}" }).ClickAsync();
+        await card.GetByRole(AriaRole.Button, new() { Name = "Modifier", Exact = true }).ClickAsync();
+        await AddWidgetModal.GetByLabel("Titre du widget").FillAsync(newTitle);
+        await AddWidgetModal.GetByLabel("Période d'analyse").SelectOptionAsync(period);
+        await AddWidgetModal.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
+    /// Libellé de période affiché sous la valeur du KPI du widget portant ce titre.
+    /// </summary>
+    public ILocator KpiSubtextOf(string widgetTitle) => WidgetCard(widgetTitle).GetByTestId("kpi-subtext");
+
+    /// <summary>
+    /// Titre de la modale d'ajout et de modification de widget.
+    /// </summary>
+    public ILocator WidgetModalTitle => AddWidgetModal.Locator("#addWidgetModalLabel");
+
+    /// <summary>
     /// Valeur affichée par le KPI du widget portant ce titre.
     /// </summary>
     public ILocator KpiValueOf(string widgetTitle) =>
@@ -89,15 +114,70 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
 
     /// <summary>
     /// Ouvre le menu du widget portant ce titre et le déplace d'un rang avec le bouton nommé (« Monter » ou « Descendre »),
-    /// puis attend le rechargement de la page.
+    /// puis attend la réponse de l'enregistrement de l'ordre, sans rechargement de la page.
     /// </summary>
     public async Task MoveWidgetAsync(string widgetTitle, string moveButtonName)
     {
-        var card = Page.GetByTestId("report-widget").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = widgetTitle, Exact = true }) });
+        var card = WidgetCard(widgetTitle);
         await card.GetByRole(AriaRole.Button, new() { Name = $"Actions du widget {widgetTitle}" }).ClickAsync();
-        await card.GetByRole(AriaRole.Button, new() { Name = moveButtonName, Exact = true }).ClickAsync();
+        await Page.RunAndWaitForResponseAsync(
+            () => card.GetByRole(AriaRole.Button, new() { Name = moveButtonName, Exact = true }).ClickAsync(),
+            IsReorderResponse);
+    }
+
+    /// <summary>
+    /// Glisse le widget portant ce titre par sa poignée jusqu'à la première place de la grille,
+    /// puis attend la réponse de l'enregistrement de l'ordre.
+    /// </summary>
+    public async Task DragWidgetToFrontAsync(string widgetTitle)
+    {
+        var handle = WidgetCard(widgetTitle).GetByTestId("widget-drag-handle");
+        var source = await handle.BoundingBoxAsync()
+            ?? throw new InvalidOperationException($"La poignée du widget « {widgetTitle} » n'est pas visible.");
+        var target = await Page.GetByTestId("report-widget").First.BoundingBoxAsync()
+            ?? throw new InvalidOperationException("Le premier widget de la grille n'est pas visible.");
+
+        await Page.Mouse.MoveAsync(source.X + (source.Width / 2), source.Y + (source.Height / 2));
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(target.X + 5, target.Y + (target.Height / 2), new() { Steps = 25 });
+        await Page.RunAndWaitForResponseAsync(() => Page.Mouse.UpAsync(), IsReorderResponse);
+    }
+
+    /// <summary>
+    /// Pose une marque sur le document courant, perdue si la page est rechargée.
+    /// </summary>
+    public Task MarkCurrentDocumentAsync() => Page.EvaluateAsync("() => { window.__reportsE2eMarker = true; }");
+
+    /// <summary>
+    /// Indique si le document marqué par <see cref="MarkCurrentDocumentAsync"/> est toujours celui qui est affiché.
+    /// </summary>
+    public Task<bool> IsMarkedDocumentStillLoadedAsync() => Page.EvaluateAsync<bool>("() => window.__reportsE2eMarker === true");
+
+    /// <summary>
+    /// Recharge la page et attend la fin des requêtes.
+    /// </summary>
+    public async Task ReloadAsync()
+    {
+        await Page.ReloadAsync();
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
+
+    /// <summary>
+    /// Fait répondre 500 à tout enregistrement de l'ordre des widgets, pour observer le retour arrière de la page.
+    /// </summary>
+    public Task SimulateReorderFailureAsync() =>
+        Page.RouteAsync("**/*handler=ReorderWidgets*", route => route.FulfillAsync(new() { Status = 500 }));
+
+    /// <summary>
+    /// Message affiché quand le nouvel ordre des widgets n'a pas pu être enregistré.
+    /// </summary>
+    public ILocator WidgetOrderError => Page.GetByTestId("widget-order-error");
+
+    private ILocator WidgetCard(string widgetTitle) =>
+        Page.GetByTestId("report-widget").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = widgetTitle, Exact = true }) });
+
+    private static bool IsReorderResponse(IResponse response) =>
+        response.Url.Contains("handler=ReorderWidgets", StringComparison.Ordinal);
 
     /// <summary>
     /// Coche uniquement les comptes nommés dans le sélecteur du tableau de bord, puis applique la sélection sans l'enregistrer.

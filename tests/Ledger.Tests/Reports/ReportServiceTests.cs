@@ -105,7 +105,7 @@ public sealed class ReportServiceTests : IDisposable
         widget.Should().NotBeNull();
         widget.Title.Should().Be("Dépenses du mois");
 
-        var updated = await _service.UpdateWidgetAsync(widget.Id, "Dépenses révisées", 12, "{}");
+        var updated = await _service.UpdateWidgetAsync(dashboard.Id, widget.Id, "Dépenses révisées", "KpiExpenses", 12, "{}");
         updated.Should().NotBeNull();
         updated.Title.Should().Be("Dépenses révisées");
         updated.WidthCols.Should().Be(12);

@@ -4,14 +4,24 @@
 @using System.Text.Json
 @using System.Web
 @using Ledger.Features.Reports.Models
+@using Ledger.Features.Reports.Services
 @inject Microsoft.Extensions.Localization.IStringLocalizer Localizer
 @{
     ViewData["Title"] = Localizer["Reports.PageTitle"];
     var culture = CultureInfo.CurrentCulture;
     var uiCulture = CultureInfo.CurrentUICulture;
+    var widgetEditorJsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var isEditingWidget = Model.IsWidgetModalReopened && Model.WidgInput.Id.HasValue;
 }
 
 <style>
+    .widget-drag-handle {
+        cursor: grab;
+        touch-action: none;
+    }
+    .widget-drag-ghost {
+        opacity: 0.4;
+    }
     .pivot-clickable-cell {
         cursor: pointer;
         transition: background-color 0.15s ease, box-shadow 0.15s ease;
@@ -178,7 +188,9 @@
         }
 
         <!-- Grille des widgets -->
-        <div class="row g-3">
+        <div class="alert alert-danger small py-2 d-none" role="alert" id="widgetOrderError" data-testid="widget-order-error">@Localizer["Reports.WidgetOrderSaveFailed"]</div>
+        <div id="widgetOrderToken">@Html.AntiForgeryToken()</div>
+        <div class="row g-3" id="widgetGrid" data-dashboard-id="@Model.SelectedDashboardId">
             @if (!Model.WidgetDataList.Any())
             {
                 <div class="col-12">
@@ -209,25 +221,40 @@
                         _ => "col-12 col-lg-6"
                     };
 
-                    <div class="@colClass">
+                    <div class="@colClass" data-widget-id="@w.WidgetId">
                         <div class="card h-100 border-0 shadow-sm" data-testid="report-widget">
                             <div class="card-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between">
-                                <h6 class="fw-bold mb-0 text-dark small text-truncate" title="@w.Title">
-                                    @w.Title
-                                </h6>
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    @* La poignée sert à la souris et au tactile ; au clavier, « Monter » et « Descendre » du menu font le même déplacement. *@
+                                    <span class="widget-drag-handle text-muted" title="@Localizer["Reports.WidgetDragHandleTitle"]" aria-hidden="true" data-testid="widget-drag-handle">
+                                        <i class="bi bi-grip-vertical"></i>
+                                    </span>
+                                    <h6 class="fw-bold mb-0 text-dark small text-truncate" title="@w.Title">
+                                        @w.Title
+                                    </h6>
+                                </div>
                                 <div class="dropdown">
                                     <button class="btn btn-link btn-sm text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localizer["Reports.WidgetActionsLabel", w.Title]">
                                         <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                                        @if (Model.WidgetEditors.TryGetValue(w.WidgetId, out var widgetEditor))
+                                        {
+                                            <li>
+                                                <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#addWidgetModal"
+                                                        data-widget-editor="@JsonSerializer.Serialize(widgetEditor, widgetEditorJsonOptions)">
+                                                    <i class="bi bi-pencil me-2" aria-hidden="true"></i> @Localizer["Common.Edit"]
+                                                </button>
+                                            </li>
+                                        }
                                         <li>
                                             <form method="post" asp-page-handler="MoveWidget">
                                                 <input type="hidden" name="widgetId" value="@w.WidgetId" />
                                                 <input type="hidden" name="dashboardId" value="@Model.SelectedDashboardId" />
-                                                <button type="submit" name="direction" value="@WidgetMoveDirection.Up" class="dropdown-item" disabled="@isFirstWidget">
+                                                <button type="submit" name="direction" value="@WidgetMoveDirection.Up" class="dropdown-item" disabled="@isFirstWidget" data-widget-move="up">
                                                     <i class="bi bi-arrow-up me-2" aria-hidden="true"></i> @Localizer["Reports.MoveWidgetUp"]
                                                 </button>
-                                                <button type="submit" name="direction" value="@WidgetMoveDirection.Down" class="dropdown-item" disabled="@isLastWidget">
+                                                <button type="submit" name="direction" value="@WidgetMoveDirection.Down" class="dropdown-item" disabled="@isLastWidget" data-widget-move="down">
                                                     <i class="bi bi-arrow-down me-2" aria-hidden="true"></i> @Localizer["Reports.MoveWidgetDown"]
                                                 </button>
                                             </form>
@@ -256,7 +283,7 @@
                                             </h3>
                                             @if (!string.IsNullOrWhiteSpace(w.KpiSubtext))
                                             {
-                                                <div class="small text-muted">@w.KpiSubtext</div>
+                                                <div class="small text-muted" data-testid="kpi-subtext">@w.KpiSubtext</div>
                                             }
                                         </div>
                                         @if (!string.IsNullOrWhiteSpace(w.KpiIcon))
@@ -1102,16 +1129,30 @@
 <div class="modal fade" id="addWidgetModal" tabindex="-1" aria-labelledby="addWidgetModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
-            <form method="post" asp-page-handler="SaveWidget">
+            <form method="post" asp-page-handler="@(isEditingWidget ? "UpdateWidget" : "SaveWidget")" id="widgetForm"
+                  data-reopen="@(Model.IsWidgetModalReopened ? "true" : "false")">
                 <input type="hidden" asp-for="WidgInput.DashboardId" value="@Model.SelectedDashboardId" />
+                <input type="hidden" asp-for="WidgInput.Id" id="widgInputId" />
 
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold" id="addWidgetModalLabel">
-                        <i class="bi bi-plus-square text-primary me-2"></i>@Localizer["Reports.AddWidget"]
+                        <i class="bi bi-plus-square text-primary me-2" aria-hidden="true"></i><span id="widgetModalTitleText"
+                            data-add-title="@Localizer["Reports.AddWidget"]" data-edit-title="@Localizer["Reports.EditWidget"]">@(isEditingWidget ? Localizer["Reports.EditWidget"] : Localizer["Reports.AddWidget"])</span>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    @if (Model.WidgetValidationErrors.Count > 0)
+                    {
+                        <div class="alert alert-danger small py-2" role="alert" data-testid="widget-validation-summary">
+                            <ul class="mb-0 ps-3">
+                                @foreach (var error in Model.WidgetValidationErrors)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                        </div>
+                    }
                     <div class="row g-3">
                         <div class="col-12 col-md-8">
                             <label for="widgInputTitle" class="form-label small fw-bold">@Localizer["Reports.WidgetTitleLabel"] <span class="text-danger">*</span></label>
@@ -1160,6 +1201,25 @@
                                 <option value="current_year">@Localizer["Reports.PeriodCurrentYear"]</option>
                             </select>
                         </div>
+                        <div class="col-12 col-md-6">
+                            <label for="widgInputTopCount" class="form-label small fw-bold">@Localizer["Reports.WidgetTopCountLabel"]</label>
+                            <input type="number" asp-for="WidgInput.TopCount" id="widgInputTopCount" min="1" max="@WidgetSettingsValidator.MaxTopCount" class="form-control form-control-sm" />
+                        </div>
+                        <fieldset class="col-12">
+                            <legend class="form-label small fw-bold mb-1">@Localizer["Reports.WidgetCategoriesLabel"]</legend>
+                            <div class="d-flex flex-wrap gap-3 overflow-auto border rounded p-2" style="max-height: 10rem;">
+                                @foreach (var cat in Model.AvailableCategories)
+                                {
+                                    var categoryCheckboxId = $"widgCategory-{cat.Id}";
+                                    var categoryName = Model.CategoryTranslations.TryGetValue(cat.Id, out var translatedName) ? translatedName : cat.Name;
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="WidgInput.CategoryIds" value="@cat.Id" id="@categoryCheckboxId" checked="@Model.WidgInput.CategoryIds.Contains(cat.Id)" />
+                                        <label class="form-check-label small" for="@categoryCheckboxId">@categoryName</label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-text">@Localizer["Reports.WidgetCategoriesHint"]</div>
+                        </fieldset>
                         <fieldset class="col-12">
                             <legend class="form-label small fw-bold mb-1">@Localizer["Reports.WidgetAccountsLabel"]</legend>
                             <div class="d-flex flex-wrap gap-3">
@@ -1167,7 +1227,7 @@
                                 {
                                     var checkboxId = $"widgAccount-{acc.Id}";
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="WidgInput.AccountIds" value="@acc.Id" id="@checkboxId" />
+                                        <input class="form-check-input" type="checkbox" name="WidgInput.AccountIds" value="@acc.Id" id="@checkboxId" checked="@Model.WidgInput.AccountIds.Contains(acc.Id)" />
                                         <label class="form-check-label small" for="@checkboxId">@acc.Name</label>
                                     </div>
                                 }
@@ -1273,6 +1333,9 @@
 
 @section Scripts {
     <script src="~/lib/chart.umd.min.js"></script>
+    <script src="~/lib/sortablejs/Sortable.min.js"></script>
+    <script src="~/js/report-widget-order.js" asp-append-version="true"></script>
+    <script src="~/js/report-widget-editor.js" asp-append-version="true"></script>
 
     <script>
         function toggleCustomDates(value) {

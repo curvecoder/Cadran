@@ -106,6 +106,87 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     }
 
     [Fact]
+    public async Task MoveWidget_WhenMovedUp_SavesOrderWithoutReloadingThePage()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        await reportsPage.MarkCurrentDocumentAsync();
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[2], "Monter");
+
+        // Assert
+        (await reportsPage.IsMarkedDocumentStillLoadedAsync()).Should().BeTrue();
+        var expected = new List<string> { before[0], before[2], before[1] };
+        expected.AddRange(before.Skip(3));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+        await reportsPage.ReloadAsync();
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task MoveWidget_WhenSavingFails_RestoresPreviousOrderAndShowsError()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        await reportsPage.SimulateReorderFailureAsync();
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[1], "Monter");
+
+        // Assert
+        await Expect(reportsPage.WidgetOrderError).ToBeVisibleAsync();
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(before);
+    }
+
+    [Fact]
+    public async Task DragWidget_WhenSecondWidgetIsDroppedFirst_KeepsExactOrderAfterReload()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        before.Should().HaveCountGreaterThan(2);
+
+        // Act
+        await reportsPage.DragWidgetToFrontAsync(before[1]);
+        await reportsPage.ReloadAsync();
+
+        // Assert
+        var expected = new List<string> { before[1], before[0] };
+        expected.AddRange(before.Skip(2));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task EditWidget_WhenTitleAndPeriodAreChanged_DisplaysNewTitlePeriodAndAmount()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedExpensesThisMonthAndLastMonthAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        await reportsPage.AddWidgetAsync("Dépenses E2E", "KpiExpenses", "current_month");
+        await Expect(reportsPage.KpiValueOf("Dépenses E2E")).ToHaveTextAsync(ExactAmount("30,00"));
+
+        // Act
+        await reportsPage.EditWidgetAsync("Dépenses E2E", "Dépenses du mois précédent", "last_month");
+
+        // Assert
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Contain("Dépenses du mois précédent").And.NotContain("Dépenses E2E");
+        await Expect(reportsPage.KpiSubtextOf("Dépenses du mois précédent")).ToHaveTextAsync("Mois précédent");
+        await Expect(reportsPage.KpiValueOf("Dépenses du mois précédent")).ToHaveTextAsync(ExactAmount("70,00"));
+    }
+
+    [Fact]
     public async Task DashboardAccounts_WhenOneAccountIsSavedAsDefault_ExpensesKpiCountsOnlyThatAccount()
     {
         // Arrange
@@ -150,6 +231,20 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     // Le séparateur de milliers français est une espace fine insécable : toute espace du montant attendu accepte un blanc Unicode.
     private static Regex ExactAmount(string amount) =>
         new($@"^\s*{Regex.Escape(amount).Replace(@"\ ", @"\s", StringComparison.Ordinal)}\s€\s*$", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    // 30 ce mois-ci, 70 le mois précédent : changer la période du widget doit faire passer le KPI de l'un à l'autre.
+    private async Task SeedExpensesThisMonthAndLastMonthAsync(Guid checkingId)
+    {
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var checking = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == checkingId);
+        var today = DateTime.Today;
+        var lastMonth = new DateTime(today.Year, today.Month, 1, 0, 0, 0, DateTimeKind.Unspecified).AddMonths(-1).AddDays(14);
+        db.Transactions.AddRange(
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 30m, Type = TransactionType.Debit, Label = "Boulangerie" },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = lastMonth, Amount = 70m, Type = TransactionType.Debit, Label = "Pharmacie" });
+        await db.SaveChangesAsync();
+    }
 
     // Compte courant 120, compte joint 80, livret 900 : seuls les deux premiers sont des comptes courants.
     private async Task SeedExpensesOnThreeAccountsAsync(Guid checkingId)

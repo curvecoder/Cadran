@@ -53,15 +53,20 @@ public interface IReportService
     Task<ReportWidget> AddWidgetAsync(Guid dashboardId, string title, string widgetType, int widthCols, string? configJson = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Met à jour les propriétés d'un widget existant.
+    /// Met à jour le titre, le type, la largeur et la configuration d'un widget d'un tableau de bord de l'utilisateur.
     /// </summary>
+    /// <param name="dashboardId">Identifiant du tableau de bord qui porte le widget.</param>
     /// <param name="widgetId">Identifiant unique du widget.</param>
     /// <param name="title">Nouveau titre du widget.</param>
+    /// <param name="widgetType">Nouveau type technique du widget.</param>
     /// <param name="widthCols">Nouvelle largeur en colonnes.</param>
-    /// <param name="configJson">Nouvelle configuration JSON optionnelle.</param>
+    /// <param name="configJson">Nouvelle configuration JSON ; <c>null</c> conserve la configuration actuelle.</param>
     /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
-    /// <returns>Le widget mis à jour, ou null s'il n'existe pas.</returns>
-    Task<ReportWidget?> UpdateWidgetAsync(Guid widgetId, string title, int widthCols, string? configJson = null, CancellationToken cancellationToken = default);
+    /// <returns>
+    /// Le widget mis à jour, ou null si le tableau de bord est introuvable pour l'utilisateur
+    /// ou ne contient pas ce widget.
+    /// </returns>
+    Task<ReportWidget?> UpdateWidgetAsync(Guid dashboardId, Guid widgetId, string title, string widgetType, int widthCols, string? configJson = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Supprime un widget d'un tableau de bord.
@@ -80,6 +85,18 @@ public interface IReportService
     /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
     /// <returns>Vrai si le widget a changé de rang ; faux s'il est introuvable ou déjà en bord de grille.</returns>
     Task<bool> MoveWidgetAsync(Guid widgetId, WidgetMoveDirection direction, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applique l'ordre complet des widgets d'un tableau de bord, puis renumérote leur ordre d'affichage à partir de 1.
+    /// </summary>
+    /// <param name="dashboardId">Identifiant du tableau de bord de l'utilisateur courant.</param>
+    /// <param name="orderedWidgetIds">Identifiants de tous les widgets du tableau de bord, dans le nouvel ordre, chacun une seule fois.</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns>
+    /// Vrai si l'ordre a été enregistré ; faux si le tableau de bord est introuvable pour l'utilisateur ou si la liste
+    /// ne correspond pas exactement à ses widgets (identifiant étranger, inconnu, manquant ou répété).
+    /// </returns>
+    Task<bool> ReorderWidgetsAsync(Guid dashboardId, IReadOnlyList<Guid> orderedWidgetIds, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Calcule les séries de données et métriques pour un widget donné.
