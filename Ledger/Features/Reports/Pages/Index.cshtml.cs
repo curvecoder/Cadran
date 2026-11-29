@@ -48,6 +48,15 @@ public class IndexModel(
     [BindProperty]
     public WidgetInput WidgInput { get; set; } = new();
 
+    /// <summary>Réglages enregistrés de chaque widget du tableau de bord affiché, pour préremplir la modale « Modifier ».</summary>
+    public IReadOnlyDictionary<Guid, WidgetEditorValues> WidgetEditors { get; private set; } = new Dictionary<Guid, WidgetEditorValues>();
+
+    /// <summary>Messages localisés du dernier rejet de la modale de widget.</summary>
+    public IReadOnlyList<string> WidgetValidationErrors { get; private set; } = [];
+
+    /// <summary>Vrai quand la page doit rouvrir la modale de widget avec la saisie refusée.</summary>
+    public bool IsWidgetModalReopened { get; private set; }
+
     // Pivot Table (TCD) state
     [BindProperty(SupportsGet = true)]
     public PivotQueryDto PivotQuery { get; set; } = new();
@@ -72,7 +81,7 @@ public class IndexModel(
         public string? Description { get; set; }
     }
 
-    public class WidgetInput
+    public sealed record WidgetInput
     {
         public Guid? Id { get; set; }
         public Guid DashboardId { get; set; }
@@ -87,6 +96,7 @@ public class IndexModel(
         public string Period { get; set; } = "current_month";
         public int TopCount { get; set; } = 5;
         public List<Guid> AccountIds { get; set; } = new();
+        public List<Guid> CategoryIds { get; set; } = new();
     }
 
     public class SavePivotInput
@@ -150,17 +160,11 @@ public class IndexModel(
             return RedirectToPage(new { tab = "dashboards", dashboardId = WidgInput.DashboardId });
         }
 
-        var config = new WidgetConfigDto
-        {
-            Period = WidgInput.Period,
-            TopCount = WidgInput.TopCount > 0 ? WidgInput.TopCount : 5,
-            AccountIds = WidgInput.AccountIds.Count > 0 ? WidgInput.AccountIds : null
-        };
-        var configJson = JsonSerializer.Serialize(config);
+        var configJson = BuildWidgetConfigJson();
 
         if (WidgInput.Id.HasValue && WidgInput.Id.Value != Guid.Empty)
         {
-            await reportService.UpdateWidgetAsync(WidgInput.Id.Value, WidgInput.Title, WidgInput.WidthCols, configJson, cancellationToken);
+            await reportService.UpdateWidgetAsync(WidgInput.DashboardId, WidgInput.Id.Value, WidgInput.Title, WidgInput.WidgetType, WidgInput.WidthCols, configJson, cancellationToken);
             TempData["SuccessMessage"] = localizer["Reports.WidgetUpdatedSuccess"].Value;
         }
         else
@@ -170,6 +174,38 @@ public class IndexModel(
         }
 
         return RedirectToPage(new { tab = "dashboards", dashboardId = WidgInput.DashboardId });
+    }
+
+    public async Task<IActionResult> OnPostUpdateWidgetAsync(CancellationToken cancellationToken = default)
+    {
+        // ModelState.IsValid n'est pas consulté : DashInput et SavePivot, liés à chaque POST, y portent leurs propres erreurs.
+        var errorKeys = WidgetSettingsValidator.Validate(WidgInput.Title, WidgInput.WidgetType, WidgInput.WidthCols, WidgInput.Period, WidgInput.TopCount);
+        if (errorKeys.Count > 0 || WidgInput.Id is not Guid widgetId)
+        {
+            WidgetValidationErrors = errorKeys.Select(key => localizer[key].Value).ToList();
+            IsWidgetModalReopened = true;
+            ActiveTab = "dashboards";
+            SelectedDashboardId = WidgInput.DashboardId;
+            await LoadDataAsync(cancellationToken);
+            return Page();
+        }
+
+        var updated = await reportService.UpdateWidgetAsync(
+            WidgInput.DashboardId, widgetId, WidgInput.Title, WidgInput.WidgetType, WidgInput.WidthCols, BuildWidgetConfigJson(), cancellationToken);
+        TempData[updated is null ? "ErrorMessage" : "SuccessMessage"] =
+            localizer[updated is null ? "Reports.WidgetNotFound" : "Reports.WidgetUpdatedSuccess"].Value;
+        return RedirectToPage(new { tab = "dashboards", dashboardId = WidgInput.DashboardId });
+    }
+
+    private string BuildWidgetConfigJson()
+    {
+        return WidgetConfigSerializer.Serialize(new WidgetConfigDto
+        {
+            Period = WidgInput.Period,
+            TopCount = WidgInput.TopCount > 0 ? WidgInput.TopCount : 5,
+            AccountIds = WidgInput.AccountIds.Count > 0 ? WidgInput.AccountIds : null,
+            CategoryIds = WidgInput.CategoryIds.Count > 0 ? WidgInput.CategoryIds : null
+        });
     }
 
     public async Task<IActionResult> OnPostApplyDashboardAccountsAsync(Guid dashboardId, CancellationToken cancellationToken = default)
@@ -271,6 +307,7 @@ public class IndexModel(
         if (CurrentDashboard != null)
         {
             SelectedDashboardId = CurrentDashboard.Id;
+            WidgetEditors = CurrentDashboard.Widgets.ToDictionary(w => w.Id, WidgetEditorValues.From);
             if (string.Equals(ActiveTab, "dashboards", StringComparison.Ordinal))
             {
                 IsDashboardAccountSelectionSaved = AccountIds.Count == 0;

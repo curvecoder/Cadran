@@ -86,7 +86,7 @@ Wenn ein Kassenbon Artikel unterschiedlicher Budgetbereiche umfasst (z. B. Leben
 Öffnen Sie **Berichte & Grafiken** (`/Reports`). Die Seite hat zwei Registerkarten, **Dashboards** und **Pivot-Tabelle**.
 
 **Dashboards**
-1. Klicken Sie auf **Widget hinzufügen**, um eine Kennzahlkarte, ein Diagramm oder eine Liste auf dem aktuellen Dashboard zu platzieren.
+1. Klicken Sie auf **Widget hinzufügen**, um eine Kennzahlkarte, ein Diagramm oder eine Liste auf dem aktuellen Dashboard zu platzieren. Um ein vorhandenes Widget zu ändern, öffnen Sie sein Menü und wählen **Bearbeiten**: Dasselbe Fenster öffnet sich mit Titel, Typ, Zeitraum, Breite, Kategorien, Konten und Anzahl der Top-Einträge des Widgets, und **Speichern** übernimmt die Änderungen. Wird ein Wert abgelehnt, bleibt das Fenster mit der Liste der Fehler geöffnet.
 2. Die Auswahl **Konten** oben im Dashboard legt die ausgewerteten Konten fest. **Anwenden** gilt nur für die aktuelle Ansicht (die Auswahl zeigt dann **Nicht gespeicherte Auswahl**); **Als Standard speichern** speichert sie für dieses Dashboard. Solange keine Auswahl gespeichert ist, werden nur aktive Girokonten ausgewertet; kein angehaktes Konto bedeutet alle Konten.
 3. Ein Widget kann eigene **Konten des Widgets** haben, die Vorrang vor der Auswahl des Dashboards haben.
 4. Ziehen Sie ein Widget am Griff links neben seinem Titel, um seine Position im Raster zu ändern; das funktioniert auf einem Touchscreen auch mit dem Finger. Mit der Tastatur öffnen Sie das Menü des Widgets und verwenden **Nach oben** oder **Nach unten**. Die neue Reihenfolge wird sofort gespeichert, ohne die Seite neu zu laden; schlägt das Speichern fehl, erscheint eine Fehlermeldung und die vorherige Reihenfolge wird wiederhergestellt.

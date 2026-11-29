@@ -63,6 +63,31 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
     }
 
     /// <summary>
+    /// Ouvre la modale « Modifier » du widget portant ce titre, remplace son titre et sa période,
+    /// puis enregistre et attend le rechargement de la page.
+    /// </summary>
+    public async Task EditWidgetAsync(string widgetTitle, string newTitle, string period)
+    {
+        var card = WidgetCard(widgetTitle);
+        await card.GetByRole(AriaRole.Button, new() { Name = $"Actions du widget {widgetTitle}" }).ClickAsync();
+        await card.GetByRole(AriaRole.Button, new() { Name = "Modifier", Exact = true }).ClickAsync();
+        await AddWidgetModal.GetByLabel("Titre du widget").FillAsync(newTitle);
+        await AddWidgetModal.GetByLabel("Période d'analyse").SelectOptionAsync(period);
+        await AddWidgetModal.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
+    /// Libellé de période affiché sous la valeur du KPI du widget portant ce titre.
+    /// </summary>
+    public ILocator KpiSubtextOf(string widgetTitle) => WidgetCard(widgetTitle).GetByTestId("kpi-subtext");
+
+    /// <summary>
+    /// Titre de la modale d'ajout et de modification de widget.
+    /// </summary>
+    public ILocator WidgetModalTitle => AddWidgetModal.Locator("#addWidgetModalLabel");
+
+    /// <summary>
     /// Valeur affichée par le KPI du widget portant ce titre.
     /// </summary>
     public ILocator KpiValueOf(string widgetTitle) =>

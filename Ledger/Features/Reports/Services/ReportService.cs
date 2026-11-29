@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Recurring.Services;
 using Ledger.Features.Reports.Entities;
@@ -102,12 +101,18 @@ public sealed class ReportService(
         return widget;
     }
 
-    public async Task<ReportWidget?> UpdateWidgetAsync(Guid widgetId, string title, int widthCols, string? configJson = null, CancellationToken cancellationToken = default)
+    public async Task<ReportWidget?> UpdateWidgetAsync(Guid dashboardId, Guid widgetId, string title, string widgetType, int widthCols, string? configJson = null, CancellationToken cancellationToken = default)
     {
-        var widget = await dbContext.ReportWidgets.FirstOrDefaultAsync(w => w.Id == widgetId, cancellationToken).ConfigureAwait(false);
+        // Le filtre global par utilisateur porte sur le tableau de bord, pas sur le widget :
+        // passer par la navigation empêche de modifier le widget d'un autre utilisateur.
+        var widget = await dbContext.ReportDashboards
+            .Where(d => d.Id == dashboardId)
+            .SelectMany(d => d.Widgets)
+            .FirstOrDefaultAsync(w => w.Id == widgetId, cancellationToken).ConfigureAwait(false);
         if (widget == null) return null;
 
         widget.Title = title.Trim();
+        widget.WidgetType = widgetType.Trim();
         widget.WidthCols = widthCols;
         if (configJson != null) widget.ConfigJson = configJson;
 
@@ -276,7 +281,7 @@ public sealed class ReportService(
 
     private async Task<WidgetDataDto> ComputeWidgetDataAsync(ReportWidget widget, IReadOnlyCollection<Guid> dashboardAccountIds, CancellationToken cancellationToken)
     {
-        var config = ParseConfig(widget.ConfigJson);
+        var config = WidgetConfigSerializer.Parse(widget.ConfigJson);
         var accountIds = WidgetAccountScopeResolver.Resolve(widget.WidgetType, config.AccountIds, dashboardAccountIds);
         var (startDate, endDate, periodLabel) = ResolveDateRange(config.Period);
 
@@ -605,20 +610,6 @@ public sealed class ReportService(
                 localizer["Reports.PeriodCurrentMonth"].Value
             )
         };
-    }
-
-    private static WidgetConfigDto ParseConfig(string json)
-    {
-        if (string.IsNullOrWhiteSpace(json)) return new WidgetConfigDto();
-        try
-        {
-            return JsonSerializer.Deserialize<WidgetConfigDto>(json) ?? new WidgetConfigDto();
-        }
-        catch (JsonException)
-        {
-            // Repli gracieux : si la configuration du widget est mal formée, instancier une configuration par défaut
-            return new WidgetConfigDto();
-        }
     }
 
     private async Task SeedDefaultDashboardAsync(CancellationToken cancellationToken = default)

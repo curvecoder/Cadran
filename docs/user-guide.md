@@ -86,7 +86,7 @@ When a single store receipt contains items that belong to different budget bucke
 Open **Reports & Charts** (`/Reports`). The page has two tabs, **Dashboards** and **Pivot Table (TCD)**.
 
 **Dashboards**
-1. Click **Add widget** to place a KPI card, a chart or a list on the current dashboard.
+1. Click **Add widget** to place a KPI card, a chart or a list on the current dashboard. To change an existing widget, open its menu and choose **Edit**: the same window opens with the widget's title, type, period, width, categories, accounts and number of top items, and **Save** applies the changes. If a value is refused, the window stays open with the list of errors.
 2. Use the **Accounts** selector at the top of the dashboard to choose the analysed accounts. **Apply** uses the selection for the current view only (the selector then shows **Unsaved selection**); **Save as default** stores it for this dashboard. Until a selection is saved, only active checking accounts are analysed; ticking no account means all accounts.
 3. A widget can carry its own **Widget accounts**, which take precedence over the dashboard selection.
 4. Drag a widget by the handle to the left of its title to change its position in the grid; it also works with a finger on a touch screen. From the keyboard, open the widget's menu and use **Move up** or **Move down**. The new order is saved at once, without reloading the page; if saving fails, an error message appears and the previous order comes back.

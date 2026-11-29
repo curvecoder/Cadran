@@ -333,8 +333,10 @@ public sealed class ReportsIndexModelTests : IDisposable
 
         result.Should().BeOfType<RedirectToPageResult>();
         _mockReportService.Verify(r => r.UpdateWidgetAsync(
+            _defaultDashboard.Id,
             widgetId,
             "Top Catégories",
+            "ChartDoughnutExpenses",
             12,
             It.Is<string>(json => json.Contains("current_year"))), Times.Once);
     }
