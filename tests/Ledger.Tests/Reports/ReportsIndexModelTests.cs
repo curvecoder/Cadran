@@ -69,7 +69,7 @@ public sealed class ReportsIndexModelTests : IDisposable
         _mockReportService = new Mock<IReportService>();
         _mockReportService.Setup(r => r.GetDashboardsAsync()).ReturnsAsync(new List<ReportDashboard> { _defaultDashboard });
         _mockReportService.Setup(r => r.GetDashboardByIdAsync(_defaultDashboard.Id)).ReturnsAsync(_defaultDashboard);
-        _mockReportService.Setup(r => r.ComputeDashboardDataAsync(_defaultDashboard.Id)).ReturnsAsync(new List<WidgetDataDto>());
+        _mockReportService.Setup(r => r.ComputeDashboardDataAsync(_defaultDashboard.Id, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<WidgetDataDto>());
 
         _mockPivotService = new Mock<IPivotReportService>();
         _mockPivotService.Setup(p => p.GetSavedPivotReportsAsync()).ReturnsAsync(new List<SavedPivotReport>());

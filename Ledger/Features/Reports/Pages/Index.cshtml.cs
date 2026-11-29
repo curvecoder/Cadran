@@ -35,6 +35,13 @@ public class IndexModel(
     public Dictionary<Guid, string> CategoryTranslations { get; set; } = new();
     public Guid? SelectedDashboardId { get; set; }
 
+    /// <summary>Sélection de comptes ponctuelle transmise par l'URL ou le formulaire du tableau de bord.</summary>
+    [BindProperty(SupportsGet = true)]
+    public List<Guid> AccountIds { get; set; } = new();
+
+    public IReadOnlyList<Guid> DashboardAccountIds { get; set; } = [];
+    public bool IsDashboardAccountSelectionSaved { get; set; } = true;
+
     [BindProperty]
     public DashboardInput DashInput { get; set; } = new();
 
@@ -79,6 +86,7 @@ public class IndexModel(
         public int WidthCols { get; set; } = 6;
         public string Period { get; set; } = "current_month";
         public int TopCount { get; set; } = 5;
+        public List<Guid> AccountIds { get; set; } = new();
     }
 
     public class SavePivotInput
@@ -145,7 +153,8 @@ public class IndexModel(
         var config = new WidgetConfigDto
         {
             Period = WidgInput.Period,
-            TopCount = WidgInput.TopCount > 0 ? WidgInput.TopCount : 5
+            TopCount = WidgInput.TopCount > 0 ? WidgInput.TopCount : 5,
+            AccountIds = WidgInput.AccountIds.Count > 0 ? WidgInput.AccountIds : null
         };
         var configJson = JsonSerializer.Serialize(config);
 
@@ -161,6 +170,24 @@ public class IndexModel(
         }
 
         return RedirectToPage(new { tab = "dashboards", dashboardId = WidgInput.DashboardId });
+    }
+
+    public async Task<IActionResult> OnPostApplyDashboardAccountsAsync(Guid dashboardId, CancellationToken cancellationToken = default)
+    {
+        // Une sélection vide dans l'URL ramènerait au défaut enregistré : « aucun compte coché » est donc
+        // traduit explicitement en « tous les comptes actifs ».
+        var accountIds = AccountIds.Count > 0
+            ? AccountIds
+            : await dbContext.BankAccounts.Where(a => !a.IsArchived).Select(a => a.Id).ToListAsync(cancellationToken);
+
+        return RedirectToPage(new { tab = "dashboards", dashboardId, accountIds });
+    }
+
+    public async Task<IActionResult> OnPostSaveDashboardAccountsAsync(Guid dashboardId, CancellationToken cancellationToken = default)
+    {
+        var saved = await reportService.SaveDashboardAccountIdsAsync(dashboardId, AccountIds, cancellationToken);
+        TempData[saved ? "SuccessMessage" : "ErrorMessage"] = localizer[saved ? "Reports.AccountsSavedSuccess" : "Reports.DashboardNotFound"].Value;
+        return RedirectToPage(new { tab = "dashboards", dashboardId });
     }
 
     public async Task<IActionResult> OnPostDeleteWidgetAsync(Guid widgetId, Guid dashboardId, CancellationToken cancellationToken = default)
@@ -230,7 +257,11 @@ public class IndexModel(
             SelectedDashboardId = CurrentDashboard.Id;
             if (string.Equals(ActiveTab, "dashboards", StringComparison.Ordinal))
             {
-                WidgetDataList = await reportService.ComputeDashboardDataAsync(CurrentDashboard.Id, cancellationToken);
+                IsDashboardAccountSelectionSaved = AccountIds.Count == 0;
+                DashboardAccountIds = IsDashboardAccountSelectionSaved
+                    ? await reportService.GetDashboardAccountIdsAsync(CurrentDashboard.Id, cancellationToken)
+                    : AccountIds;
+                WidgetDataList = await reportService.ComputeDashboardDataAsync(CurrentDashboard.Id, DashboardAccountIds, cancellationToken);
             }
         }
 
@@ -258,7 +289,8 @@ public class IndexModel(
             || Request.Query.ContainsKey("PeriodPreset")
             || Request.Query.ContainsKey("SearchTerm")
             || Request.Query.ContainsKey("StartDate")
-            || Request.Query.ContainsKey("EndDate");
+            || Request.Query.ContainsKey("EndDate")
+            || Request.Query.ContainsKey("SelectedAccountIds");
 
         if (SavedViewId.HasValue)
         {
@@ -281,9 +313,24 @@ public class IndexModel(
                 SavedViewId = defaultView.Id;
                 PivotQuery = TryDeserializePivotQuery(defaultView.ConfigJson, PivotQuery);
             }
+            else
+            {
+                await PreselectDefaultDashboardAccountsAsync(cancellationToken);
+            }
         }
 
         PivotResult = await pivotService.ComputePivotAsync(PivotQuery, cancellationToken);
+    }
+
+    // Sans filtre explicite ni vue par défaut, le TCD analyse les mêmes comptes que le tableau de bord principal,
+    // pour ne pas additionner livrets et comptes courants dans l'analyse budgétaire.
+    private async Task PreselectDefaultDashboardAccountsAsync(CancellationToken cancellationToken)
+    {
+        var defaultDashboard = Dashboards.FirstOrDefault(d => d.IsDefault) ?? Dashboards.FirstOrDefault();
+        if (defaultDashboard == null) return;
+
+        var accountIds = await reportService.GetDashboardAccountIdsAsync(defaultDashboard.Id, cancellationToken);
+        PivotQuery.SelectedAccountIds = accountIds.Count > 0 ? accountIds.ToList() : null;
     }
 
     private static PivotQueryDto TryDeserializePivotQuery(string? json, PivotQueryDto fallback)

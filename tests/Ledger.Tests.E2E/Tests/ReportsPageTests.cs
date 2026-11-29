@@ -87,6 +87,69 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     }
 
     [Fact]
+    public async Task DashboardAccounts_WhenOneAccountIsSavedAsDefault_ExpensesKpiCountsOnlyThatAccount()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedExpensesOnThreeAccountsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        await reportsPage.AddWidgetAsync("Dépenses E2E", "KpiExpenses", "current_month");
+
+        // Sans réglage enregistré, seuls les comptes courants comptent : le débit du livret (900) est exclu.
+        await Expect(reportsPage.KpiValueOf("Dépenses E2E")).ToHaveTextAsync(ExactAmount("200,00"));
+
+        // Act
+        await reportsPage.SaveDashboardAccountsAsDefaultAsync("Compte joint E2E");
+        await reportsPage.NavigateAsync(BaseUrl);
+
+        // Assert
+        await Expect(reportsPage.KpiValueOf("Dépenses E2E")).ToHaveTextAsync(ExactAmount("80,00"));
+        await Expect(reportsPage.DashboardAccountsToggle).ToContainTextAsync("1 compte(s)");
+    }
+
+    [Fact]
+    public async Task DashboardAccounts_WhenSelectionIsAppliedWithoutSaving_ExpensesKpiCountsOnlySelectedAccount()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedExpensesOnThreeAccountsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        await reportsPage.AddWidgetAsync("Dépenses E2E", "KpiExpenses", "current_month");
+
+        // Act
+        await reportsPage.ApplyDashboardAccountsAsync("Compte courant E2E", "Livret A E2E");
+
+        // Assert
+        await Expect(reportsPage.KpiValueOf("Dépenses E2E")).ToHaveTextAsync(ExactAmount("1 020,00"));
+        await Expect(reportsPage.DashboardAccountsToggle).ToContainTextAsync("Sélection non enregistrée");
+    }
+
+    // Le séparateur de milliers français est une espace fine insécable : toute espace du montant attendu accepte un blanc Unicode.
+    private static Regex ExactAmount(string amount) =>
+        new($@"^\s*{Regex.Escape(amount).Replace(@"\ ", @"\s", StringComparison.Ordinal)}\s€\s*$", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    // Compte courant 120, compte joint 80, livret 900 : seuls les deux premiers sont des comptes courants.
+    private async Task SeedExpensesOnThreeAccountsAsync(Guid checkingId)
+    {
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var checking = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == checkingId);
+        var joint = new BankAccount { UserId = checking.UserId, BankId = checking.BankId, Name = "Compte joint E2E", Type = AccountType.Checking };
+        var livret = new BankAccount { UserId = checking.UserId, BankId = checking.BankId, Name = "Livret A E2E", Type = AccountType.LivretA };
+        db.BankAccounts.AddRange(joint, livret);
+        var today = DateTime.Today;
+        db.Transactions.AddRange(
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 120m, Type = TransactionType.Debit, Label = "Courses" },
+            new Transaction { UserId = checking.UserId, BankAccountId = joint.Id, Date = today, Amount = 80m, Type = TransactionType.Debit, Label = "Restaurant" },
+            new Transaction { UserId = checking.UserId, BankAccountId = livret.Id, Date = today, Amount = 900m, Type = TransactionType.Debit, Label = "Retrait livret" });
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
     public async Task PivotTab_WhenCategoriesMixIncomeAndExpenses_DisplaysIncomeExpenseAndSignedBalance()
     {
         // Arrange

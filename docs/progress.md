@@ -1,5 +1,5 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 29/11/2026 (TCD : ligne Épargne et moyenne par sens). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (rapports : TCD, comptes analysés et ordre des widgets fusionnés dans `main`). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
 - `main` ; dernière release publiée `v1.3.7`. La version Linux de l'utilisateur reste à redéployer avec cette archive.
@@ -24,9 +24,14 @@ Mis à jour : 29/11/2026 (TCD : ligne Épargne et moyenne par sens). Note conden
   - `PivotRowDto.CellFlows` (`PivotCellFlows`, rempli par `PivotCellFlowsRecorder`) remplace `CellCredits` / `CellDebits`.
   - Correctif : `PivotReportService` ne chargeait pas `Transaction.Category` (seules les catégories des scissions l'étaient) ; ajout de `.Include(t => t.Category)`.
   - Tests : `PivotAggregationCalculatorTests` (+4), `PivotReportServiceTests` (+1), E2E `PivotTab_WhenSubcategoryIsMarkedSavings_…` et `PivotTab_WhenMetricIsAverage_…`.
-- `verify.ps1` du 29/11 (après la ligne Épargne du TCD) : 38 + 799 + 66 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- Lot livré (29/11) : comptes analysés par les rapports.
+  - `ReportDashboard.AccountIds` (`List<Guid>?`, colonne JSON, migration `AddReportDashboardAccountIds`) : `null` = jamais enregistré, les comptes courants actifs (groupe Liquid) s'appliquent ; liste vide = tous les comptes.
+  - Priorité : `WidgetConfigDto.AccountIds` du widget, sinon la sélection du tableau de bord (`WidgetAccountScopeResolver`). Exception : `KpiSavingsAccounts` sans liste propre ignore la sélection du tableau de bord.
+  - Tous les widgets transactionnels filtrent, y compris `ChartBarMonthly` et `ChartLineSavings`. `KpiRemainingToLive` et `RecurringGauges` (service des charges récurrentes) ne filtrent pas.
+  - IHM : sélecteur « Comptes » en tête du tableau de bord, avec « Appliquer » (sélection ponctuelle dans l'URL, badge « non enregistrée ») et « Enregistrer par défaut ». Cases de comptes dans la modale d'ajout de widget. Filtre « Comptes » dans le TCD (`SelectedAccountIds`), présélectionné depuis le tableau de bord par défaut quand ni filtre ni vue par défaut ne s'applique.
+  - Tests : `ReportServiceAccountScopeTests` (7), `ReportsIndexModelAccountScopeTests` (7), 2 E2E `DashboardAccounts_*`.
+- `verify.ps1` : VERIFY_PLACEHOLDER
 - **Reste à faire** :
-  - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
   - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.
   - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
