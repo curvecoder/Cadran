@@ -242,8 +242,50 @@ An update replaces the program files and keeps your data. On its next start, Cad
 | Backups | `app\backups\` | `/opt/cadran/backups/` |
 | Saved database key | `%LOCALAPPDATA%\Cadran\dbkey.dat`, outside the install folder | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
 | Launcher settings | `launcher.json`, next to `Cadran.Launcher.exe` | — |
+| Update script snapshots | `update-backups\` | `/opt/cadran/update-backups/` |
 
 Neither archive contains a database, a key or `launcher.json`, so extracting a new version over an existing install does not overwrite them. Any change made to `appsettings.json` is overwritten: set such options as environment variables instead (NSSM `AppEnvironmentExtra`, `Environment=` lines of the `systemd` unit).
+
+#### Using the Update Script
+
+The archives published after 1.4.0 contain an update script next to the program, `update-cadran.ps1` on Windows and `update-cadran.sh` on Linux; both are also attached to each release. The script:
+1. reads the installed version from the `VERSION` file (an installation from 1.4.0 or older has none and is always updated);
+2. looks up the latest release on GitHub, or the one given with `-Version` / `--version`, and stops if the installation is already at that version;
+3. downloads the archive and `SHA256SUMS.txt`, and stops if the hash does not match;
+4. stops Cadran: the NSSM service, or the tray launcher and the server, on Windows; the `systemd` service, or the process started from the folder, on Linux;
+5. saves the installation, without its `backups` folder, in `update-backups/` (the last three are kept);
+6. extracts the new version over the installation and writes `VERSION`;
+7. restarts what was running and waits for the server to answer. If it does not answer within 90 seconds, the script puts the saved installation back and restarts it.
+
+The script is the only part of Cadran that connects to the Internet, and only when you run it.
+
+**Windows**
+```powershell
+cd C:\Cadran
+.\update-cadran.ps1 -CheckOnly
+.\update-cadran.ps1
+```
+- When a service named `Cadran` exists, the script updates the service; otherwise it closes the launcher and the server, then starts the launcher again if it was running. Closing the launcher this way skips its exit backup: the snapshot in `update-backups\` replaces it.
+- Run it from an elevated PowerShell when Cadran runs as a service. If script execution is disabled, run `powershell -ExecutionPolicy Bypass -File .\update-cadran.ps1`.
+- Options: `-InstallDir` (default: the script's folder), `-Version`, `-Force` (reinstall the same version), `-ServiceName`, `-Url` (default: `http://localhost:<Port of launcher.json>`).
+
+**Linux**
+```bash
+sudo bash /opt/cadran/update-cadran.sh --check
+sudo bash /opt/cadran/update-cadran.sh
+```
+- When `cadran.service` exists and its `WorkingDirectory` is the installation folder, the script stops and restarts the service and reads the server address from the unit's `--urls`. Otherwise it stops the process started from the folder and prints the command to start it again.
+- Options: `--dir` (default: the script's folder), `--version`, `--force`, `--service`, `--url`. `curl` must be installed.
+
+**First update from 1.4.0 or older**: these archives do not contain the script yet. Download it into the installation folder once:
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.ps1 -OutFile C:\Cadran\update-cadran.ps1 -UseBasicParsing
+```
+```bash
+sudo curl -fsSL -o /opt/cadran/update-cadran.sh https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.sh
+```
+
+To update without the script, follow the steps below.
 
 #### Before Any Update
 
@@ -303,7 +345,7 @@ For an install run from an extracted folder (quick try), stop `./Cadran`, extrac
 A database opened by a newer version may contain schema changes the previous version does not know. To roll back:
 1. Stop Cadran (tray, `nssm stop Cadran` or `systemctl stop`).
 2. Extract the previous archive in the same way.
-3. Restore the copy of the data folder taken before the update. On Windows, the launcher can also restore a backup from its **Backups & Restore** tab with **🔄 Restore selected** while the server is stopped.
+3. Restore the copy of the data folder taken before the update, or the update script's snapshot in `update-backups/`, which holds the previous installation with its database (a folder on Windows, a `.tar.gz` archive on Linux). On Windows, the launcher can also restore a backup from its **Backups & Restore** tab with **🔄 Restore selected** while the server is stopped.
 
 ### 3.5. Air-Gapped & Offline Isolation
 Cadran is 100% self-contained:

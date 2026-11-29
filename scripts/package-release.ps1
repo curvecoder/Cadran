@@ -36,6 +36,9 @@ try {
 
     Copy-Item "README.md" (Join-Path $winPublishDir "README.md") -Force
     Copy-Item "LICENSE" (Join-Path $winPublishDir "LICENSE") -Force
+    Copy-Item "scripts/update-cadran.ps1" (Join-Path $winPublishDir "update-cadran.ps1") -Force
+    # update-cadran lit ce fichier pour connaître la version installée sans lancer le binaire.
+    Set-Content -Path (Join-Path $winPublishDir "VERSION") -Value $Version -Encoding ASCII -NoNewline
 
     $winZip = Join-Path $DistDir "Cadran-$Version-win-x64.zip"
     Write-Host "Creating $winZip ..." -ForegroundColor Yellow
@@ -64,10 +67,16 @@ try {
     Get-ChildItem -Path $linuxPublishDir -Filter "*.pdb" -Recurse | Remove-Item -Force
     Copy-Item "README.md" (Join-Path $linuxPublishDir "README.md") -Force
     Copy-Item "LICENSE" (Join-Path $linuxPublishDir "LICENSE") -Force
+    Copy-Item "scripts/update-cadran.sh" (Join-Path $linuxPublishDir "update-cadran.sh") -Force
+    [System.IO.File]::WriteAllText((Join-Path $linuxPublishDir "VERSION"), $Version)
 
     $linuxTar = Join-Path $DistDir "Cadran-$Version-linux-x64.tar.gz"
     Write-Host "Creating $linuxTar ..." -ForegroundColor Yellow
     tar -czf $linuxTar -C $linuxPublishDir .
+
+    # Publiés aussi comme fichiers de la release, pour la première récupération sur une installation antérieure.
+    Copy-Item "scripts/update-cadran.ps1" (Join-Path $DistDir "update-cadran.ps1") -Force
+    Copy-Item "scripts/update-cadran.sh" (Join-Path $DistDir "update-cadran.sh") -Force
 
     Write-Step "4. Calculating SHA256 checksums"
     $checksumFile = Join-Path $DistDir "SHA256SUMS.txt"

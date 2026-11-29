@@ -85,6 +85,24 @@ try {
     dotnet test --no-build --configuration Release --logger "trx" --collect:"XPlat Code Coverage;Format=opencover" --results-directory ./TestResults -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[FileForge*]*,[LocaleForge*]*,[StatementForge*]*,[SqliteForge*]*"
     Assert-LastExitCode "One or more tests failed."
 
+    # 5b. Update scripts shipped in the release archives (not covered by dotnet test)
+    Write-Step "5b. Testing update-cadran.ps1 (Pester)"
+    Import-Module Pester -MaximumVersion 4.99
+    $pester = Invoke-Pester -Script "./tests/scripts/update-cadran.Tests.ps1" -PassThru -Quiet
+    Write-Host "Pester: $($pester.PassedCount) passed, $($pester.FailedCount) failed."
+    if ($pester.FailedCount -gt 0) { throw "update-cadran.ps1 tests failed." }
+
+    Write-Step "5c. Testing update-cadran.sh (bash)"
+    # wsl -l -q writes UTF-16: the NUL characters are dropped before reading the names.
+    $distribution = if (Get-Command wsl -ErrorAction SilentlyContinue) {
+        @((wsl -l -q) -replace "`0", "" | Where-Object { $_.Trim() -and $_ -notlike "docker-desktop*" }) | Select-Object -First 1
+    }
+    if (-not $distribution) {
+        throw "update-cadran.sh needs a Linux shell to be tested: install a WSL distribution (wsl --install -d Ubuntu)."
+    }
+    wsl -d $distribution.Trim() -- bash tests/scripts/update-cadran.tests.sh
+    Assert-LastExitCode "update-cadran.sh tests failed."
+
     # 6. Complete analysis and evaluate Quality Gate
     Write-Step "6. Transmitting analysis to SonarQube and evaluating Quality Gate"
     dotnet sonarscanner end /d:sonar.token="$SonarToken"

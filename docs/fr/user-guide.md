@@ -242,8 +242,50 @@ Une mise à jour remplace les fichiers du programme et conserve vos données. Au
 | Sauvegardes | `app\backups\` | `/opt/cadran/backups/` |
 | Clé de base enregistrée | `%LOCALAPPDATA%\Cadran\dbkey.dat`, hors du dossier d'installation | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
 | Réglages du lanceur | `launcher.json`, à côté de `Cadran.Launcher.exe` | — |
+| Instantanés du script de mise à jour | `update-backups\` | `/opt/cadran/update-backups/` |
 
 Aucune archive ne contient de base, de clé ni de `launcher.json` : extraire une nouvelle version par-dessus une installation existante ne les écrase pas. En revanche, toute modification de `appsettings.json` est écrasée : définissez plutôt ces options en variables d'environnement (`AppEnvironmentExtra` de NSSM, lignes `Environment=` de l'unité `systemd`).
+
+#### Utiliser le script de mise à jour
+
+Les archives publiées après la 1.4.0 contiennent un script de mise à jour à côté du programme, `update-cadran.ps1` sous Windows et `update-cadran.sh` sous Linux ; les deux sont aussi joints à chaque release. Le script :
+1. lit la version installée dans le fichier `VERSION` (une installation 1.4.0 ou antérieure n'en a pas et est toujours mise à jour) ;
+2. recherche la dernière release sur GitHub, ou celle donnée par `-Version` / `--version`, et s'arrête si l'installation est déjà à cette version ;
+3. télécharge l'archive et `SHA256SUMS.txt`, et s'arrête si l'empreinte ne correspond pas ;
+4. arrête Cadran : le service NSSM, ou le lanceur et le serveur, sous Windows ; le service `systemd`, ou le processus lancé depuis le dossier, sous Linux ;
+5. enregistre l'installation, sans son dossier `backups`, dans `update-backups/` (les trois dernières sont conservées) ;
+6. extrait la nouvelle version par-dessus l'installation et écrit `VERSION` ;
+7. relance ce qui tournait et attend que le serveur réponde. S'il ne répond pas sous 90 secondes, le script remet l'installation enregistrée et la relance.
+
+Le script est la seule partie de Cadran qui se connecte à Internet, et seulement quand vous le lancez.
+
+**Windows**
+```powershell
+cd C:\Cadran
+.\update-cadran.ps1 -CheckOnly
+.\update-cadran.ps1
+```
+- Si un service nommé `Cadran` existe, le script met à jour le service ; sinon il ferme le lanceur et le serveur, puis relance le lanceur s'il tournait. Fermé ainsi, le lanceur ne fait pas sa sauvegarde d'arrêt : l'instantané de `update-backups\` la remplace.
+- Lancez-le depuis un PowerShell administrateur quand Cadran tourne en service. Si l'exécution de scripts est désactivée, lancez `powershell -ExecutionPolicy Bypass -File .\update-cadran.ps1`.
+- Options : `-InstallDir` (par défaut : le dossier du script), `-Version`, `-Force` (réinstaller la même version), `-ServiceName`, `-Url` (par défaut : `http://localhost:<Port de launcher.json>`).
+
+**Linux**
+```bash
+sudo bash /opt/cadran/update-cadran.sh --check
+sudo bash /opt/cadran/update-cadran.sh
+```
+- Si `cadran.service` existe et que son `WorkingDirectory` est le dossier d'installation, le script arrête et relance le service et lit l'adresse du serveur dans le `--urls` de l'unité. Sinon il arrête le processus lancé depuis le dossier et affiche la commande pour le relancer.
+- Options : `--dir` (par défaut : le dossier du script), `--version`, `--force`, `--service`, `--url`. `curl` doit être installé.
+
+**Première mise à jour depuis la 1.4.0 ou une version antérieure** : ces archives ne contiennent pas encore le script. Téléchargez-le une fois dans le dossier d'installation :
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.ps1 -OutFile C:\Cadran\update-cadran.ps1 -UseBasicParsing
+```
+```bash
+sudo curl -fsSL -o /opt/cadran/update-cadran.sh https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.sh
+```
+
+Pour mettre à jour sans le script, suivez les étapes ci-dessous.
 
 #### Avant toute mise à jour
 
@@ -303,7 +345,7 @@ Pour une installation lancée depuis un dossier extrait (essai rapide), arrêtez
 Une base ouverte par une version plus récente peut contenir des évolutions de schéma que la version précédente ne connaît pas. Pour revenir en arrière :
 1. Arrêtez Cadran (zone de notification, `nssm stop Cadran` ou `systemctl stop`).
 2. Extrayez l'archive précédente de la même façon.
-3. Restaurez la copie du dossier de données faite avant la mise à jour. Sous Windows, le lanceur peut aussi restaurer une sauvegarde depuis son onglet **Sauvegardes & Restauration** avec **🔄 Restaurer la sélection**, serveur arrêté.
+3. Restaurez la copie du dossier de données faite avant la mise à jour, ou l'instantané du script de mise à jour dans `update-backups/`, qui contient l'installation précédente avec sa base (un dossier sous Windows, une archive `.tar.gz` sous Linux). Sous Windows, le lanceur peut aussi restaurer une sauvegarde depuis son onglet **Sauvegardes & Restauration** avec **🔄 Restaurer la sélection**, serveur arrêté.
 
 ### 3.5. Fonctionnement Hors-Ligne & Air-Gapped
 Cadran est 100 % autonome :

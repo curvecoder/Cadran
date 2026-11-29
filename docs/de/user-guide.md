@@ -242,8 +242,50 @@ Eine Aktualisierung ersetzt die Programmdateien und behält Ihre Daten. Beim nä
 | Sicherungen | `app\backups\` | `/opt/cadran/backups/` |
 | Gespeicherter Datenbankschlüssel | `%LOCALAPPDATA%\Cadran\dbkey.dat`, außerhalb des Installationsordners | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
 | Launcher-Einstellungen | `launcher.json`, neben `Cadran.Launcher.exe` | — |
+| Schnappschüsse des Aktualisierungsskripts | `update-backups\` | `/opt/cadran/update-backups/` |
 
 Keines der Archive enthält eine Datenbank, einen Schlüssel oder `launcher.json`; das Entpacken einer neuen Version über eine bestehende Installation überschreibt sie daher nicht. Änderungen an `appsettings.json` werden dagegen überschrieben: Setzen Sie solche Optionen stattdessen als Umgebungsvariablen (NSSM `AppEnvironmentExtra`, `Environment=`-Zeilen der `systemd`-Unit).
+
+#### Das Aktualisierungsskript verwenden
+
+Die nach 1.4.0 veröffentlichten Archive enthalten neben dem Programm ein Aktualisierungsskript, `update-cadran.ps1` unter Windows und `update-cadran.sh` unter Linux; beide sind auch jeder Release beigefügt. Das Skript:
+1. liest die installierte Version aus der Datei `VERSION` (eine Installation von 1.4.0 oder älter hat keine und wird immer aktualisiert);
+2. sucht die neueste Release auf GitHub oder die mit `-Version` / `--version` angegebene und bricht ab, wenn die Installation bereits diese Version hat;
+3. lädt das Archiv und `SHA256SUMS.txt` herunter und bricht ab, wenn der Hash nicht übereinstimmt;
+4. stoppt Cadran: unter Windows den NSSM-Dienst oder den Launcher und den Server; unter Linux den `systemd`-Dienst oder den aus dem Ordner gestarteten Prozess;
+5. sichert die Installation ohne ihren Ordner `backups` in `update-backups/` (die letzten drei bleiben erhalten);
+6. entpackt die neue Version über die Installation und schreibt `VERSION`;
+7. startet neu, was lief, und wartet, bis der Server antwortet. Antwortet er nicht innerhalb von 90 Sekunden, stellt das Skript die gesicherte Installation wieder her und startet sie neu.
+
+Das Skript ist der einzige Teil von Cadran, der eine Internetverbindung aufbaut, und nur, wenn Sie es ausführen.
+
+**Windows**
+```powershell
+cd C:\Cadran
+.\update-cadran.ps1 -CheckOnly
+.\update-cadran.ps1
+```
+- Existiert ein Dienst namens `Cadran`, aktualisiert das Skript den Dienst; andernfalls schließt es den Launcher und den Server und startet den Launcher erneut, wenn er lief. So geschlossen, erstellt der Launcher keine Sicherung beim Beenden: Der Schnappschuss in `update-backups\` ersetzt sie.
+- Führen Sie es in einer PowerShell mit Administratorrechten aus, wenn Cadran als Dienst läuft. Ist die Skriptausführung deaktiviert, starten Sie `powershell -ExecutionPolicy Bypass -File .\update-cadran.ps1`.
+- Optionen: `-InstallDir` (Standard: Ordner des Skripts), `-Version`, `-Force` (dieselbe Version neu installieren), `-ServiceName`, `-Url` (Standard: `http://localhost:<Port aus launcher.json>`).
+
+**Linux**
+```bash
+sudo bash /opt/cadran/update-cadran.sh --check
+sudo bash /opt/cadran/update-cadran.sh
+```
+- Existiert `cadran.service` und ist sein `WorkingDirectory` der Installationsordner, stoppt und startet das Skript den Dienst und liest die Serveradresse aus `--urls` der Unit. Andernfalls stoppt es den aus dem Ordner gestarteten Prozess und gibt den Befehl zum erneuten Start aus.
+- Optionen: `--dir` (Standard: Ordner des Skripts), `--version`, `--force`, `--service`, `--url`. `curl` muss installiert sein.
+
+**Erste Aktualisierung von 1.4.0 oder älter**: Diese Archive enthalten das Skript noch nicht. Laden Sie es einmalig in den Installationsordner herunter:
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.ps1 -OutFile C:\Cadran\update-cadran.ps1 -UseBasicParsing
+```
+```bash
+sudo curl -fsSL -o /opt/cadran/update-cadran.sh https://raw.githubusercontent.com/curvecoder/Cadran/main/scripts/update-cadran.sh
+```
+
+Um ohne das Skript zu aktualisieren, folgen Sie den Schritten unten.
 
 #### Vor jeder Aktualisierung
 
@@ -303,7 +345,7 @@ Bei einer Installation, die aus einem entpackten Ordner läuft (Schnelltest), st
 Eine von einer neueren Version geöffnete Datenbank kann Schemaänderungen enthalten, die die vorherige Version nicht kennt. So kehren Sie zurück:
 1. Stoppen Sie Cadran (Infobereich, `nssm stop Cadran` oder `systemctl stop`).
 2. Entpacken Sie das vorherige Archiv auf dieselbe Weise.
-3. Stellen Sie die vor der Aktualisierung erstellte Kopie des Datenordners wieder her. Unter Windows kann der Launcher bei gestopptem Server auch eine Sicherung über die Registerkarte **Sicherungen & Wiederherstellung** mit **🔄 Auswahl wiederherstellen** wiederherstellen.
+3. Stellen Sie die vor der Aktualisierung erstellte Kopie des Datenordners wieder her oder den Schnappschuss des Aktualisierungsskripts in `update-backups/`, der die vorherige Installation samt Datenbank enthält (unter Windows ein Ordner, unter Linux ein `.tar.gz`-Archiv). Unter Windows kann der Launcher bei gestopptem Server auch eine Sicherung über die Registerkarte **Sicherungen & Wiederherstellung** mit **🔄 Auswahl wiederherstellen** wiederherstellen.
 
 ### 3.5. Air-Gapped & Offline-Isolation
 Cadran arbeitet zu 100 % unabhängig vom Internet:
