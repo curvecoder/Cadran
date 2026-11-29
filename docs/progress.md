@@ -1,11 +1,20 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 27/11/2026 (release 1.3.7). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (rapports : solde net et widget Épargne). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
-- `main` poussé ; dernière release publiée `v1.3.7` (correctif de l'import OFX). La version Linux de l'utilisateur reste à redéployer avec cette archive.
-- Correctif (1.3.7) de l'import OFX (page `/Imports`) : la confirmation des doublons postait le compte sélectionné (vide après rattachement par `ACCTID`, d'où une erreur 500) au lieu de `LastResult.TargetBankAccountId` ; le formulaire de dépôt reprenait le handler resté dans l'URL.
-- `verify.ps1` : 38 + 784 + 61 E2E verts, QUALITY GATE PASSED. Aucune fiche de délégation ouverte.
-- **Reste à faire** : la page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
+- `main` ; dernière release publiée `v1.3.7`. La version Linux de l'utilisateur reste à redéployer avec cette archive.
+- Lot livré (29/11) : rapports.
+  - « Épargne nette » renommé « Solde net » (4 langues) : c'est revenus moins dépenses, pas de l'épargne.
+  - La courbe `ChartLineSavings` est devenue un vrai cumul sur 6 mois (elle traçait le solde de chaque mois).
+  - Nouveau KPI `KpiSavingsAccounts` (« Épargne ») : versements moins retraits des comptes du groupe Épargne ou Placement (`BankAccount.ResolveCategoryGroup()`, extrait de `NetWorthTotals`), avec les filtres de comptes et de catégories du widget.
+  - Tests : `ReportServiceSavingsTests` (3), E2E `AddWidget_WhenSavingsAccountsKpiIsAdded_DisplaysNetFlowOfSavingsAccountsOnly`.
+  - Les widgets déjà enregistrés gardent le titre stocké en base (« Épargne nette ») : l'utilisateur doit les renommer ou réinitialiser le tableau de bord.
+- `verify.ps1` du 29/11 : 38 + 787 + 62 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- **Reste à faire** :
+  - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
+  - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.
+  - TCD (`PivotAggregationCalculator.CalculateTotalsAndPercentages`) : le « TOTAL GÉNÉRAL » additionne revenus et dépenses en valeur positive. À remplacer par total revenus, total dépenses et solde signé ; les pourcentages devront être rapportés au total de leur sens. À valider avec l'utilisateur.
+  - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
 ## Acquis majeurs (résumé)
 - Harnais qualité complet (lot 1) : SonarAnalyzer partout, règles de culture/comparaison, MA0004 (sauf `tests/**`), MA0051 (sauf `tests/**` ; `OnModelCreating` et les longues méthodes découpées en composants métier), scans masquage / `!` / recopies.
