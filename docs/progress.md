@@ -33,7 +33,9 @@ Mis à jour : 29/11/2026 (rapports : TCD, comptes analysés et ordre des widgets
 - Lot livré (29/11) : réordonner les widgets. Boutons « Monter » / « Descendre » dans le menu de chaque carte (POST `MoveWidget`, antiforgery), désactivés en bord de grille ; le bouton du menu a un `aria-label` « Actions du widget {titre} ».
   - `ReportService.MoveWidgetAsync(widgetId, WidgetMoveDirection, ct)` échange avec le voisin puis renumérote tout le tableau à partir de 1 : `AddWidgetAsync` numérote par comptage, d'où des doublons de `DisplayOrder` après une suppression. L'ordre d'affichage départage par `CreatedAtUtc` puis `Id` (`OrderForDisplay`).
   - Tests : `ReportServiceMoveWidgetTests` (7), `OnPostMoveWidgetAsync_WhenCalled_MovesWidgetAndRedirectsToDashboard`, E2E `MoveWidget_WhenSecondWidgetIsMovedUp_SwapsTheFirstTwoWidgetsAndKeepsTheRest`.
-- `verify.ps1` : VERIFY_PLACEHOLDER
+- Fusion (29/11) des trois lots ci-dessus dans `main` (`chore: merge …`). `LoadSavingsAccountIdsAsync`, réintroduite par la branche des comptes, est retirée à nouveau ; le test `ComputeDashboardDataAsync_WhenKpiSavingsAccountsWithoutOwnAccounts_IgnoresDashboardSelection` est réécrit avec la règle du marqueur Épargne (comportement inchangé : le KPI Épargne ignore la sélection du tableau de bord).
+  - `SupplementarySchemaCatalog` ne répare pas `ReportDashboards.AccountIds` (colonne nullable de la migration `AddReportDashboardAccountIds`) : à ajouter si une base à l'historique incomplet ouvre `/Reports` en erreur.
+- `verify.ps1` du 29/11 (après fusion dans `main`) : 38 + 821 + 69 E2E verts, QUALITY GATE PASSED. Dans un worktree, copier `.sonar-token` du checkout principal (ignoré par Git). Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
