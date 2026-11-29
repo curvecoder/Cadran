@@ -85,44 +85,173 @@ public class PivotAggregationCalculatorTests
     }
 
     [Fact]
-    public void CalculateTotalsAndPercentages_WhenRowsProvided_ComputesGrandTotalAndPercentages()
+    public void CalculateTotalsAndPercentages_WhenOnlyExpenseRows_ReturnsNegativeBalanceAndPercentOfExpenses()
     {
         // Arrange
-        var col1 = new PivotColumnHeaderDto { Key = "2026-01", Label = "Jan 2026", SortOrder = 1 };
-        var col2 = new PivotColumnHeaderDto { Key = "2026-02", Label = "Fév 2026", SortOrder = 2 };
+        var row1 = CategoryRow("row-1", isIncome: false, 60m, 40m);
+        var row2 = CategoryRow("row-2", isIncome: false, 140m, 160m);
+        var result = CategoryResult(row1, row2);
 
-        var row1 = new PivotRowDto
-        {
-            RowKey = "row-1",
-            Label = "Ligne 1",
-            RowTotal = 100m,
-            CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", 60m }, { "2026-02", 40m } }
-        };
+        // Act
+        _calculator.CalculateTotalsAndPercentages(result);
 
-        var row2 = new PivotRowDto
-        {
-            RowKey = "row-2",
-            Label = "Ligne 2",
-            RowTotal = 300m,
-            CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", 140m }, { "2026-02", 160m } }
-        };
+        // Assert
+        result.IncomeTotal.Should().Be(0m);
+        result.ExpenseTotal.Should().Be(400m);
+        result.GrandTotal.Should().Be(-400m);
+        result.ColumnTotals["2026-01"].Should().Be(-200m);
+        result.ColumnTotals["2026-02"].Should().Be(-200m);
+        row1.PercentOfGrandTotal.Should().Be(25.0m);
+        row2.PercentOfGrandTotal.Should().Be(75.0m);
+    }
 
+    [Fact]
+    public void CalculateTotalsAndPercentages_WhenCategoryRowsMixIncomeAndExpenses_ReturnsSignedBalanceAndPercentPerDirection()
+    {
+        // Arrange
+        var salary = CategoryRow("salary", isIncome: true, 2000m, 2000m);
+        var rent = CategoryRow("rent", isIncome: false, 800m, 800m);
+        var groceries = CategoryRow("groceries", isIncome: false, 150m, 250m);
+        var supermarket = CategoryRow("supermarket", isIncome: false, 100m, 200m);
+        groceries.SubRows.Add(supermarket);
+        var result = CategoryResult(salary, rent, groceries);
+
+        // Act
+        _calculator.CalculateTotalsAndPercentages(result);
+
+        // Assert
+        result.IncomeTotal.Should().Be(4000m);
+        result.ExpenseTotal.Should().Be(2000m);
+        result.GrandTotal.Should().Be(2000m);
+        result.IncomeColumnTotals["2026-01"].Should().Be(2000m);
+        result.ExpenseColumnTotals["2026-01"].Should().Be(950m);
+        result.ExpenseColumnTotals["2026-02"].Should().Be(1050m);
+        result.ColumnTotals["2026-01"].Should().Be(1050m);
+        result.ColumnTotals["2026-02"].Should().Be(950m);
+        salary.PercentOfGrandTotal.Should().Be(100.0m);
+        rent.PercentOfGrandTotal.Should().Be(80.0m);
+        groceries.PercentOfGrandTotal.Should().Be(20.0m);
+        supermarket.PercentOfGrandTotal.Should().Be(15.0m);
+    }
+
+    [Fact]
+    public void CalculateTotalsAndPercentages_WhenAccountRowsCarryGrossFlows_SplitsCreditsAndDebits()
+    {
+        // Arrange
+        var current = FlatRow("current", credits: (2000m, 1000m), debits: (1500m, 1000m));
+        var savings = FlatRow("savings", credits: (1500m, 0m), debits: (0m, 0m));
+        var card = FlatRow("card", credits: (0m, 0m), debits: (100m, 100m));
         var result = new PivotResultDto
         {
-            Columns = new List<PivotColumnHeaderDto> { col1, col2 },
-            Rows = new List<PivotRowDto> { row1, row2 }
+            Query = new PivotQueryDto { RowDimension = PivotRowDimension.Account, FlowFilter = PivotFlowFilter.All, MetricType = PivotMetricType.Sum },
+            Columns = [January2026, February2026],
+            Rows = [current, savings, card]
         };
 
         // Act
         _calculator.CalculateTotalsAndPercentages(result);
 
         // Assert
-        result.GrandTotal.Should().Be(400m);
-        result.ColumnTotals["2026-01"].Should().Be(200m);
-        result.ColumnTotals["2026-02"].Should().Be(200m);
-        row1.PercentOfGrandTotal.Should().Be(25.0m);
-        row2.PercentOfGrandTotal.Should().Be(75.0m);
+        result.IncomeTotal.Should().Be(4500m);
+        result.ExpenseTotal.Should().Be(2700m);
+        result.GrandTotal.Should().Be(1800m);
+        result.IncomeColumnTotals["2026-01"].Should().Be(3500m);
+        result.ExpenseColumnTotals["2026-01"].Should().Be(1600m);
+        result.ColumnTotals["2026-01"].Should().Be(1900m);
+        result.ColumnTotals["2026-02"].Should().Be(-100m);
+        current.PercentOfGrandTotal.Should().Be(25.0m);
+        savings.PercentOfGrandTotal.Should().Be(75.0m);
+        card.PercentOfGrandTotal.Should().Be(100.0m);
     }
+
+    [Fact]
+    public void CalculateTotalsAndPercentages_WhenMetricIsCount_SumsCountsWithoutSplittingDirections()
+    {
+        // Arrange
+        var salary = CategoryRow("salary", isIncome: true, 1m, 1m);
+        var rent = CategoryRow("rent", isIncome: false, 1m, 1m);
+        var result = CategoryResult(salary, rent);
+        result.Query.MetricType = PivotMetricType.Count;
+
+        // Act
+        _calculator.CalculateTotalsAndPercentages(result);
+
+        // Assert
+        result.GrandTotal.Should().Be(4m);
+        result.ColumnTotals["2026-01"].Should().Be(2m);
+        result.IncomeTotal.Should().Be(0m);
+        result.ExpenseTotal.Should().Be(0m);
+        salary.PercentOfGrandTotal.Should().Be(100.0m);
+        rent.PercentOfGrandTotal.Should().Be(100.0m);
+    }
+
+    [Fact]
+    public void AggregateRows_WhenAccountDimension_TracksGrossCreditsAndDebitsPerColumn()
+    {
+        // Arrange
+        var account = new BankAccount { UserId = "u", Name = "Courant" };
+        var columns = _calculator.BuildColumnHeaders(January, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), PivotColumnDimension.Month);
+        var query = new PivotQueryDto { RowDimension = PivotRowDimension.Account, FlowFilter = PivotFlowFilter.All, MetricType = PivotMetricType.Sum };
+        var transactions = new[]
+        {
+            AccountTx(account.Id, 2000m, TransactionType.Credit),
+            AccountTx(account.Id, 800m, TransactionType.Debit),
+            AccountTx(account.Id, 50m, TransactionType.Debit)
+        };
+
+        // Act
+        var rows = _calculator.AggregateRows(transactions, columns, [], [account], new Dictionary<Guid, string>(), query);
+
+        // Assert
+        var row = rows.Should().ContainSingle().Subject;
+        row.RowTotal.Should().Be(1150m);
+        row.CellCredits["2026-01"].Should().Be(2000m);
+        row.CellDebits["2026-01"].Should().Be(850m);
+        row.CellCredits["2026-02"].Should().Be(0m);
+    }
+
+    private static readonly PivotColumnHeaderDto January2026 = new() { Key = "2026-01", Label = "Jan 2026", SortOrder = 1 };
+    private static readonly PivotColumnHeaderDto February2026 = new() { Key = "2026-02", Label = "Fév 2026", SortOrder = 2 };
+
+    private static PivotRowDto CategoryRow(string key, bool isIncome, decimal january, decimal february) => new()
+    {
+        RowKey = key,
+        Label = key,
+        IsIncome = isIncome,
+        RowTotal = january + february,
+        CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", january }, { "2026-02", february } }
+    };
+
+    private static PivotResultDto CategoryResult(params PivotRowDto[] rows) => new()
+    {
+        Query = new PivotQueryDto { RowDimension = PivotRowDimension.Category, FlowFilter = PivotFlowFilter.All, MetricType = PivotMetricType.Sum },
+        Columns = [January2026, February2026],
+        Rows = [.. rows]
+    };
+
+    private static PivotRowDto FlatRow(string key, (decimal January, decimal February) credits, (decimal January, decimal February) debits) => new()
+    {
+        RowKey = key,
+        Label = key,
+        RowTotal = credits.January + credits.February - debits.January - debits.February,
+        CellValues = new Dictionary<string, decimal>(StringComparer.Ordinal)
+        {
+            { "2026-01", credits.January - debits.January },
+            { "2026-02", credits.February - debits.February }
+        },
+        CellCredits = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", credits.January }, { "2026-02", credits.February } },
+        CellDebits = new Dictionary<string, decimal>(StringComparer.Ordinal) { { "2026-01", debits.January }, { "2026-02", debits.February } }
+    };
+
+    private static PivotTransactionItem AccountTx(Guid accountId, decimal amount, TransactionType type) => new()
+    {
+        Id = Guid.NewGuid(),
+        Date = January,
+        Amount = amount,
+        Type = type,
+        BankAccountId = accountId,
+        Label = "Opération"
+    };
 
     private static readonly DateTime January = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
 

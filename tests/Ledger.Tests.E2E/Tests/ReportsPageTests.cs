@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
+using Ledger.Features.Categories.Entities;
 using Ledger.Infrastructure.Data;
 using Ledger.Tests.E2E.Infrastructure;
 using Ledger.Tests.E2E.Pages;
@@ -80,6 +81,67 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
 
         // Assert
         await Expect(reportsPage.KpiValueOf("Épargne E2E")).ToHaveTextAsync(new Regex(@"^\s*\+400,00\s€\s*$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [Fact]
+    public async Task PivotTab_WhenCategoriesMixIncomeAndExpenses_DisplaysIncomeExpenseAndSignedBalance()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedCategorizedFlowsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+
+        // Act
+        await reportsPage.NavigateToCurrentMonthPivotAsync(BaseUrl, "All", "Category");
+
+        // Assert
+        await Expect(reportsPage.PivotFooterTotalOf("income")).ToHaveTextAsync(Amount(@"\+\s2\s000,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("expense")).ToHaveTextAsync(Amount(@"-\s950,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("balance")).ToHaveTextAsync(Amount(@"\+\s1\s050,00"));
+        await Expect(reportsPage.PivotHeaderTotal).ToContainTextAsync(Amount(@"\+\s1\s050,00", anchored: false));
+    }
+
+    [Fact]
+    public async Task PivotTab_WhenGroupedByAccount_SplitsGrossCreditsAndDebits()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var checkingId = await CreateAccountAndGetIdAsync();
+        await SeedCheckingAndLivretFlowsAsync(checkingId);
+        var reportsPage = new ReportsPage(Page);
+
+        // Act
+        await reportsPage.NavigateToCurrentMonthPivotAsync(BaseUrl, "All", "Account");
+
+        // Assert
+        await Expect(reportsPage.PivotFooterTotalOf("income")).ToHaveTextAsync(Amount(@"\+\s2\s500,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("expense")).ToHaveTextAsync(Amount(@"-\s600,00"));
+        await Expect(reportsPage.PivotFooterTotalOf("balance")).ToHaveTextAsync(Amount(@"\+\s1\s900,00"));
+    }
+
+    private static Regex Amount(string signedNumber, bool anchored = true)
+    {
+        var pattern = $@"{signedNumber}\s€";
+        return new Regex(anchored ? $@"^\s*{pattern}\s*$" : pattern, RegexOptions.None, TimeSpan.FromSeconds(1));
+    }
+
+    // Salaire en revenu, loyer et courses en dépenses : le solde attendu est 2 000 - 950 = +1 050.
+    private async Task SeedCategorizedFlowsAsync(Guid checkingId)
+    {
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var checking = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == checkingId);
+        var salary = new Category { UserId = checking.UserId, Name = "Salaire E2E", IsIncome = true };
+        var rent = new Category { UserId = checking.UserId, Name = "Loyer E2E" };
+        var groceries = new Category { UserId = checking.UserId, Name = "Courses E2E" };
+        db.Categories.AddRange(salary, rent, groceries);
+        var today = DateTime.Today;
+        db.Transactions.AddRange(
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 2000m, Type = TransactionType.Credit, Label = "Salaire", CategoryId = salary.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 800m, Type = TransactionType.Debit, Label = "Loyer", CategoryId = rent.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 150m, Type = TransactionType.Debit, Label = "Courses", CategoryId = groceries.Id });
+        await db.SaveChangesAsync();
     }
 
     // Le compte courant verse 500 sur le livret puis le livret rend 100 : seul le flux du livret (+400) est de l'épargne.

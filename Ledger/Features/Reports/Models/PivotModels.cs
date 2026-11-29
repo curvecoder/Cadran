@@ -134,6 +134,16 @@ public class PivotRowDto
     /// </summary>
     public Dictionary<string, bool> CellIsCredit { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Somme brute des crédits par colonne, renseignée pour les lignes à plat (compte, commerçant) dont la cellule ne porte que le net.
+    /// </summary>
+    public Dictionary<string, decimal> CellCredits { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Somme brute des débits par colonne (en valeur positive), renseignée pour les lignes à plat (compte, commerçant).
+    /// </summary>
+    public Dictionary<string, decimal> CellDebits { get; set; } = new(StringComparer.Ordinal);
+
     // Sous-lignes éventuelles (ex: sous-catégories)
     public List<PivotRowDto> SubRows { get; set; } = new();
 }
@@ -148,10 +158,34 @@ public class PivotResultDto
     public List<PivotColumnHeaderDto> Columns { get; set; } = new();
     public List<PivotRowDto> Rows { get; set; } = new();
 
-    // Totaux des colonnes
+    /// <summary>
+    /// Solde signé de chaque colonne (revenus moins dépenses) ; en métrique Nombre ou Moyenne, somme des valeurs de la colonne.
+    /// </summary>
     public Dictionary<string, decimal> ColumnTotals { get; set; } = new(StringComparer.Ordinal);
 
-    // Grand total consolidé
+    /// <summary>
+    /// Total des revenus de chaque colonne (valeur positive), renseigné en métrique Somme.
+    /// </summary>
+    public Dictionary<string, decimal> IncomeColumnTotals { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Total des dépenses de chaque colonne (valeur positive), renseigné en métrique Somme.
+    /// </summary>
+    public Dictionary<string, decimal> ExpenseColumnTotals { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Total des revenus de la période (valeur positive), renseigné en métrique Somme.
+    /// </summary>
+    public decimal IncomeTotal { get; set; }
+
+    /// <summary>
+    /// Total des dépenses de la période (valeur positive), renseigné en métrique Somme.
+    /// </summary>
+    public decimal ExpenseTotal { get; set; }
+
+    /// <summary>
+    /// Solde signé de la période (revenus moins dépenses) ; en métrique Nombre ou Moyenne, somme des totaux de ligne.
+    /// </summary>
     public decimal GrandTotal { get; set; }
 
     // Nombre total d'opérations analysées

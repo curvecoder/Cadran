@@ -437,6 +437,9 @@
 
         @if (Model.PivotResult != null)
         {
+            var pivotIsSum = Model.PivotQuery.MetricType == PivotMetricType.Sum;
+            var pivotByCategory = Model.PivotQuery.RowDimension == PivotRowDimension.Category;
+            var heatmapReference = pivotIsSum ? Model.PivotResult.IncomeTotal + Model.PivotResult.ExpenseTotal : Model.PivotResult.GrandTotal;
             <!-- Information d'analyse -->
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
                 <div class="small text-muted d-flex align-items-center gap-2">
@@ -458,11 +461,19 @@
                     }
                 </div>
 
-                <div class="fw-bold fs-6">
-                    <span class="text-muted me-2">@Localizer["Reports.PivotGrandTotal"] :</span>
-                    <span class="@(Model.PivotQuery.FlowFilter == PivotFlowFilter.CreditsOnly ? "text-success" : "text-danger")">
-                        @Model.PivotResult.GrandTotal.ToString("C2", culture)
-                    </span>
+                <div class="fw-bold fs-6" data-testid="pivot-header-total">
+                    @if (pivotIsSum)
+                    {
+                        <span class="text-muted me-2">@Localizer["Reports.PivotBalance"] :</span>
+                        <span class="@(Model.PivotResult.GrandTotal >= 0 ? "text-success" : "text-danger")">
+                            @FormatSigned(Model.PivotResult.GrandTotal, "C2", culture)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-muted me-2">@Localizer["Reports.PivotGrandTotal"] :</span>
+                        <span>@Model.PivotResult.GrandTotal.ToString(Model.PivotQuery.MetricType == PivotMetricType.Count ? "N0" : "C2", culture)</span>
+                    }
                 </div>
             </div>
 
@@ -548,7 +559,7 @@
                                             var count = row.CellCounts.TryGetValue(col.Key, out var c) ? c : 0;
                                             var isCredit = row.CellIsCredit.TryGetValue(col.Key, out var ic) && ic;
                                             var hasAnomaly = row.CellHasAnomalies.TryGetValue(col.Key, out var ha) && ha;
-                                            var heatStyle = GetHeatmapBackground(Math.Abs(val), Model.PivotResult.GrandTotal);
+                                            var heatStyle = GetHeatmapBackground(Math.Abs(val), heatmapReference);
 
                                             <td class="text-end px-2 py-2 font-monospace @(count > 0 || val != 0 ? "pivot-clickable-cell" : "")"
                                                 style="@heatStyle"
@@ -585,7 +596,8 @@
                                             }
                                             else
                                             {
-                                                <span class="@(row.IsIncome ? "text-success" : "text-dark")">@(row.IsIncome ? "+" : "-") @Math.Abs(row.RowTotal).ToString("C2", culture)</span>
+                                                var rowIsCredit = IsCreditRowTotal(row, pivotByCategory, Model.PivotQuery.FlowFilter);
+                                                <span class="@(rowIsCredit ? "text-success" : "text-dark")">@(rowIsCredit ? "+" : "-") @Math.Abs(row.RowTotal).ToString("C2", culture)</span>
                                             }
                                         </td>
 
@@ -787,57 +799,104 @@
                             }
                         </tbody>
                         <tfoot class="table-light fw-bold sticky-bottom shadow-sm" style="z-index: 2;">
-                            <tr class="align-middle">
-                                <td class="px-3 py-2 text-start text-dark">
-                                    <i class="bi bi-sigma me-1"></i> @Localizer["Reports.PivotGrandTotal"]
-                                </td>
-                                @foreach (var col in Model.PivotResult.Columns)
+                            @if (pivotIsSum)
+                            {
+                                var footerRows = new[]
                                 {
-                                    var colVal = Model.PivotResult.ColumnTotals.TryGetValue(col.Key, out var ct) ? ct : 0m;
-                                    <td class="text-end px-2 py-2 font-monospace text-dark">
-                                        @if (colVal > 0)
+                                    (TestId: "pivot-footer-income", Label: Localizer["Reports.PivotIncomeTotal"].Value, Icon: "bi-arrow-down-circle", Values: Model.PivotResult.IncomeColumnTotals, Total: Model.PivotResult.IncomeTotal),
+                                    (TestId: "pivot-footer-expense", Label: Localizer["Reports.PivotExpenseTotal"].Value, Icon: "bi-arrow-up-circle", Values: Model.PivotResult.ExpenseColumnTotals, Total: -Model.PivotResult.ExpenseTotal),
+                                    (TestId: "pivot-footer-balance", Label: Localizer["Reports.PivotBalance"].Value, Icon: "bi-sigma", Values: Model.PivotResult.ColumnTotals, Total: Model.PivotResult.GrandTotal)
+                                };
+                                var footerColsCount = Math.Max(1, Model.PivotResult.Columns.Count);
+                                @foreach (var footer in footerRows)
+                                {
+                                    var isExpenseRow = footer.TestId == "pivot-footer-expense";
+                                    var isBalanceRow = footer.TestId == "pivot-footer-balance";
+                                    var balanceClass = footer.Total >= 0 ? "text-success bg-success-subtle" : "text-danger bg-danger-subtle";
+                                    var totalClass = isBalanceRow ? balanceClass : "text-dark";
+                                    <tr class="align-middle @(isBalanceRow ? "border-top border-2" : "")" data-testid="@footer.TestId">
+                                        <td class="px-3 py-2 text-start text-dark">
+                                            <i class="bi @footer.Icon me-1"></i> @footer.Label
+                                        </td>
+                                        @foreach (var colKey in Model.PivotResult.Columns.Select(c => c.Key))
                                         {
-                                            @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
+                                            var raw = footer.Values.TryGetValue(colKey, out var fv) ? fv : 0m;
+                                            var signedValue = isExpenseRow ? -raw : raw;
+                                            <td class="text-end px-2 py-2 font-monospace @(signedValue >= 0 ? "text-success" : "text-dark")" data-testid="@($"{footer.TestId}-{colKey}")">
+                                                @if (signedValue != 0)
+                                                {
+                                                    <span>@FormatSigned(signedValue, "N2", culture)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                        }
+                                        <td class="text-end px-3 py-2 font-monospace fs-6 @totalClass" data-testid="@($"{footer.TestId}-total")">
+                                            <span>@FormatSigned(footer.Total, "C2", culture)</span>
+                                        </td>
+                                        <td class="text-end px-2 py-2 font-monospace text-dark">
+                                            <span>@FormatSigned(footer.Total / footerColsCount, "C2", culture)</span>
+                                        </td>
+                                        <td class="text-center px-2 py-2 font-monospace">@(isBalanceRow ? "" : "100%")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr class="align-middle">
+                                    <td class="px-3 py-2 text-start text-dark">
+                                        <i class="bi bi-sigma me-1"></i> @Localizer["Reports.PivotGrandTotal"]
+                                    </td>
+                                    @foreach (var col in Model.PivotResult.Columns)
+                                    {
+                                        var colVal = Model.PivotResult.ColumnTotals.TryGetValue(col.Key, out var ct) ? ct : 0m;
+                                        <td class="text-end px-2 py-2 font-monospace text-dark">
+                                            @if (colVal > 0)
                                             {
-                                                <span>@colVal.ToString("N0", culture)</span>
+                                                @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
+                                                {
+                                                    <span>@colVal.ToString("N0", culture)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@colVal.ToString("N2", culture)</span>
+                                                }
                                             }
                                             else
                                             {
-                                                <span>@colVal.ToString("N2", culture)</span>
+                                                <span class="text-muted">-</span>
                                             }
+                                        </td>
+                                    }
+                                    <td class="text-end px-3 py-2 font-monospace text-danger fs-6 bg-danger-subtle">
+                                        @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
+                                        {
+                                            <span>@Model.PivotResult.GrandTotal.ToString("N0", culture)</span>
                                         }
                                         else
                                         {
-                                            <span class="text-muted">-</span>
+                                            <span>@Model.PivotResult.GrandTotal.ToString("C2", culture)</span>
                                         }
                                     </td>
-                                }
-                                <td class="text-end px-3 py-2 font-monospace text-danger fs-6 bg-danger-subtle">
-                                    @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
-                                    {
-                                        <span>@Model.PivotResult.GrandTotal.ToString("N0", culture)</span>
-                                    }
-                                    else
-                                    {
-                                        <span>@Model.PivotResult.GrandTotal.ToString("C2", culture)</span>
-                                    }
-                                </td>
-                                <td class="text-end px-2 py-2 font-monospace text-dark">
-                                    @{
-                                        var colsCount = Math.Max(1, Model.PivotResult.Columns.Count);
-                                        var avgTotal = Model.PivotResult.GrandTotal / colsCount;
-                                    }
-                                    @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
-                                    {
-                                        <span>@avgTotal.ToString("N1", culture)</span>
-                                    }
-                                    else
-                                    {
-                                        <span>@avgTotal.ToString("C2", culture)</span>
-                                    }
-                                </td>
-                                <td class="text-center px-2 py-2 font-monospace">100%</td>
-                            </tr>
+                                    <td class="text-end px-2 py-2 font-monospace text-dark">
+                                        @{
+                                            var colsCount = Math.Max(1, Model.PivotResult.Columns.Count);
+                                            var avgTotal = Model.PivotResult.GrandTotal / colsCount;
+                                        }
+                                        @if (Model.PivotQuery.MetricType == PivotMetricType.Count)
+                                        {
+                                            <span>@avgTotal.ToString("N1", culture)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@avgTotal.ToString("C2", culture)</span>
+                                        }
+                                    </td>
+                                    <td class="text-center px-2 py-2 font-monospace">100%</td>
+                                </tr>
+                            }
                         </tfoot>
                     </table>
                 </div>
@@ -1074,6 +1133,24 @@
 </div>
 
 @functions {
+    // Le signe d'un total de ligne suit le sens de la catégorie ; pour un compte ou un commerçant, il suit le filtre de sens ou le net.
+    public static bool IsCreditRowTotal(PivotRowDto row, bool byCategory, PivotFlowFilter flowFilter)
+    {
+        if (byCategory) return row.IsIncome;
+        return flowFilter switch
+        {
+            PivotFlowFilter.CreditsOnly => true,
+            PivotFlowFilter.DebitsOnly => false,
+            _ => row.RowTotal >= 0
+        };
+    }
+
+    public static string FormatSigned(decimal value, string format, CultureInfo culture)
+    {
+        var sign = value >= 0 ? "+" : "-";
+        return $"{sign} {Math.Abs(value).ToString(format, culture)}";
+    }
+
     public static string GetHeatmapBackground(decimal value, decimal grandTotal)
     {
         if (value <= 0 || grandTotal <= 0) return string.Empty;

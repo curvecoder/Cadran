@@ -23,12 +23,14 @@ internal static class PivotFlatRowAccumulator
             CellValues = columns.ToDictionary(c => c.Key, _ => 0m, StringComparer.Ordinal),
             CellCounts = columns.ToDictionary(c => c.Key, _ => 0, StringComparer.Ordinal),
             CellHasAnomalies = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal),
-            CellIsCredit = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal)
+            CellIsCredit = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal),
+            CellCredits = columns.ToDictionary(c => c.Key, _ => 0m, StringComparer.Ordinal),
+            CellDebits = columns.ToDictionary(c => c.Key, _ => 0m, StringComparer.Ordinal)
         };
     }
 
     /// <summary>
-    /// Ajoute l'opération à la colonne : montant brut pour les filtres de sens unique, sinon crédit positif et débit négatif.
+    /// Ajoute l'opération à la colonne : montant brut pour les filtres de sens unique, sinon crédit positif et débit négatif ; cumule aussi le flux brut de son sens.
     /// </summary>
     public static void Add(PivotRowDto row, string columnKey, PivotTransactionItem transaction, PivotFlowFilter flowFilter)
     {
@@ -37,6 +39,9 @@ internal static class PivotFlatRowAccumulator
 
         row.CellValues[columnKey] += delta;
         row.CellCounts[columnKey] += 1;
+
+        var grossFlows = transaction.Type == TransactionType.Credit ? row.CellCredits : row.CellDebits;
+        grossFlows[columnKey] += transaction.Amount;
     }
 
     /// <summary>
