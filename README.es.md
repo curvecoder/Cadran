@@ -25,7 +25,7 @@
 ## Documentación
 
 - 🗺️ **[Guía Visual Paso a Paso (docs/README.md)](docs/README.md)**: Manual interactivo con capturas de pantalla de alta resolución, llamadas de acción numeradas y guías paso a paso para las 24 pantallas en los 6 módulos funcionales.
-- 📖 **[Guía del Usuario y Operaciones (docs/es/user-guide.md)](docs/es/user-guide.md)**: Manual integral que cubre inicio rápido, tutoriales paso a paso, el supervisor Windows Tray, servicio Windows (NSSM), binario autónomo para Linux, archivo de distribución Linux (`.tar.gz`), integración con `systemd`, despliegues aislados (air-gapped) y conceptos financieros.
+- 📖 **[Guía del Usuario y Operaciones (docs/es/user-guide.md)](docs/es/user-guide.md)**: Manual integral que cubre inicio rápido, tutoriales paso a paso, el supervisor Windows Tray, servicio Windows (NSSM), archivo de distribución Linux (`.tar.gz`), integración con `systemd`, despliegues aislados (air-gapped) y conceptos financieros.
 - 🏗️ **[Especificación de Arquitectura e Ingeniería (docs/es/architecture.md)](docs/es/architecture.md)**: Referencia técnica en profundidad que detalla la arquitectura de componentes, los frameworks compartidos desacoplados (`StatementForge`, `SqliteForge`, `LocaleForge`, `FileForge`), modelos de concurrencia y memoria, y seguridad en dos niveles.
 
 ---
@@ -75,22 +75,7 @@ dotnet run --project Cadran.Launcher/Cadran.Launcher.csproj
 ./scripts/publish-windows.ps1
 ```
 
-### 2. Binario Autónomo Único para Linux (`Cadran-*-linux-x64`)
-
-**Cuándo elegirlo:** Ideal para evaluaciones rápidas, equipos personales de desarrollo, scripts portátiles o servidores ad-hoc. Es un ejecutable autónomo sin descompresión previa que incluye el runtime completo de .NET 9 y el motor SQLCipher.
-
-```bash
-# 1. Descargar el binario de release y otorgar permisos de ejecución
-chmod +x Cadran-1.0.0-linux-x64
-
-# 2. Iniciar directamente (crea automáticamente ./data/cadran.db en el primer arranque)
-./Cadran-1.0.0-linux-x64 --urls http://0.0.0.0:5000
-
-# 3. Acceder a la interfaz web
-xdg-open http://localhost:5000 # o visitar http://<ip-servidor>:5000
-```
-
-### 3. Archivo de Distribución Linux (`Cadran-*-linux-x64.tar.gz`) y `systemd`
+### 2. Archivo de Distribución Linux (`Cadran-*-linux-x64.tar.gz`) y `systemd`
 
 **Cuándo elegirlo:** Recomendado para servidores de producción, servidores domésticos y ejecución prolongada como servicio bajo un usuario del sistema sin privilegios. Se descomprime en una estructura estándar (`/opt/cadran`) con directorios `data/` y `backups/` listos para usar.
 

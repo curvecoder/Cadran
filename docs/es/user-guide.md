@@ -24,7 +24,7 @@ Esta guía se organiza según el marco documental **Diátaxis**:
 ### 1.1. Iniciar la Aplicación
 1. **Ejecutar el binario**:
    - En Windows: Haga doble clic en `Cadran.Launcher.exe` (o ejecute `dotnet run --project Ledger/Ledger.csproj`).
-   - En Linux: Ejecute `./Cadran-1.0.0-linux-x64` o inicie el demonio systemd `cadran.service`.
+   - En Linux: Ejecute `./Cadran` o inicie el demonio systemd `cadran.service`.
 2. **Acceder a la Interfaz Web**: Abra su navegador y visite `http://localhost:5000`.
 3. **Seleccionar Idioma**: Haga clic en el selector de idioma (`EN` / `FR`) en la barra de navegación superior.
 4. **Registrar su Cuenta**:
@@ -157,42 +157,22 @@ Para ejecutar Cadran como servicio permanente en segundo plano sin necesidad de 
    Get-Service -Name Cadran
    ```
 
-### 3.3. Ejecución en Linux: Binario Autónomo vs. Archivo de Distribución
+### 3.3. Ejecución en Linux en producción
 
-Cadran se distribuye en dos formatos Linux x64 complementarios. Ambos son 100 % autónomos (self-contained) y agrupan el runtime .NET 9 junto con el motor SQLCipher, sin necesidad de dependencias adicionales en el sistema.
+Cadran se distribuye para Linux x64 como un único archivo, `Cadran-*-linux-x64.tar.gz`. Es autónomo (self-contained): incluye el runtime .NET 9 y el motor SQLCipher, por lo que no hay que instalar ningún runtime en el sistema. El archivo contiene el ejecutable `Cadran`, los directorios vacíos `data/` y `backups/`, `README.md` y `LICENSE`.
 
-#### Comparativa de Formatos
+#### Prueba rápida desde el archivo
 
-| Criterio | Binario Autónomo (`Cadran-*-linux-x64`) | Archivo de Distribución (`Cadran-*-linux-x64.tar.gz`) |
-|---|---|---|
-| **Empaquetado** | Binario ELF único independiente | Archivo tarball comprimido |
-| **Extracción Necesaria** | No (Ejecución directa) | Sí (`tar -xzf ...`) |
-| **Estructura Incluida** | Solo ejecutable (crea `data/` al iniciar) | Directorios completos (`data/`, `backups/`, `README.md`, `LICENSE`) |
-| **Uso Recomendado** | Pruebas rápidas, uso personal, máquinas de dev | Servidores de producción, homelabs, servicios systemd |
-| **Gestión en Disco** | Creación automática en el directorio actual | Estructura con permisos preconfigurados en `/opt/cadran` |
+```bash
+mkdir cadran && tar -xzf Cadran-1.4.0-linux-x64.tar.gz -C cadran
+cd cadran && ./Cadran --urls http://0.0.0.0:5000
+```
 
----
+En el primer inicio, Cadran crea e inicializa `data/cadran.db`.
 
-#### Método A: Binario Único Autónomo (`Cadran-*-linux-x64`)
+#### Instalación como servicio `systemd`
 
-**Cuándo elegirlo:** Busca la vía más rápida para ejecutar Cadran en Linux sin descompresión previa ni configuración de carpetas.
-
-1. **Descargar y otorgar permisos de ejecución**:
-   ```bash
-   chmod +x Cadran-1.0.0-linux-x64
-   ```
-
-2. **Iniciar directamente**:
-   ```bash
-   ./Cadran-1.0.0-linux-x64 --urls http://0.0.0.0:5000
-   ```
-   *Nota:* En su primer arranque, Cadran comprueba la ausencia del directorio de datos, crea automáticamente `./data/` e inicializa `cadran.db`.
-
----
-
-#### Método B: Archivo de Distribución en Producción (`Cadran-*-linux-x64.tar.gz`) con `systemd`
-
-**Cuándo elegirlo:** Despliegue permanente como servicio sin supervisión en un servidor doméstico o VPS con inicio automático en el arranque del sistema.
+Úselo para ejecutar Cadran como servicio permanente en segundo plano en un servidor doméstico, un VPS o una máquina dedicada, iniciado en el arranque y supervisado por `systemd`.
 
 1. **Crear usuario y directorio dedicados sin privilegios**:
    ```bash

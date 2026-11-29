@@ -4,7 +4,7 @@ Mis à jour : 29/11/2026 (release `v1.4.0` publiée). Note condensée : le déta
 ## État
 - `main` (poussé sur `origin`) ; dernière release publiée `v1.4.0` (tag sur `e743df4`, https://github.com/curvecoder/Cadran/releases/tag/v1.4.0 : zip Windows, tar.gz Linux, `SHA256SUMS.txt`). Produite par `scripts/package-release.ps1 -Version 1.4.0` puis `gh release create` (pas `publish-github-release.ps1`, qui lit le jeton du gestionnaire d'identifiants Git).
 - Côté utilisateur : redéployer la version Linux avec l'archive `v1.4.0` ; renommer les widgets « Épargne nette » existants ou réinitialiser le tableau de bord ; marquer ses catégories d'épargne.
-- Guide utilisateur §2.4 (4 langues) réécrit pour les rapports : sélecteur de comptes, Monter/Descendre, marqueur Épargne, pied du TCD. Écart connu non traité : le §3.3 du guide décrit encore un binaire Linux autonome, que la distribution ne fournit plus.
+- Guide utilisateur §2.4 (4 langues) réécrit pour les rapports : sélecteur de comptes, Monter/Descendre, marqueur Épargne, pied du TCD. §3.3 du guide et section Linux des README (4 langues) alignés sur la distribution réelle : archive tar.gz seule, plus de binaire autonome.
 - Lot livré (29/11) : rapports.
   - « Épargne nette » renommé « Solde net » (4 langues) : c'est revenus moins dépenses, pas de l'épargne.
   - La courbe `ChartLineSavings` est devenue un vrai cumul sur 6 mois (elle traçait le solde de chaque mois).
@@ -41,7 +41,6 @@ Mis à jour : 29/11/2026 (release `v1.4.0` publiée). Note condensée : le déta
 - `verify.ps1` du 29/11 (après le correctif `/Recurring`) : 38 + 823 + 70 E2E verts, QUALITY GATE PASSED. Dans un worktree, copier `.sonar-token` du checkout principal (ignoré par Git). Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - Aucun point de code ouvert.
-  - Doc : aligner le §3.3 du guide (4 langues) sur la distribution réelle (archives seulement).
 
 ## Acquis majeurs (résumé)
 - Harnais qualité complet (lot 1) : SonarAnalyzer partout, règles de culture/comparaison, MA0004 (sauf `tests/**`), MA0051 (sauf `tests/**` ; `OnModelCreating` et les longues méthodes découpées en composants métier), scans masquage / `!` / recopies.

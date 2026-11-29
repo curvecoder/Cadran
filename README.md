@@ -25,7 +25,7 @@
 ## Documentation
 
 - 🗺️ **[Step-by-Step Visual Screens Guide (docs/README.md)](docs/README.md)**: Interactive manual with high-resolution screenshots, numbered action callouts, and step-by-step guidance for all 24 screens across all 6 functional batches (Security, Accounts, Transactions, Rules, Imports, and Reports).
-- 📖 **[User Guide & Operations (docs/user-guide.md)](docs/user-guide.md)**: Comprehensive manual covering quickstart, step-by-step how-to recipes, Windows Tray Supervisor, Windows Service (NSSM), Linux standalone binary, Linux deployment archive (`.tar.gz`), `systemd` integration, air-gapped deployments, and financial concepts.
+- 📖 **[User Guide & Operations (docs/user-guide.md)](docs/user-guide.md)**: Comprehensive manual covering quickstart, step-by-step how-to recipes, Windows Tray Supervisor, Windows Service (NSSM), Linux deployment archive (`.tar.gz`), `systemd` integration, air-gapped deployments, and financial concepts.
 - 🏗️ **[Architecture & Engineering Specification (docs/architecture.md)](docs/architecture.md)**: In-depth engineering reference detailing component architecture, decoupled shared frameworks (`StatementForge`, `SqliteForge`, `LocaleForge`, `FileForge`), threading and memory models, and two-tier security.
 
 ---
@@ -75,22 +75,7 @@ dotnet run --project Cadran.Launcher/Cadran.Launcher.csproj
 ./scripts/publish-windows.ps1
 ```
 
-### 2. Linux Standalone Single Binary (`Cadran-*-linux-x64`)
-
-**When to choose this:** Ideal for quick evaluations, personal developer machines, portable scripting, or ad-hoc servers. It is a single, zero-extraction autonomous executable embedding the full .NET 9 runtime and SQLCipher engine.
-
-```bash
-# 1. Download release binary and grant execution rights
-chmod +x Cadran-1.0.0-linux-x64
-
-# 2. Launch directly (creates ./data/cadran.db automatically on first start)
-./Cadran-1.0.0-linux-x64 --urls http://0.0.0.0:5000
-
-# 3. Access web interface
-xdg-open http://localhost:5000 # or visit http://<your-server-ip>:5000
-```
-
-### 3. Linux Deployment Archive (`Cadran-*-linux-x64.tar.gz`) & `systemd`
+### 2. Linux Deployment Archive (`Cadran-*-linux-x64.tar.gz`) & `systemd`
 
 **When to choose this:** Recommended for production server environments, home servers, and long-term unprivileged daemon hosting. It extracts into a standardized directory layout (`/opt/cadran`) with pre-configured persistent `data/` and `backups/` directories and permissions.
 

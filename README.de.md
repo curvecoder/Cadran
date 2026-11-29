@@ -25,7 +25,7 @@
 ## Dokumentation
 
 - 🗺️ **[Visuelle Schritt-für-Schritt-Anleitung (docs/README.md)](docs/README.md)**: Interaktives Handbuch mit hochauflösenden Screenshots, nummerierten Aktionsaufrufen und Schritt-für-Schritt-Anleitungen für alle 24 Bildschirme in den 6 Funktionsmodulen.
-- 📖 **[Benutzerhandbuch & Betrieb (docs/de/user-guide.md)](docs/de/user-guide.md)**: Umfassendes Handbuch mit Schnellstart, Schritt-für-Schritt-Anleitungen, Windows Tray Supervisor, Windows Service (NSSM), Linux Standalone-Binary, Linux Bereitstellungsarchiv (`.tar.gz`), `systemd`-Integration, isolierten Offline-Installationen (Air-Gap) und Finanzkonzepten.
+- 📖 **[Benutzerhandbuch & Betrieb (docs/de/user-guide.md)](docs/de/user-guide.md)**: Umfassendes Handbuch mit Schnellstart, Schritt-für-Schritt-Anleitungen, Windows Tray Supervisor, Windows Service (NSSM), Linux Bereitstellungsarchiv (`.tar.gz`), `systemd`-Integration, isolierten Offline-Installationen (Air-Gap) und Finanzkonzepten.
 - 🏗️ **[Architektur- & Engineering-Spezifikation (docs/de/architecture.md)](docs/de/architecture.md)**: Detaillierte technische Referenz über Komponentenarchitektur, entkoppelte Shared Frameworks (`StatementForge`, `SqliteForge`, `LocaleForge`, `FileForge`), Nebenläufigkeits- und Speichermodelle sowie zweistufige Sicherheit.
 
 ---
@@ -75,22 +75,7 @@ dotnet run --project Cadran.Launcher/Cadran.Launcher.csproj
 ./scripts/publish-windows.ps1
 ```
 
-### 2. Linux Standalone-Einzeldatei (`Cadran-*-linux-x64`)
-
-**Wann wählen:** Ideal für schnelle Tests, persönliche Entwicklerrechner, portable Skripte oder Ad-hoc-Server. Es handelt sich um eine eigenständige ausführbare Datei ohne Entpackungsvorgang, die die vollständige .NET 9-Laufzeitumgebung und die SQLCipher-Engine enthält.
-
-```bash
-# 1. Release-Binary herunterladen und Ausführungsrechte vergeben
-chmod +x Cadran-1.0.0-linux-x64
-
-# 2. Direkt starten (erstellt beim ersten Start automatisch ./data/cadran.db)
-./Cadran-1.0.0-linux-x64 --urls http://0.0.0.0:5000
-
-# 3. Weboberfläche aufrufen
-xdg-open http://localhost:5000 # oder http://<server-ip>:5000 im Browser öffnen
-```
-
-### 3. Linux Bereitstellungsarchiv (`Cadran-*-linux-x64.tar.gz`) & `systemd`
+### 2. Linux Bereitstellungsarchiv (`Cadran-*-linux-x64.tar.gz`) & `systemd`
 
 **Wann wählen:** Empfohlen für Produktions- und Heimserver sowie den dauerhaften Hintergrundbetrieb unter einem unprivilegierten Systembenutzer. Das Archiv entpackt sich in ein standardisiertes Layout (`/opt/cadran`) mit vorbereiteten Verzeichnissen `data/` und `backups/`.
 
