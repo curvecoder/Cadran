@@ -59,6 +59,29 @@ public sealed class DatabaseSchemaSynchronizerTests : IDisposable
     }
 
     [Fact]
+    public async Task SynchronizeSchemaAsync_WhenReportDashboardsLacksAccountIds_RestoresTheColumn()
+    {
+        await _context.Database.EnsureCreatedAsync();
+        Execute("ALTER TABLE ReportDashboards DROP COLUMN AccountIds");
+
+        await _synchronizer.SynchronizeSchemaAsync(_context);
+
+        Scalar("SELECT COUNT(1) FROM pragma_table_info('ReportDashboards') WHERE name = 'AccountIds'").Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SynchronizeSchemaAsync_WhenReportDashboardsTableIsMissing_RecreatesItWithAccountIds()
+    {
+        await _context.Database.EnsureCreatedAsync();
+        Execute("DROP TABLE ReportWidgets");
+        Execute("DROP TABLE ReportDashboards");
+
+        await _synchronizer.SynchronizeSchemaAsync(_context);
+
+        Scalar("SELECT COUNT(1) FROM pragma_table_info('ReportDashboards') WHERE name = 'AccountIds'").Should().Be(1);
+    }
+
+    [Fact]
     public async Task SynchronizeSchemaAsync_WhenCalledTwice_DoesNotThrow()
     {
         await _synchronizer.SynchronizeSchemaAsync(_context);

@@ -21,6 +21,7 @@ internal static class SupplementarySchemaCatalog
         new("Transactions", "MerchantId", "TEXT"),
         new("CategorizationRules", "TargetMerchantId", "TEXT"),
         new("Transactions", "IsSplit", "INTEGER NOT NULL DEFAULT 0"),
+        new("ReportDashboards", "AccountIds", "TEXT"),
     ];
 
     /// <summary>Instructions de création de tables et d'index, dans l'ordre d'exécution (les index suivent leur table).</summary>
@@ -129,6 +130,7 @@ internal static class SupplementarySchemaCatalog
             Description TEXT,
             IsDefault INTEGER NOT NULL DEFAULT 0,
             DisplayOrder INTEGER NOT NULL DEFAULT 1,
+            AccountIds TEXT,
             CreatedAtUtc TEXT NOT NULL,
             UpdatedAtUtc TEXT
         );",
