@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
+using Ledger.Features.Categories.Entities;
 using Ledger.Infrastructure.Data;
 using Ledger.Tests.E2E.Infrastructure;
 using Ledger.Tests.E2E.Pages;
@@ -66,12 +67,15 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     }
 
     [Fact]
-    public async Task AddWidget_WhenSavingsAccountsKpiIsAdded_DisplaysNetFlowOfSavingsAccountsOnly()
+    public async Task AddWidget_WhenSubcategoryIsMarkedSavings_DisplaysDepositsMinusWithdrawalsOfThatSubcategory()
     {
         // Arrange
         await RegisterAndSignInAsync();
         var checkingId = await CreateAccountAndGetIdAsync();
-        await SeedCheckingAndLivretFlowsAsync(checkingId);
+        var savingsSubcategoryId = await SeedSavingsTransfersAsync(checkingId);
+        var editCategoryPage = new EditCategoryPage(Page);
+        await editCategoryPage.NavigateAsync(BaseUrl, savingsSubcategoryId);
+        await editCategoryPage.MarkAsSavingsAndSaveAsync();
         var reportsPage = new ReportsPage(Page);
         await reportsPage.NavigateAsync(BaseUrl);
 
@@ -82,20 +86,25 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
         await Expect(reportsPage.KpiValueOf("Épargne E2E")).ToHaveTextAsync(new Regex(@"^\s*\+400,00\s€\s*$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
-    // Le compte courant verse 500 sur le livret puis le livret rend 100 : seul le flux du livret (+400) est de l'épargne.
-    private async Task SeedCheckingAndLivretFlowsAsync(Guid checkingId)
+    // Le compte courant verse 500 sur le livret puis en récupère 100, sous la sous-catégorie à marquer : 400 mis de côté.
+    // Le crédit côté livret reste sans catégorie, comme le recommande l'aide du marqueur, et le salaire n'est pas de l'épargne.
+    private async Task<Guid> SeedSavingsTransfersAsync(Guid checkingId)
     {
         using var scope = WebFixture.KestrelServices.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var checking = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == checkingId);
         var livret = new BankAccount { UserId = checking.UserId, BankId = checking.BankId, Name = "Livret A E2E", Type = AccountType.LivretA };
+        var parent = new Category { UserId = checking.UserId, Name = "Mouvements E2E" };
+        var savingsTransfer = new Category { UserId = checking.UserId, Name = "Virement livret E2E", ParentCategoryId = parent.Id };
         db.BankAccounts.Add(livret);
+        db.Categories.AddRange(parent, savingsTransfer);
         var today = DateTime.Today;
         db.Transactions.AddRange(
             new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 2000m, Type = TransactionType.Credit, Label = "Salaire" },
-            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 500m, Type = TransactionType.Debit, Label = "Virement vers livret" },
-            new Transaction { UserId = checking.UserId, BankAccountId = livret.Id, Date = today, Amount = 500m, Type = TransactionType.Credit, Label = "Virement reçu" },
-            new Transaction { UserId = checking.UserId, BankAccountId = livret.Id, Date = today, Amount = 100m, Type = TransactionType.Debit, Label = "Retrait" });
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 500m, Type = TransactionType.Debit, Label = "Virement vers livret", CategoryId = savingsTransfer.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = checking.Id, Date = today, Amount = 100m, Type = TransactionType.Credit, Label = "Retour du livret", CategoryId = savingsTransfer.Id },
+            new Transaction { UserId = checking.UserId, BankAccountId = livret.Id, Date = today, Amount = 500m, Type = TransactionType.Credit, Label = "Virement reçu" });
         await db.SaveChangesAsync();
+        return savingsTransfer.Id;
     }
 }

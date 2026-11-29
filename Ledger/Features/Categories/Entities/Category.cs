@@ -33,6 +33,12 @@ public class Category : BaseEntity, IUserOwnedEntity
     /// </summary>
     public bool IsSalary { get; set; } = false;
 
+    /// <summary>
+    /// Indique que les opérations de cette catégorie sont de l'argent mis de côté (vignette « Épargne » des rapports) :
+    /// un débit compte comme un versement, un crédit comme un retrait.
+    /// </summary>
+    public bool IsSavings { get; set; } = false;
+
     public Guid? ParentCategoryId { get; set; }
     public Category? ParentCategory { get; set; }
     public ICollection<Category> SubCategories { get; set; } = new List<Category>();

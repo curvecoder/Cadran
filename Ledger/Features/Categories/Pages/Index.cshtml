@@ -78,6 +78,12 @@
                                         <i class="bi bi-cash-stack me-1"></i>@Localizer["Categories.Salary"]
                                     </span>
                                 }
+                                @if (parent.IsSavings)
+                                {
+                                    <span class="badge bg-primary text-white ms-1 small" title="@Localizer["Categories.SavingsBadgeTitle"]">
+                                        <i class="bi bi-safe me-1"></i>@Localizer["Categories.Savings"]
+                                    </span>
+                                }
                                 <span class="badge bg-light text-muted border ms-1 small">
                                     @string.Format(Localizer["Categories.SubcategoriesCount"], parent.SubCategories.Count)
                                 </span>
@@ -148,6 +154,12 @@
                                                     {
                                                         <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 0.65rem;" title="@Localizer["Categories.SalaryBadgeTitle"]">
                                                             <i class="bi bi-cash-stack me-1"></i>@Localizer["Categories.Salary"]
+                                                        </span>
+                                                    }
+                                                    @if (sub.IsSavings)
+                                                    {
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.65rem;" title="@Localizer["Categories.SavingsBadgeTitle"]" data-testid="category-savings-badge">
+                                                            <i class="bi bi-safe me-1"></i>@Localizer["Categories.Savings"]
                                                         </span>
                                                     }
                                                 </div>

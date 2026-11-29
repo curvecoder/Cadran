@@ -47,16 +47,17 @@ internal static class KpiWidgetFiller
     }
 
     /// <summary>
-    /// Argent mis de côté sur la période : versements moins retraits des comptes d'épargne et de placement.
+    /// Argent mis de côté sur la période : débits moins crédits des opérations dont la catégorie est marquée Épargne.
     /// </summary>
     /// <remarks>
-    /// Les virements internes ne portent aucun marqueur ; mesurer le flux côté comptes d'épargne évite de devoir les reconnaître
-    /// et neutralise un virement aller-retour entre deux livrets.
+    /// Le marqueur explicite remplace toute déduction par type de compte. Un versement vers un livret est un débit du compte courant,
+    /// d'où le signe inversé ; si les deux côtés d'un virement interne portent une catégorie Épargne, ils s'annulent,
+    /// c'est pourquoi seul le côté du compte d'origine doit être catégorisé ainsi.
     /// </remarks>
-    public static void FillSavingsAccounts(WidgetDataDto result, IReadOnlyCollection<Transaction> transactions, IReadOnlySet<Guid> savingsAccountIds, string periodLabel)
+    public static void FillSavingsAccounts(WidgetDataDto result, IReadOnlyCollection<Transaction> transactions, string periodLabel)
     {
-        var savingsTransactions = transactions.Where(t => savingsAccountIds.Contains(t.BankAccountId)).ToList();
-        var net = SumOf(savingsTransactions, TransactionType.Credit) - SumOf(savingsTransactions, TransactionType.Debit);
+        var savingsTransactions = transactions.Where(t => t.Category is { IsSavings: true }).ToList();
+        var net = SumOf(savingsTransactions, TransactionType.Debit) - SumOf(savingsTransactions, TransactionType.Credit);
         result.KpiValue = net;
         result.KpiFormattedValue = (net >= 0 ? "+" : "") + net.ToString("C2", CultureInfo.CurrentCulture);
         result.KpiSubtext = periodLabel;

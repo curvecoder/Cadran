@@ -1,5 +1,5 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 29/11/2026 (rapports : solde net et widget Épargne). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (marqueur Épargne des catégories). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
 - `main` ; dernière release publiée `v1.3.7`. La version Linux de l'utilisateur reste à redéployer avec cette archive.
@@ -7,9 +7,13 @@ Mis à jour : 29/11/2026 (rapports : solde net et widget Épargne). Note condens
   - « Épargne nette » renommé « Solde net » (4 langues) : c'est revenus moins dépenses, pas de l'épargne.
   - La courbe `ChartLineSavings` est devenue un vrai cumul sur 6 mois (elle traçait le solde de chaque mois).
   - Nouveau KPI `KpiSavingsAccounts` (« Épargne ») : versements moins retraits des comptes du groupe Épargne ou Placement (`BankAccount.ResolveCategoryGroup()`, extrait de `NetWorthTotals`), avec les filtres de comptes et de catégories du widget.
-  - Tests : `ReportServiceSavingsTests` (3), E2E `AddWidget_WhenSavingsAccountsKpiIsAdded_DisplaysNetFlowOfSavingsAccountsOnly`.
+  - Tests remplacés par ceux du marqueur Épargne (voir ci-dessous).
   - Les widgets déjà enregistrés gardent le titre stocké en base (« Épargne nette ») : l'utilisateur doit les renommer ou réinitialiser le tableau de bord.
-- `verify.ps1` du 29/11 : 38 + 787 + 62 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- Lot livré (29/11) : marqueur « Épargne » sur les catégories (`Category.IsSavings`, migration `AddIsSavingsToCategories` + `SupplementarySchemaCatalog`, interrupteur dans `/Categories/CreateOrEdit`, badge dans la liste, 4 langues).
+  - Règle retenue par l'utilisateur (option a) : le KPI `KpiSavingsAccounts` ne compte que les opérations des catégories marquées, débits moins crédits ; le type des comptes n'intervient plus (`LoadSavingsAccountIdsAsync` supprimé).
+  - Si les deux côtés d'un virement interne sont catégorisés Épargne, ils s'annulent : l'aide du marqueur demande de ne catégoriser que le côté d'origine.
+  - Tests : `ReportServiceSavingsTests` (4), `CategoryPagesTests` (+2), E2E `AddWidget_WhenSubcategoryIsMarkedSavings_DisplaysDepositsMinusWithdrawalsOfThatSubcategory` (Page Object `EditCategoryPage`).
+- `verify.ps1` du 29/11 (après le marqueur Épargne) : 38 + 790 + 62 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
   - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.

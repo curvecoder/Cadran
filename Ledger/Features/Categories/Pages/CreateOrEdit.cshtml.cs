@@ -54,6 +54,9 @@ public class CreateOrEditModel(
         [Display(Name = "Revenu d'activité / Salaire (vignette dédiée)")]
         public bool IsSalary { get; set; } = false;
 
+        [Display(Name = "Épargne (vignette Épargne des rapports)")]
+        public bool IsSavings { get; set; } = false;
+
         [Display(Name = "Catégorie parente")]
         public Guid? ParentCategoryId { get; set; }
     }
@@ -209,6 +212,7 @@ public class CreateOrEditModel(
             ColorHex = category.ColorHex,
             IsIncome = category.IsIncome,
             IsSalary = category.IsSalary,
+            IsSavings = category.IsSavings,
             ParentCategoryId = category.ParentCategoryId
         };
     }
@@ -221,6 +225,7 @@ public class CreateOrEditModel(
         category.ColorHex = Input.ColorHex;
         category.IsIncome = Input.IsIncome;
         category.IsSalary = Input.IsIncome && Input.IsSalary;
+        category.IsSavings = Input.IsSavings;
         category.ParentCategoryId = Input.ParentCategoryId;
     }
 }
