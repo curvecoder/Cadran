@@ -189,6 +189,9 @@ public sealed class ReportService(
             case "KpiSavings":
                 KpiWidgetFiller.FillSavings(result, transactions, periodLabel);
                 break;
+            case "KpiSavingsAccounts":
+                KpiWidgetFiller.FillSavingsAccounts(result, transactions, await LoadSavingsAccountIdsAsync(cancellationToken).ConfigureAwait(false), periodLabel);
+                break;
             case "KpiRemainingToLive":
                 await FillRemainingToLiveAsync(result, cancellationToken).ConfigureAwait(false);
                 break;
@@ -234,6 +237,18 @@ public sealed class ReportService(
         }
 
         return query.ToListAsync(cancellationToken);
+    }
+
+    private async Task<IReadOnlySet<Guid>> LoadSavingsAccountIdsAsync(CancellationToken cancellationToken)
+    {
+        var accounts = await dbContext.BankAccounts
+            .Include(a => a.CustomAccountType)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        return accounts
+            .Where(a => a.ResolveCategoryGroup() is AccountCategoryGroup.Savings or AccountCategoryGroup.Investment)
+            .Select(a => a.Id)
+            .ToHashSet();
     }
 
     private async Task FillRemainingToLiveAsync(WidgetDataDto result, CancellationToken cancellationToken)
@@ -377,6 +392,7 @@ public sealed class ReportService(
         };
 
         var culture = CultureInfo.CurrentUICulture;
+        var runningTotal = 0m;
 
         for (int i = 0; i < monthsCount; i++)
         {
@@ -387,10 +403,10 @@ public sealed class ReportService(
             var monthTxs = transactions.Where(t => (t.BudgetDate ?? t.Date) >= mStart && (t.BudgetDate ?? t.Date) <= mEnd).ToList();
             var exp = monthTxs.Where(t => t.Type == TransactionType.Debit).Sum(t => t.Amount);
             var inc = monthTxs.Where(t => t.Type == TransactionType.Credit).Sum(t => t.Amount);
-            var net = inc - exp;
+            runningTotal += inc - exp;
 
             result.Labels.Add(mDate.ToString("MMM yyyy", culture));
-            savingsDataset.Data.Add(Math.Round(net, 2));
+            savingsDataset.Data.Add(Math.Round(runningTotal, 2));
         }
 
         result.Datasets.Add(savingsDataset);

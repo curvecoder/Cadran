@@ -170,7 +170,7 @@
                     };
 
                     <div class="@colClass">
-                        <div class="card h-100 border-0 shadow-sm">
+                        <div class="card h-100 border-0 shadow-sm" data-testid="report-widget">
                             <div class="card-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between">
                                 <h6 class="fw-bold mb-0 text-dark small text-truncate" title="@w.Title">
                                     @w.Title
@@ -198,7 +198,7 @@
                                 {
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
-                                            <h3 class="fw-bold mb-1" style="color: @(w.KpiColor ?? "#1e293b")">
+                                            <h3 class="fw-bold mb-1" data-testid="kpi-value" style="color: @(w.KpiColor ?? "#1e293b")">
                                                 @w.KpiFormattedValue
                                             </h3>
                                             @if (!string.IsNullOrWhiteSpace(w.KpiSubtext))
@@ -986,6 +986,7 @@
                                     <option value="KpiExpenses">@Localizer["Reports.TypeKpiExpenses"]</option>
                                     <option value="KpiIncome">@Localizer["Reports.TypeKpiIncome"]</option>
                                     <option value="KpiSavings">@Localizer["Reports.TypeKpiSavings"]</option>
+                                    <option value="KpiSavingsAccounts">@Localizer["Reports.TypeKpiSavingsAccounts"]</option>
                                     <option value="KpiRemainingToLive">@Localizer["Reports.TypeKpiRemainingToLive"]</option>
                                 </optgroup>
                                 <optgroup label="@Localizer["Reports.OptGroupOther"]">

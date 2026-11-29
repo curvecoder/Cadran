@@ -34,7 +34,7 @@ public class ReportWidget : BaseEntity
     public required string Title { get; set; }
 
     /// <summary>
-    /// Type de widget (KpiExpenses, KpiIncome, KpiSavings, KpiRemainingToLive,
+    /// Type de widget (KpiExpenses, KpiIncome, KpiSavings, KpiSavingsAccounts, KpiRemainingToLive,
     /// ChartDoughnutExpenses, ChartDoughnutIncome, ChartBarMonthly, ChartLineSavings,
     /// TopExpensesList, RecurringGauges).
     /// </summary>

@@ -5,12 +5,13 @@ using Ledger.Features.Reports.Models;
 namespace Ledger.Features.Reports.Services;
 
 /// <summary>
-/// Renseigne les indicateurs chiffrés (dépenses, revenus, épargne) d'un widget à partir des opérations de la période.
+/// Renseigne les indicateurs chiffrés (dépenses, revenus, solde net, épargne) d'un widget à partir des opérations de la période.
 /// </summary>
 internal static class KpiWidgetFiller
 {
     private const string ExpenseColor = "#ef4444";
     private const string IncomeColor = "#10b981";
+    private const string SavingsColor = "#3b82f6";
 
     /// <summary>Total des débits de la période.</summary>
     public static void FillExpenses(WidgetDataDto result, IReadOnlyCollection<Transaction> transactions, string periodLabel)
@@ -43,6 +44,24 @@ internal static class KpiWidgetFiller
         result.KpiSubtext = periodLabel;
         result.KpiIcon = "bi-piggy-bank";
         result.KpiColor = net >= 0 ? IncomeColor : ExpenseColor;
+    }
+
+    /// <summary>
+    /// Argent mis de côté sur la période : versements moins retraits des comptes d'épargne et de placement.
+    /// </summary>
+    /// <remarks>
+    /// Les virements internes ne portent aucun marqueur ; mesurer le flux côté comptes d'épargne évite de devoir les reconnaître
+    /// et neutralise un virement aller-retour entre deux livrets.
+    /// </remarks>
+    public static void FillSavingsAccounts(WidgetDataDto result, IReadOnlyCollection<Transaction> transactions, IReadOnlySet<Guid> savingsAccountIds, string periodLabel)
+    {
+        var savingsTransactions = transactions.Where(t => savingsAccountIds.Contains(t.BankAccountId)).ToList();
+        var net = SumOf(savingsTransactions, TransactionType.Credit) - SumOf(savingsTransactions, TransactionType.Debit);
+        result.KpiValue = net;
+        result.KpiFormattedValue = (net >= 0 ? "+" : "") + net.ToString("C2", CultureInfo.CurrentCulture);
+        result.KpiSubtext = periodLabel;
+        result.KpiIcon = "bi-safe";
+        result.KpiColor = net >= 0 ? SavingsColor : ExpenseColor;
     }
 
     private static decimal SumOf(IEnumerable<Transaction> transactions, TransactionType type)

@@ -50,4 +50,19 @@ public class BankAccount : BaseEntity, IUserOwnedEntity
     public bool IsArchived { get; set; } = false;
 
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+
+    /// <summary>
+    /// Groupe de patrimoine du compte : le type configurable en base prime ; à défaut, le type énuméré historique décide.
+    /// </summary>
+    public AccountCategoryGroup ResolveCategoryGroup()
+    {
+        if (CustomAccountType != null)
+        {
+            return CustomAccountType.CategoryGroup;
+        }
+
+        return Type.IsLiquid() || Type == AccountType.CreditCard
+            ? AccountCategoryGroup.Liquid
+            : AccountCategoryGroup.Savings;
+    }
 }

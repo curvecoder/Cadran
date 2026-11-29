@@ -24,7 +24,7 @@ internal sealed class NetWorthTotals
     /// </summary>
     public void Add(BankAccount account, decimal balance)
     {
-        switch (ResolveGroup(account))
+        switch (account.ResolveCategoryGroup())
         {
             case AccountCategoryGroup.Liquid when balance < 0:
             case AccountCategoryGroup.Debt when balance < 0:
@@ -38,18 +38,5 @@ internal sealed class NetWorthTotals
                 Savings += balance;
                 break;
         }
-    }
-
-    // Le type configurable en base prime ; à défaut, le type énuméré historique décide.
-    private static AccountCategoryGroup ResolveGroup(BankAccount account)
-    {
-        if (account.CustomAccountType != null)
-        {
-            return account.CustomAccountType.CategoryGroup;
-        }
-
-        return account.Type.IsLiquid() || account.Type == AccountType.CreditCard
-            ? AccountCategoryGroup.Liquid
-            : AccountCategoryGroup.Savings;
     }
 }
