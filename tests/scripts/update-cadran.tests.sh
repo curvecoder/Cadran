@@ -117,6 +117,102 @@ assert_eq "install_archive_WhenArchiveHasNoVersionFile_WritesVersion" "1.5.0" "$
 assert_eq "install_archive_WhenInstalled_MakesServerExecutable" "yes" "$([[ -x "$root/install/Cadran" ]] && echo yes || echo no)"
 rm -rf "$root"
 
+# Archives built on Windows record the owner uid 197609: as root in an unprivileged container,
+# restoring it fails with "Cannot change ownership ... Invalid argument".
+tar_arguments_file="$(mktemp "${TMPDIR:-/tmp}/cadran-tar-arguments.XXXXXX")"
+tar() { printf '%s\n' "$*" >> "$tar_arguments_file"; command tar "$@"; }
+root="$(new_dir)"
+mkdir -p "$root/content" "$root/install"
+printf 'server-new' > "$root/content/Cadran"
+printf 'server-old' > "$root/install/Cadran"
+command tar -czf "$root/Cadran-1.5.0-linux-x64.tar.gz" -C "$root/content" .
+install_archive "$root/Cadran-1.5.0-linux-x64.tar.gz" "$root/install" 1.5.0
+assert_eq "install_archive_WhenExtracting_DoesNotRestoreArchiveOwners" "yes" \
+    "$(grep -q -- '--no-same-owner' "$tar_arguments_file" && echo yes || echo no)"
+: > "$tar_arguments_file"
+snapshot="$(snapshot_install "$root/install" "$root/install/update-backups" 1.4.0)"
+restore_snapshot "$snapshot" "$root/install"
+assert_eq "restore_snapshot_WhenExtracting_DoesNotRestoreArchiveOwners" "yes" \
+    "$(grep -- '-xzf' "$tar_arguments_file" | grep -q -- '--no-same-owner' && echo yes || echo no)"
+unset -f tar
+rm -rf "$root" "$tar_arguments_file"
+
+# main: a failure once Cadran is stopped puts the previous installation back and restarts it.
+# Stubs stand in for GitHub (curl), systemd (systemctl) and a tar that cannot extract the release.
+fake_release="$(new_dir)"
+mkdir -p "$fake_release/content"
+printf 'server-new' > "$fake_release/content/Cadran"
+command tar -czf "$fake_release/Cadran-1.5.0-linux-x64.tar.gz" -C "$fake_release/content" .
+fake_hash="$(sha256sum "$fake_release/Cadran-1.5.0-linux-x64.tar.gz" | cut -d' ' -f1)"
+curl() {
+    local out="" url=""
+    while (($# > 0)); do
+        case "$1" in -o) out="$2"; shift 2 ;; -A|-w|--max-time|-X) shift 2 ;; *) url="$1"; shift ;; esac
+    done
+    case "$url" in
+        */releases/tags/v1.5.0) printf '{ "tag_name": "v1.5.0" }' ;;
+        */Cadran-1.5.0-linux-x64.tar.gz) cp "$fake_release/Cadran-1.5.0-linux-x64.tar.gz" "$out" ;;
+        */SHA256SUMS.txt) printf '%s  Cadran-1.5.0-linux-x64.tar.gz\n' "$fake_hash" > "$out" ;;
+        *) return 7 ;;
+    esac
+}
+fake_service_mode=true
+systemctl() {
+    case "$1" in
+        cat) [[ "$fake_service_mode" == true ]] ;;
+        show) [[ "$3" == WorkingDirectory ]] && printf '%s' "$install" ; return 0 ;;
+        stop|start) printf '%s ' "$1" >> "$install.systemctl" ;;
+    esac
+}
+fail_tar_on=""
+tar() {
+    if [[ -n "$fail_tar_on" && "$*" == *"$fail_tar_on"* ]]; then
+        echo "tar: ./Cadran: Cannot change ownership to uid 197609, gid 197121: Invalid argument" >&2
+        return 2
+    fi
+    command tar "$@"
+}
+new_install() {
+    install="$(new_dir)"
+    mkdir -p "$install/data"
+    printf 'server-old' > "$install/Cadran"
+    printf 'old-db' > "$install/data/cadran.db"
+    printf '1.4.0' > "$install/VERSION"
+}
+run_main() { (main --dir "$install" --version 1.5.0 --timeout 1) > "$install.out" 2>&1; echo $?; }
+
+new_install
+fail_tar_on="Cadran-1.5.0-linux-x64.tar.gz -C"
+status="$(run_main)"
+assert_eq "main_WhenExtractionFailsInServiceMode_ExitsWithError" "1" "$status"
+assert_eq "main_WhenExtractionFailsInServiceMode_RestoresProgram" "server-old" "$(cat "$install/Cadran")"
+assert_eq "main_WhenExtractionFailsInServiceMode_RestoresDatabase" "old-db" "$(cat "$install/data/cadran.db")"
+assert_eq "main_WhenExtractionFailsInServiceMode_KeepsVersion" "1.4.0" "$(cat "$install/VERSION")"
+assert_eq "main_WhenExtractionFailsInServiceMode_RestartsService" "stop start " "$(cat "$install.systemctl" 2>/dev/null)"
+assert_eq "main_WhenExtractionFailsInServiceMode_ReportsRestoration" "yes" \
+    "$(grep -q 'previous installation was restored' "$install.out" && echo yes || echo no)"
+rm -rf "$install" "$install.systemctl" "$install.out"
+
+new_install
+fail_tar_on="-czf $install/update-backups"
+status="$(run_main)"
+assert_eq "main_WhenSnapshotFailsInServiceMode_ExitsWithError" "1" "$status"
+assert_eq "main_WhenSnapshotFailsInServiceMode_LeavesProgram" "server-old" "$(cat "$install/Cadran")"
+assert_eq "main_WhenSnapshotFailsInServiceMode_RestartsService" "stop start " "$(cat "$install.systemctl" 2>/dev/null)"
+rm -rf "$install" "$install.systemctl" "$install.out"
+
+fake_service_mode=false
+new_install
+fail_tar_on="Cadran-1.5.0-linux-x64.tar.gz -C"
+status="$(run_main)"
+assert_eq "main_WhenExtractionFailsInFolderMode_ExitsWithError" "1" "$status"
+assert_eq "main_WhenExtractionFailsInFolderMode_RestoresProgram" "server-old" "$(cat "$install/Cadran")"
+assert_eq "main_WhenExtractionFailsInFolderMode_ReportsRestoration" "yes" \
+    "$(grep -q 'previous installation was restored' "$install.out" && echo yes || echo no)"
+rm -rf "$install" "$install.systemctl" "$install.out"
+unset -f tar curl systemctl
+rm -rf "$fake_release"
+
 # server_pids
 dir="$(new_dir)"
 # A copy of bash stands in for the server; the trailing ':' stops bash from exec-ing sleep.

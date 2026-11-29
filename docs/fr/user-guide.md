@@ -254,7 +254,7 @@ Les archives publiées après la 1.4.0 contiennent un script de mise à jour à 
 3. télécharge l'archive et `SHA256SUMS.txt`, et s'arrête si l'empreinte ne correspond pas ;
 4. arrête Cadran : le service NSSM, ou le lanceur et le serveur, sous Windows ; le service `systemd`, ou le processus lancé depuis le dossier, sous Linux ;
 5. enregistre l'installation, sans son dossier `backups`, dans `update-backups/` (les trois dernières sont conservées) ;
-6. extrait la nouvelle version par-dessus l'installation et écrit `VERSION` ;
+6. extrait la nouvelle version par-dessus l'installation et écrit `VERSION`. Si cette étape échoue, le script remet l'installation enregistrée, relance ce qui tournait et s'arrête sur une erreur ;
 7. relance ce qui tournait et attend que le serveur réponde. S'il ne répond pas sous 90 secondes, le script remet l'installation enregistrée et la relance.
 
 Le script est la seule partie de Cadran qui se connecte à Internet, et seulement quand vous le lancez.
@@ -276,6 +276,7 @@ sudo bash /opt/cadran/update-cadran.sh
 ```
 - Si `cadran.service` existe et que son `WorkingDirectory` est le dossier d'installation, le script arrête et relance le service et lit l'adresse du serveur dans le `--urls` de l'unité. Sinon il arrête le processus lancé depuis le dossier et affiche la commande pour le relancer.
 - Options : `--dir` (par défaut : le dossier du script), `--version`, `--force`, `--service`, `--url`. `curl` doit être installé.
+- Une mise à jour depuis la 1.5.0 arrêtée sur `Cannot change ownership to uid 197609` a laissé le service arrêté : l'archive 1.5.0 enregistrait les propriétaires Windows. Relancez le script : les archives à partir de la 1.5.1 ne les contiennent plus, et le script remet désormais l'installation précédente si l'extraction échoue.
 
 **Première mise à jour depuis la 1.4.0 ou une version antérieure** : ces archives ne contiennent pas encore le script. Téléchargez-le une fois dans le dossier d'installation :
 ```powershell

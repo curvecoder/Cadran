@@ -4,7 +4,8 @@
 # Downloads the linux-x64 archive of the release and SHA256SUMS.txt, checks the archive hash,
 # stops Cadran (systemd service, or the process started from the folder), keeps a snapshot of
 # the installation, extracts the new version over it, restarts the service and checks that the
-# server answers. If the new version does not answer, the snapshot is put back.
+# server answers. If the new files cannot be installed or the new version does not answer, the
+# snapshot is put back and Cadran is started again on the previous version.
 #
 # The database (data/), the backups (backups/) and the saved database key
 # (data/Cadran/dbkey.dat under the systemd unit) are kept: the archive contains none of them.
@@ -78,11 +79,13 @@ assert_install_dir() {
     [[ -f "$1/Cadran" ]] || { printf 'No Cadran installation in %s (Cadran executable not found). Pass --dir.\n' "$1" >&2; return 1; }
 }
 
+# The functions below run while Cadran is stopped and are called from "if" conditions, where
+# set -e does not apply: each failure is returned explicitly so that main can put Cadran back.
 snapshot_install() {
     local dir="$1" root="$2" label="$3" snapshot
-    mkdir -p "$root"
+    mkdir -p "$root" || return 1
     snapshot="$root/pre-update-$label-$(date +%Y%m%d-%H%M%S).tar.gz"
-    tar -czf "$snapshot" --exclude="./backups" --exclude="./$SNAPSHOT_FOLDER" -C "$dir" .
+    tar -czf "$snapshot" --exclude="./backups" --exclude="./$SNAPSHOT_FOLDER" -C "$dir" . || { rm -f "$snapshot"; return 1; }
     printf '%s' "$snapshot"
 }
 
@@ -90,8 +93,13 @@ restore_snapshot() {
     local snapshot="$1" dir="$2"
     # WAL and SHM files written by the newer version belong to its database: left next to the
     # restored database, SQLite would replay them onto it.
-    rm -f "$dir"/data/cadran.db "$dir"/data/cadran.db-wal "$dir"/data/cadran.db-shm
-    tar -xzf "$snapshot" -C "$dir"
+    rm -f "$dir"/data/cadran.db "$dir"/data/cadran.db-wal "$dir"/data/cadran.db-shm || return 1
+    tar -xzf "$snapshot" -C "$dir" --no-same-owner
+}
+
+restore_owner() {
+    local owner="$1" dir="$2"
+    [[ "$(id -u)" -ne 0 ]] || chown -R "$owner" "$dir"
 }
 
 prune_snapshots() {
@@ -103,12 +111,30 @@ prune_snapshots() {
 
 install_archive() {
     local archive="$1" dir="$2" version="$3"
-    tar -xzf "$archive" -C "$dir"
+    # Archives up to 1.5.0 were built on Windows and record its owners (uid 197609): as root, tar
+    # would try to give the files to that uid, which an unprivileged container cannot map.
+    tar -xzf "$archive" -C "$dir" --no-same-owner || return 1
     # Archives up to 1.4.0 have no VERSION file.
-    printf '%s' "$version" > "$dir/VERSION"
-    chmod +x "$dir/Cadran"
-    [[ -f "$dir/update-cadran.sh" ]] && chmod +x "$dir/update-cadran.sh"
-    return 0
+    printf '%s' "$version" > "$dir/VERSION" || return 1
+    chmod +x "$dir/Cadran" || return 1
+    [[ ! -f "$dir/update-cadran.sh" ]] || chmod +x "$dir/update-cadran.sh"
+}
+
+# Called once the new files failed to install or to answer: Cadran is stopped at that point.
+roll_back() {
+    local snapshot="$1" dir="$2" owner="$3"
+    restore_snapshot "$snapshot" "$dir" && restore_owner "$owner" "$dir" && return 0
+    die "The previous installation could not be restored. Restore it by hand: tar -xzf $snapshot -C $dir --no-same-owner"
+}
+
+restart_previous() {
+    local service_mode="$1" service="$2" dir="$3" url="$4"
+    if [[ "$service_mode" == true ]]; then
+        log "Starting $service..."
+        systemctl start "$service" || warn "$service did not start: see systemctl status $service."
+        return 0
+    fi
+    log "Start Cadran again with: cd $dir && ./Cadran --urls $url"
 }
 
 server_answers() {
@@ -170,7 +196,7 @@ main() {
             --repo) repo="$2"; shift 2 ;;
             --keep) keep="$2"; shift 2 ;;
             --timeout) timeout="$2"; shift 2 ;;
-            -h|--help) sed -n '2,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; return 0 ;;
+            -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; return 0 ;;
             *) die "Unknown option: $1 (see --help)" ;;
         esac
     done
@@ -234,10 +260,17 @@ main() {
         stop_folder_process "$dir" "$url"
     fi
 
-    snapshot="$(snapshot_install "$dir" "$dir/$SNAPSHOT_FOLDER" "${installed:-unknown}")"
+    if ! snapshot="$(snapshot_install "$dir" "$dir/$SNAPSHOT_FOLDER" "${installed:-unknown}")"; then
+        restart_previous "$service_mode" "$service" "$dir" "$url"
+        die "Cannot take a snapshot of $dir; the installation was not changed."
+    fi
     log "Snapshot of the current installation: $snapshot"
-    install_archive "$download/$archive_name" "$dir" "$target"
-    [[ "$(id -u)" -eq 0 ]] && chown -R "$owner" "$dir"
+    if ! { install_archive "$download/$archive_name" "$dir" "$target" && restore_owner "$owner" "$dir"; }; then
+        warn "Installation of Cadran $target failed. Restoring the previous installation."
+        roll_back "$snapshot" "$dir" "$owner"
+        restart_previous "$service_mode" "$service" "$dir" "$url"
+        die "Update to $target failed; the previous installation was restored from $snapshot."
+    fi
 
     if [[ "$service_mode" != true ]]; then
         prune_snapshots "$dir/$SNAPSHOT_FOLDER" "$keep"
@@ -250,9 +283,8 @@ main() {
     if ! wait_for_server "$url" "$timeout"; then
         warn "Cadran $target did not answer on $url within $timeout s. Restoring the previous installation."
         systemctl stop "$service"
-        restore_snapshot "$snapshot" "$dir"
-        [[ "$(id -u)" -eq 0 ]] && chown -R "$owner" "$dir"
-        systemctl start "$service"
+        roll_back "$snapshot" "$dir" "$owner"
+        restart_previous "$service_mode" "$service" "$dir" "$url"
         die "Update to $target failed; the previous installation was restored from $snapshot."
     fi
     prune_snapshots "$dir/$SNAPSHOT_FOLDER" "$keep"

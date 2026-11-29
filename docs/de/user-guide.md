@@ -254,7 +254,7 @@ Die nach 1.4.0 veröffentlichten Archive enthalten neben dem Programm ein Aktual
 3. lädt das Archiv und `SHA256SUMS.txt` herunter und bricht ab, wenn der Hash nicht übereinstimmt;
 4. stoppt Cadran: unter Windows den NSSM-Dienst oder den Launcher und den Server; unter Linux den `systemd`-Dienst oder den aus dem Ordner gestarteten Prozess;
 5. sichert die Installation ohne ihren Ordner `backups` in `update-backups/` (die letzten drei bleiben erhalten);
-6. entpackt die neue Version über die Installation und schreibt `VERSION`;
+6. entpackt die neue Version über die Installation und schreibt `VERSION`. Schlägt dieser Schritt fehl, stellt das Skript die gesicherte Installation wieder her, startet neu, was lief, und bricht mit einem Fehler ab;
 7. startet neu, was lief, und wartet, bis der Server antwortet. Antwortet er nicht innerhalb von 90 Sekunden, stellt das Skript die gesicherte Installation wieder her und startet sie neu.
 
 Das Skript ist der einzige Teil von Cadran, der eine Internetverbindung aufbaut, und nur, wenn Sie es ausführen.
@@ -276,6 +276,7 @@ sudo bash /opt/cadran/update-cadran.sh
 ```
 - Existiert `cadran.service` und ist sein `WorkingDirectory` der Installationsordner, stoppt und startet das Skript den Dienst und liest die Serveradresse aus `--urls` der Unit. Andernfalls stoppt es den aus dem Ordner gestarteten Prozess und gibt den Befehl zum erneuten Start aus.
 - Optionen: `--dir` (Standard: Ordner des Skripts), `--version`, `--force`, `--service`, `--url`. `curl` muss installiert sein.
+- Eine Aktualisierung von 1.5.0, die bei `Cannot change ownership to uid 197609` abbrach, hat den Dienst gestoppt zurückgelassen: Das Archiv 1.5.0 enthielt die Windows-Besitzer. Führen Sie das Skript erneut aus: Archive ab 1.5.1 enthalten sie nicht mehr, und das Skript stellt jetzt die vorherige Installation wieder her, wenn das Entpacken fehlschlägt.
 
 **Erste Aktualisierung von 1.4.0 oder älter**: Diese Archive enthalten das Skript noch nicht. Laden Sie es einmalig in den Installationsordner herunter:
 ```powershell

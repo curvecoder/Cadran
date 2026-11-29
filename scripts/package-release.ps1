@@ -72,7 +72,10 @@ try {
 
     $linuxTar = Join-Path $DistDir "Cadran-$Version-linux-x64.tar.gz"
     Write-Host "Creating $linuxTar ..." -ForegroundColor Yellow
-    tar -czf $linuxTar -C $linuxPublishDir .
+    # Sans ces options, bsdtar enregistre l'utilisateur Windows (uid 197609) : extraite par root dans un
+    # conteneur non privilégié, l'archive échouait sur « Cannot change ownership ... Invalid argument ».
+    tar -czf $linuxTar --uid 0 --gid 0 --uname root --gname root -C $linuxPublishDir .
+    if ($LASTEXITCODE -ne 0) { throw "Creation of $linuxTar failed." }
 
     # Publiés aussi comme fichiers de la release, pour la première récupération sur une installation antérieure.
     Copy-Item "scripts/update-cadran.ps1" (Join-Path $DistDir "update-cadran.ps1") -Force

@@ -6,7 +6,8 @@
     Downloads the win-x64 archive of the release and SHA256SUMS.txt, checks the archive hash,
     stops Cadran (NSSM service, or tray launcher and server), keeps a snapshot of the
     installation, extracts the new version over it, restarts what was running and checks that
-    the server answers. If the new version does not answer, the snapshot is put back.
+    the server answers. If the new files cannot be installed or the new version does not answer,
+    the snapshot is put back and what was running is started again on the previous version.
 
     The database (app\data), the backups (app\backups), launcher.json and the saved database
     key (%LOCALAPPDATA%\Cadran\dbkey.dat) are kept: the archive contains none of them.
@@ -265,6 +266,46 @@ function Start-CadranInstallation($Context) {
     return (Get-CadranLauncherSettings $Context.InstallDir).AutoStartServer
 }
 
+function Update-CadranInstallation($Context, [string]$Archive, [version]$Target, [string]$Label, [int]$HealthTimeoutSeconds) {
+    Stop-CadranInstallation $Context
+    # From here on Cadran is stopped: whatever fails (locked file, full disk), the finally blocks put
+    # the previous installation back and restart it before the original error reaches the caller.
+    $snapshot = $null
+    try {
+        $snapshot = New-CadranUpdateSnapshot -InstallDir $Context.InstallDir -SnapshotRoot (Join-Path $Context.InstallDir $SnapshotFolderName) -Label $Label
+    }
+    finally {
+        if (-not $snapshot) {
+            Write-Warning "Cannot take a snapshot of $($Context.InstallDir); the installation was not changed."
+            Start-CadranInstallation $Context | Out-Null
+        }
+    }
+    Write-Host "Snapshot of the current installation: $snapshot"
+
+    $installed = $false
+    try {
+        Install-CadranArchive -Archive $Archive -InstallDir $Context.InstallDir -ServerOnly:([bool]$Context.Service)
+        [System.IO.File]::WriteAllText((Join-Path $Context.InstallDir "VERSION"), "$Target")
+        $installed = $true
+    }
+    finally {
+        if (-not $installed) {
+            Write-Warning "Installation of Cadran $Target failed. Restoring the previous installation from $snapshot."
+            Restore-CadranUpdateSnapshot -Snapshot $snapshot -InstallDir $Context.InstallDir
+            Start-CadranInstallation $Context | Out-Null
+        }
+    }
+    $expectServer = Start-CadranInstallation $Context
+    if ($expectServer -and -not (Wait-CadranServer -Url $Context.Url -TimeoutSeconds $HealthTimeoutSeconds)) {
+        Write-Warning "Cadran $Target did not answer on $($Context.Url) within $HealthTimeoutSeconds s. Restoring the previous installation."
+        Stop-CadranInstallation $Context
+        Restore-CadranUpdateSnapshot -Snapshot $snapshot -InstallDir $Context.InstallDir
+        Start-CadranInstallation $Context | Out-Null
+        throw "Update to $Target failed; the previous installation was restored from $snapshot."
+    }
+    return $expectServer
+}
+
 function Invoke-CadranUpdate {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
@@ -308,23 +349,8 @@ function Invoke-CadranUpdate {
             Url                = if ($Url) { $Url.TrimEnd('/') } else { "http://localhost:$((Get-CadranLauncherSettings $installDirFull).Port)" }
         }
 
-        Stop-CadranInstallation $context
-        $snapshotRoot = Join-Path $installDirFull $SnapshotFolderName
-        $snapshot = New-CadranUpdateSnapshot -InstallDir $installDirFull -SnapshotRoot $snapshotRoot -Label $installedLabel
-        Write-Host "Snapshot of the current installation: $snapshot"
-
-        Install-CadranArchive -Archive $archive -InstallDir $installDirFull -ServerOnly:([bool]$context.Service)
-        [System.IO.File]::WriteAllText((Join-Path $installDirFull "VERSION"), "$target")
-        $expectServer = Start-CadranInstallation $context
-        if ($expectServer -and -not (Wait-CadranServer -Url $context.Url -TimeoutSeconds $HealthTimeoutSeconds)) {
-            Write-Warning "Cadran $target did not answer on $($context.Url) within $HealthTimeoutSeconds s. Restoring the previous installation."
-            Stop-CadranInstallation $context
-            Restore-CadranUpdateSnapshot -Snapshot $snapshot -InstallDir $installDirFull
-            Start-CadranInstallation $context | Out-Null
-            throw "Update to $target failed; the previous installation was restored from $snapshot."
-        }
-
-        Remove-OldCadranUpdateSnapshots -SnapshotRoot $snapshotRoot -Keep $KeepSnapshots
+        $expectServer = Update-CadranInstallation -Context $context -Archive $archive -Target $target -Label $installedLabel -HealthTimeoutSeconds $HealthTimeoutSeconds
+        Remove-OldCadranUpdateSnapshots -SnapshotRoot (Join-Path $installDirFull $SnapshotFolderName) -Keep $KeepSnapshots
         $state = if ($expectServer) { "and answers on $($context.Url)" } else { "(not started: it was not running before the update)" }
         Write-Host "Cadran $target is installed $state." -ForegroundColor Green
     }

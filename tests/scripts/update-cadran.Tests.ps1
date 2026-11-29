@@ -237,6 +237,50 @@ Describe "Install-CadranArchive with an archive older than 1.5" {
     }
 }
 
+Describe "Update-CadranInstallation when a step fails once Cadran is stopped" {
+    # Stop/Start stand in for the NSSM service; the failures stand in for a locked file or a full disk.
+    Mock Stop-CadranInstallation {}
+    Mock Start-CadranInstallation { $true }
+    Mock Wait-CadranServer { $true }
+
+    function New-TestContext {
+        $install = New-TestDirectory
+        New-Item -ItemType Directory -Path (Join-Path $install "app\data") -Force | Out-Null
+        Set-Content -Path (Join-Path $install "app\Cadran.exe") -Value "server-old"
+        Set-Content -Path (Join-Path $install "app\data\cadran.db") -Value "old-db"
+        Set-Content -Path (Join-Path $install "VERSION") -Value "1.4.0" -NoNewline
+        return [pscustomobject]@{ InstallDir = $install; Service = [pscustomobject]@{ Name = "Cadran" }; Url = "http://127.0.0.1:5000" }
+    }
+
+    It "Update-CadranInstallation_WhenArchiveCannotBeInstalled_RestoresPreviousInstallationAndRestartsIt" {
+        $context = New-TestContext
+        Mock Install-CadranArchive {
+            Set-Content -Path (Join-Path $InstallDir "app\Cadran.exe") -Value "server-partial"
+            throw [System.IO.IOException]::new("The process cannot access the file 'Cadran.exe'.")
+        }
+
+        { Update-CadranInstallation -Context $context -Archive "Cadran-1.5.0-win-x64.zip" -Target ([version]"1.5.0") -Label "1.4.0" -HealthTimeoutSeconds 1 } |
+            Should Throw "Cadran.exe"
+
+        (Get-Content (Join-Path $context.InstallDir "app\Cadran.exe")) | Should Be "server-old"
+        (Get-Content (Join-Path $context.InstallDir "VERSION")) | Should Be "1.4.0"
+        Assert-MockCalled Start-CadranInstallation -Times 1 -Exactly -Scope It
+        Remove-Item $context.InstallDir -Recurse -Force
+    }
+    It "Update-CadranInstallation_WhenSnapshotFails_RestartsWithoutInstalling" {
+        $context = New-TestContext
+        Mock Install-CadranArchive {}
+        Mock New-CadranUpdateSnapshot { throw [System.IO.IOException]::new("There is not enough space on the disk.") }
+
+        { Update-CadranInstallation -Context $context -Archive "Cadran-1.5.0-win-x64.zip" -Target ([version]"1.5.0") -Label "1.4.0" -HealthTimeoutSeconds 1 } |
+            Should Throw "not enough space"
+
+        Assert-MockCalled Install-CadranArchive -Times 0 -Exactly -Scope It
+        Assert-MockCalled Start-CadranInstallation -Times 1 -Exactly -Scope It
+        Remove-Item $context.InstallDir -Recurse -Force
+    }
+}
+
 Describe "Assert-CadranInstallDirectory" {
     It "Assert-CadranInstallDirectory_WhenServerBinaryIsMissing_Throws" {
         $dir = New-TestDirectory
