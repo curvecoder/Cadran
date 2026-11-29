@@ -477,12 +477,24 @@
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold" id="editModalLabel">
                         <i class="bi bi-arrow-repeat text-primary me-2"></i>
-                        <span id="modalTitleText">@Localizer["Recurring.ModalNewTitle"]</span>
+                        <span id="modalTitleText">@(Model.Input.Id.HasValue ? Localizer["Recurring.ModalEditTitle"] : Localizer["Recurring.ModalNewTitle"])</span>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        @* Les attributs de validation portent des clés de localisation : le résumé standard les afficherait brutes. *@
+                        <div class="alert alert-danger small py-2" role="alert" data-testid="recurring-validation-summary">
+                            <ul class="mb-0 ps-3">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@Localizer[error.ErrorMessage]</li>
+                                }
+                            </ul>
+                        </div>
+                    }
                     <div class="mb-3">
                         <label asp-for="Input.Name" for="expenseName" class="form-label small fw-semibold">@Localizer["Recurring.NameLabel"] *</label>
                         <input asp-for="Input.Name" id="expenseName" class="form-control" placeholder="ex: Netflix, Loyer, EDF, Box Fibre" required />
@@ -652,6 +664,11 @@
 
         // --- Filtres de recherche et de sélection sur les charges récurrentes ---
         document.addEventListener('DOMContentLoaded', function () {
+            // Un rejet de validation serveur renvoie la page avec la modale fermée : la rouvrir garde la saisie et ses erreurs sous les yeux.
+            if (@(ViewData.ModelState.IsValid ? "false" : "true")) {
+                new bootstrap.Modal(document.getElementById('editModal')).show();
+            }
+
             // Mémoriser la position de scroll avant tout soumission de formulaire classique
             document.querySelectorAll('form').forEach(function (form) {
                 form.addEventListener('submit', function () {

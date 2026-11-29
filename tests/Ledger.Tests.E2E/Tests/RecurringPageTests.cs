@@ -30,6 +30,22 @@ public sealed class RecurringPageTests(AppWebTestFixture webFixture, PlaywrightF
     }
 
     [Fact]
+    public async Task SaveExpense_WhenAmountIsZero_ReopensModalWithLocalizedValidationError()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var page = new RecurringPage(Page);
+        await page.NavigateAsync(BaseUrl);
+
+        // Act
+        await page.SubmitCreateAsync("Abonnement E2E", "ABO E2E", "0");
+
+        // Assert
+        await Expect(page.EditDialog).ToBeVisibleAsync();
+        await Expect(page.ValidationSummary).ToContainTextAsync("Le montant spécifié est invalide.");
+    }
+
+    [Fact]
     public async Task EditModal_WhenPatternIsChangedWithDefaultTolerance_PersistsNewPattern()
     {
         // Arrange

@@ -37,6 +37,29 @@ public sealed class RecurringPage(IPage page) : BasePage(page)
     }
 
     /// <summary>
+    /// Soumet la modale d'ajout sans attendre de redirection, pour observer un rejet de validation côté serveur.
+    /// </summary>
+    public async Task SubmitCreateAsync(string name, string pattern, string amount)
+    {
+        await Page.Locator("button[onclick='openCreateModal()']").First.ClickAsync();
+        await Page.Locator("#expenseName").FillAsync(name);
+        await Page.Locator("#expensePattern").FillAsync(pattern);
+        await Page.Locator("#expenseAmount").FillAsync(amount);
+        await EditModal.Locator("button[type='submit']").ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
+    /// Modale d'ajout et de modification d'une charge récurrente.
+    /// </summary>
+    public ILocator EditDialog => Page.GetByRole(AriaRole.Dialog);
+
+    /// <summary>
+    /// Résumé des erreurs de validation affiché dans la modale après un rejet serveur.
+    /// </summary>
+    public ILocator ValidationSummary => Page.GetByTestId("recurring-validation-summary");
+
+    /// <summary>
     /// Remplace le motif de rapprochement de la première charge via la modale de modification.
     /// </summary>
     public async Task EditFirstPatternAsync(string newPattern)

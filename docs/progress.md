@@ -35,9 +35,10 @@ Mis à jour : 29/11/2026 (rapports : TCD, comptes analysés et ordre des widgets
   - Tests : `ReportServiceMoveWidgetTests` (7), `OnPostMoveWidgetAsync_WhenCalled_MovesWidgetAndRedirectsToDashboard`, E2E `MoveWidget_WhenSecondWidgetIsMovedUp_SwapsTheFirstTwoWidgetsAndKeepsTheRest`.
 - Fusion (29/11) des trois lots ci-dessus dans `main` (`chore: merge …`). `LoadSavingsAccountIdsAsync`, réintroduite par la branche des comptes, est retirée à nouveau ; le test `ComputeDashboardDataAsync_WhenKpiSavingsAccountsWithoutOwnAccounts_IgnoresDashboardSelection` est réécrit avec la règle du marqueur Épargne (comportement inchangé : le KPI Épargne ignore la sélection du tableau de bord).
   - `SupplementarySchemaCatalog` répare désormais `ReportDashboards.AccountIds` (colonne absente, ou table recréée par le `CREATE TABLE IF NOT EXISTS`) ; tests `DatabaseSchemaSynchronizerTests` (+2).
-- `verify.ps1` du 29/11 (après fusion dans `main` et réparation de `AccountIds`) : 38 + 823 + 69 E2E verts, QUALITY GATE PASSED. Dans un worktree, copier `.sonar-token` du checkout principal (ignoré par Git). Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- Lot livré (29/11) : `/Recurring` affiche les erreurs de validation serveur. La modale se rouvre avec la saisie et un résumé localisé (`data-testid="recurring-validation-summary"`, clés `Common.*` traduites par le localiseur) ; le titre suit l'ajout ou la modification. E2E `SaveExpense_WhenAmountIsZero_ReopensModalWithLocalizedValidationError`.
+- `verify.ps1` du 29/11 (après le correctif `/Recurring`) : 38 + 823 + 70 E2E verts, QUALITY GATE PASSED. Dans un worktree, copier `.sonar-token` du checkout principal (ignoré par Git). Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
-  - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
+  - Aucun point de code ouvert. Release `v1.4.0` à décider (plusieurs `feat:` depuis `v1.3.7`).
 
 ## Acquis majeurs (résumé)
 - Harnais qualité complet (lot 1) : SonarAnalyzer partout, règles de culture/comparaison, MA0004 (sauf `tests/**`), MA0051 (sauf `tests/**` ; `OnModelCreating` et les longues méthodes découpées en composants métier), scans masquage / `!` / recopies.
