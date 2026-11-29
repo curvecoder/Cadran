@@ -69,6 +69,48 @@ public sealed class ReportsPage(IPage page) : BasePage(page)
         Page.GetByTestId("report-widget").Filter(new() { HasText = widgetTitle }).GetByTestId("kpi-value");
 
     /// <summary>
+    /// Coche uniquement les comptes nommés dans le sélecteur du tableau de bord, puis l'enregistre comme défaut.
+    /// </summary>
+    public async Task SaveDashboardAccountsAsDefaultAsync(params string[] accountNames)
+    {
+        var form = await SelectDashboardAccountsAsync(accountNames);
+        await form.GetByRole(AriaRole.Button, new() { Name = "Enregistrer par défaut" }).ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
+    /// Coche uniquement les comptes nommés dans le sélecteur du tableau de bord, puis applique la sélection sans l'enregistrer.
+    /// </summary>
+    public async Task ApplyDashboardAccountsAsync(params string[] accountNames)
+    {
+        var form = await SelectDashboardAccountsAsync(accountNames);
+        await form.GetByRole(AriaRole.Button, new() { Name = "Appliquer" }).ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    /// <summary>
+    /// Bouton du sélecteur de comptes du tableau de bord, qui résume la sélection active.
+    /// </summary>
+    public ILocator DashboardAccountsToggle => Page.GetByTestId("dashboard-accounts-toggle");
+
+    private async Task<ILocator> SelectDashboardAccountsAsync(string[] accountNames)
+    {
+        await DashboardAccountsToggle.ClickAsync();
+        var form = Page.GetByTestId("dashboard-accounts-form");
+        foreach (var checkbox in await form.GetByRole(AriaRole.Checkbox).AllAsync())
+        {
+            await checkbox.UncheckAsync();
+        }
+
+        foreach (var name in accountNames)
+        {
+            await form.GetByLabel(name, new() { Exact = true }).CheckAsync();
+        }
+
+        return form;
+    }
+
+    /// <summary>
     /// Indique si l'onglet TCD est actif.
     /// </summary>
     public async Task<bool> IsPivotTabActiveAsync()

@@ -15,7 +15,7 @@ namespace Ledger.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.22");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.23");
 
             modelBuilder.Entity("Ledger.Domain.Entities.EntityTranslation", b =>
                 {
@@ -721,6 +721,9 @@ namespace Ledger.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("AccountIds")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAtUtc")

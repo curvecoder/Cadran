@@ -146,21 +146,70 @@ public sealed class ReportService(
 
     public async Task<List<WidgetDataDto>> ComputeDashboardDataAsync(Guid dashboardId, CancellationToken cancellationToken = default)
     {
+        var accountIds = await GetDashboardAccountIdsAsync(dashboardId, cancellationToken).ConfigureAwait(false);
+        return await ComputeDashboardDataAsync(dashboardId, accountIds, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<List<WidgetDataDto>> ComputeDashboardDataAsync(Guid dashboardId, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(accountIds);
+
         var dashboard = await GetDashboardByIdAsync(dashboardId, cancellationToken).ConfigureAwait(false);
         if (dashboard == null) return new List<WidgetDataDto>();
 
         var list = new List<WidgetDataDto>();
         foreach (var widget in dashboard.Widgets.OrderBy(w => w.DisplayOrder))
         {
-            var data = await ComputeWidgetDataAsync(widget, cancellationToken).ConfigureAwait(false);
+            var data = await ComputeWidgetDataAsync(widget, accountIds, cancellationToken).ConfigureAwait(false);
             list.Add(data);
         }
         return list;
     }
 
-    public async Task<WidgetDataDto> ComputeWidgetDataAsync(ReportWidget widget, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Guid>> GetDashboardAccountIdsAsync(Guid dashboardId, CancellationToken cancellationToken = default)
+    {
+        var dashboard = await dbContext.ReportDashboards
+            .AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == dashboardId, cancellationToken).ConfigureAwait(false);
+
+        if (dashboard?.AccountIds is { } saved)
+        {
+            return saved;
+        }
+
+        var activeAccounts = await dbContext.BankAccounts
+            .AsNoTracking()
+            .Include(a => a.CustomAccountType)
+            .Where(a => !a.IsArchived)
+            .OrderBy(a => a.Name)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        return activeAccounts
+            .Where(a => a.ResolveCategoryGroup() == AccountCategoryGroup.Liquid)
+            .Select(a => a.Id)
+            .ToList();
+    }
+
+    public async Task<bool> SaveDashboardAccountIdsAsync(Guid dashboardId, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(accountIds);
+
+        var dashboard = await dbContext.ReportDashboards
+            .FirstOrDefaultAsync(d => d.Id == dashboardId, cancellationToken).ConfigureAwait(false);
+        if (dashboard == null) return false;
+
+        dashboard.AccountIds = accountIds.Distinct().ToList();
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public Task<WidgetDataDto> ComputeWidgetDataAsync(ReportWidget widget, CancellationToken cancellationToken = default)
+        => ComputeWidgetDataAsync(widget, [], cancellationToken);
+
+    private async Task<WidgetDataDto> ComputeWidgetDataAsync(ReportWidget widget, IReadOnlyCollection<Guid> dashboardAccountIds, CancellationToken cancellationToken)
     {
         var config = ParseConfig(widget.ConfigJson);
+        var accountIds = WidgetAccountScopeResolver.Resolve(widget.WidgetType, config.AccountIds, dashboardAccountIds);
         var (startDate, endDate, periodLabel) = ResolveDateRange(config.Period);
 
         var result = new WidgetDataDto
@@ -172,7 +221,7 @@ public sealed class ReportService(
             DisplayOrder = widget.DisplayOrder
         };
 
-        var transactions = await LoadWidgetTransactionsAsync(config, startDate, endDate, cancellationToken).ConfigureAwait(false);
+        var transactions = await LoadWidgetTransactionsAsync(accountIds, config.CategoryIds, startDate, endDate, cancellationToken).ConfigureAwait(false);
 
         // Récupérer les traductions des catégories concernées
         var catIds = transactions.Select(t => t.Category).OfType<Ledger.Features.Categories.Entities.Category>().Select(c => c.Id).Distinct().ToList();
@@ -202,10 +251,10 @@ public sealed class ReportService(
                 ComputeCategoryDoughnut(result, transactions, TransactionType.Credit, catTranslations);
                 break;
             case "ChartBarMonthly":
-                await ComputeMonthlyComparisonBarAsync(result).ConfigureAwait(false);
+                await ComputeMonthlyComparisonBarAsync(result, accountIds, cancellationToken).ConfigureAwait(false);
                 break;
             case "ChartLineSavings":
-                await ComputeCumulativeSavingsLineAsync(result).ConfigureAwait(false);
+                await ComputeCumulativeSavingsLineAsync(result, accountIds, cancellationToken).ConfigureAwait(false);
                 break;
             case "TopExpensesList":
                 ComputeTopExpensesList(result, transactions, catTranslations, config.TopCount);
@@ -218,25 +267,33 @@ public sealed class ReportService(
         return result;
     }
 
-    private Task<List<Transaction>> LoadWidgetTransactionsAsync(WidgetConfigDto config, DateTime startDate, DateTime endDate, CancellationToken cancellationToken)
+    private Task<List<Transaction>> LoadWidgetTransactionsAsync(IReadOnlyCollection<Guid> accountIds, List<Guid>? categoryIds, DateTime startDate, DateTime endDate, CancellationToken cancellationToken)
     {
-        // Requête de base pour les transactions dans l'intervalle (prise en compte de la date budgétaire décalée)
-        var query = dbContext.Transactions
+        var query = QueryTransactionsInRange(accountIds, startDate, endDate)
             .Include(t => t.Category)
-            .Include(t => t.BankAccount)
-            .Where(t => (t.BudgetDate ?? t.Date) >= startDate && (t.BudgetDate ?? t.Date) <= endDate);
+            .Include(t => t.BankAccount);
 
-        if (config.AccountIds != null && config.AccountIds.Count > 0)
+        if (categoryIds != null && categoryIds.Count > 0)
         {
-            query = query.Where(t => config.AccountIds.Contains(t.BankAccountId));
-        }
-
-        if (config.CategoryIds != null && config.CategoryIds.Count > 0)
-        {
-            query = query.Where(t => t.CategoryId != null && config.CategoryIds.Contains(t.CategoryId.Value));
+            return query.Where(t => t.CategoryId != null && categoryIds.Contains(t.CategoryId.Value)).ToListAsync(cancellationToken);
         }
 
         return query.ToListAsync(cancellationToken);
+    }
+
+    private IQueryable<Transaction> QueryTransactionsInRange(IReadOnlyCollection<Guid> accountIds, DateTime startDate, DateTime endDate)
+    {
+        // La date budgétaire décalée prime sur la date d'opération pour rattacher une transaction à sa période.
+        var query = dbContext.Transactions
+            .Where(t => (t.BudgetDate ?? t.Date) >= startDate && (t.BudgetDate ?? t.Date) <= endDate);
+
+        if (accountIds.Count == 0)
+        {
+            return query;
+        }
+
+        var ids = accountIds.ToList();
+        return query.Where(t => ids.Contains(t.BankAccountId));
     }
 
     private async Task<IReadOnlySet<Guid>> LoadSavingsAccountIdsAsync(CancellationToken cancellationToken)
@@ -321,7 +378,7 @@ public sealed class ReportService(
         result.Datasets.Add(dataset);
     }
 
-    private async Task ComputeMonthlyComparisonBarAsync(WidgetDataDto result)
+    private async Task ComputeMonthlyComparisonBarAsync(WidgetDataDto result, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken)
     {
         result.ChartType = "bar";
 
@@ -331,9 +388,8 @@ public sealed class ReportService(
         var startMonth = new DateTime(endMonth.Year, endMonth.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-(monthsCount - 1));
         var endOfPeriod = new DateTime(endMonth.Year, endMonth.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1).AddTicks(-1);
 
-        var transactions = await dbContext.Transactions
-            .Where(t => (t.BudgetDate ?? t.Date) >= startMonth && (t.BudgetDate ?? t.Date) <= endOfPeriod)
-            .ToListAsync().ConfigureAwait(false);
+        var transactions = await QueryTransactionsInRange(accountIds, startMonth, endOfPeriod)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         var expenseDataset = new ChartDatasetDto
         {
@@ -368,7 +424,7 @@ public sealed class ReportService(
         result.Datasets.Add(expenseDataset);
     }
 
-    private async Task ComputeCumulativeSavingsLineAsync(WidgetDataDto result)
+    private async Task ComputeCumulativeSavingsLineAsync(WidgetDataDto result, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken)
     {
         result.ChartType = "line";
 
@@ -377,9 +433,8 @@ public sealed class ReportService(
         var startMonth = new DateTime(endMonth.Year, endMonth.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-(monthsCount - 1));
         var endOfPeriod = new DateTime(endMonth.Year, endMonth.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1).AddTicks(-1);
 
-        var transactions = await dbContext.Transactions
-            .Where(t => (t.BudgetDate ?? t.Date) >= startMonth && (t.BudgetDate ?? t.Date) <= endOfPeriod)
-            .ToListAsync().ConfigureAwait(false);
+        var transactions = await QueryTransactionsInRange(accountIds, startMonth, endOfPeriod)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         var savingsDataset = new ChartDatasetDto
         {

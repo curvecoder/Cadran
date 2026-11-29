@@ -88,6 +88,34 @@ public interface IReportService
     Task<List<WidgetDataDto>> ComputeDashboardDataAsync(Guid dashboardId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Calcule les widgets d'un tableau de bord sur une sélection de comptes ponctuelle, sans l'enregistrer.
+    /// Un widget qui possède sa propre liste de comptes la conserve.
+    /// </summary>
+    /// <param name="dashboardId">Identifiant unique du tableau de bord.</param>
+    /// <param name="accountIds">Comptes à analyser ; une liste vide signifie « tous les comptes ».</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns>Liste des données calculées pour chaque widget.</returns>
+    Task<List<WidgetDataDto>> ComputeDashboardDataAsync(Guid dashboardId, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Renvoie les comptes analysés par défaut par un tableau de bord : la sélection enregistrée,
+    /// ou à défaut les comptes courants actifs (groupe Liquid).
+    /// </summary>
+    /// <param name="dashboardId">Identifiant unique du tableau de bord.</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns>Identifiants des comptes ; une liste vide signifie « tous les comptes ».</returns>
+    Task<IReadOnlyList<Guid>> GetDashboardAccountIdsAsync(Guid dashboardId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Enregistre la sélection de comptes par défaut d'un tableau de bord.
+    /// </summary>
+    /// <param name="dashboardId">Identifiant unique du tableau de bord.</param>
+    /// <param name="accountIds">Comptes à analyser ; une liste vide signifie « tous les comptes ».</param>
+    /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>
+    /// <returns><c>true</c> si le tableau de bord existe et a été mis à jour.</returns>
+    Task<bool> SaveDashboardAccountIdsAsync(Guid dashboardId, IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Réinitialise le tableau de bord principal avec les widgets par défaut du système.
     /// </summary>
     /// <param name="cancellationToken">Jeton d'annulation de l'opération asynchrone.</param>

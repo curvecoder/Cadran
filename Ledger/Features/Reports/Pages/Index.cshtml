@@ -85,6 +85,44 @@
                         }
                     </div>
                 }
+
+                @if (Model.CurrentDashboard != null)
+                {
+                    var selectedAccountIds = Model.DashboardAccountIds.ToHashSet();
+                    var accountsSummary = selectedAccountIds.Count == 0
+                        ? Localizer["Reports.AccountsAll"].Value
+                        : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localizer["Reports.AccountsSelectedCount"].Value, selectedAccountIds.Count);
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" data-testid="dashboard-accounts-toggle">
+                            <i class="bi bi-bank"></i>
+                            <span>@Localizer["Reports.AccountsLabel"] : @accountsSummary</span>
+                            @if (!Model.IsDashboardAccountSelectionSaved)
+                            {
+                                <span class="badge text-bg-warning ms-1">@Localizer["Reports.AccountsUnsaved"]</span>
+                            }
+                        </button>
+                        <div class="dropdown-menu shadow-sm border-0 p-3 small" style="min-width: 18rem;">
+                            <form method="post" data-testid="dashboard-accounts-form">
+                                <input type="hidden" name="dashboardId" value="@Model.CurrentDashboard.Id" />
+                                <div class="d-flex flex-column gap-1 mb-2" style="max-height: 16rem; overflow-y: auto;">
+                                    @foreach (var acc in Model.AvailableAccounts)
+                                    {
+                                        var checkboxId = $"dashAccount-{acc.Id}";
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="AccountIds" value="@acc.Id" id="@checkboxId" checked="@selectedAccountIds.Contains(acc.Id)" />
+                                            <label class="form-check-label" for="@checkboxId">@acc.Name</label>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="text-muted mb-2">@Localizer["Reports.AccountsHint"]</p>
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" asp-page-handler="ApplyDashboardAccounts">@Localizer["Reports.AccountsApplyBtn"]</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" asp-page-handler="SaveDashboardAccounts">@Localizer["Reports.AccountsSaveDefaultBtn"]</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -374,6 +412,37 @@
                                 <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
                                 <input type="text" name="SearchTerm" id="pivotSearchInput" aria-label="@Localizer["Reports.PivotSearchPlaceholder"]" class="form-control" value="@Model.PivotQuery.SearchTerm" placeholder="@Localizer["Reports.PivotSearchPlaceholder"]" />
                                 <button type="submit" class="btn btn-outline-secondary">@Localizer["Reports.PivotFilterBtn"]</button>
+                            </div>
+                        </div>
+
+                        <!-- Comptes analysés par le TCD -->
+                        @{
+                            var pivotAccountIds = (Model.PivotQuery.SelectedAccountIds ?? new List<Guid>()).ToHashSet();
+                            var pivotAccountsSummary = pivotAccountIds.Count == 0
+                                ? Localizer["Reports.AccountsAll"].Value
+                                : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localizer["Reports.AccountsSelectedCount"].Value, pivotAccountIds.Count);
+                        }
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle w-100 text-start" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" data-testid="pivot-accounts-toggle">
+                                    <i class="bi bi-bank me-1"></i>@Localizer["Reports.AccountsLabel"] : @pivotAccountsSummary
+                                </button>
+                                <div class="dropdown-menu shadow-sm border-0 p-3 small" style="min-width: 18rem;">
+                                    <div class="d-flex flex-column gap-1 mb-2" style="max-height: 16rem; overflow-y: auto;">
+                                        @foreach (var acc in Model.AvailableAccounts)
+                                        {
+                                            var checkboxId = $"pivotAccount-{acc.Id}";
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="SelectedAccountIds" value="@acc.Id" id="@checkboxId" checked="@pivotAccountIds.Contains(acc.Id)" />
+                                                <label class="form-check-label" for="@checkboxId">@acc.Name</label>
+                                            </div>
+                                        }
+                                    </div>
+                                    <p class="text-muted mb-2">@Localizer["Reports.AccountsHint"]</p>
+                                    <div class="text-end">
+                                        <button type="submit" class="btn btn-sm btn-primary" data-testid="pivot-accounts-apply">@Localizer["Reports.AccountsApplyBtn"]</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -1006,6 +1075,20 @@
                                 <option value="current_year">@Localizer["Reports.PeriodCurrentYear"]</option>
                             </select>
                         </div>
+                        <fieldset class="col-12">
+                            <legend class="form-label small fw-bold mb-1">@Localizer["Reports.WidgetAccountsLabel"]</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach (var acc in Model.AvailableAccounts)
+                                {
+                                    var checkboxId = $"widgAccount-{acc.Id}";
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="WidgInput.AccountIds" value="@acc.Id" id="@checkboxId" />
+                                        <label class="form-check-label small" for="@checkboxId">@acc.Name</label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-text">@Localizer["Reports.WidgetAccountsHint"]</div>
+                        </fieldset>
                     </div>
                 </div>
                 <div class="modal-footer">

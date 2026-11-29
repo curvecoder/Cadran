@@ -17,6 +17,13 @@ public class ReportDashboard : BaseEntity, IUserOwnedEntity
 
     public int DisplayOrder { get; set; } = 1;
 
+    /// <summary>
+    /// Comptes analysés par défaut par les widgets de ce tableau de bord.
+    /// <c>null</c> tant que l'utilisateur n'a rien enregistré : les comptes courants (groupe Liquid) s'appliquent alors.
+    /// Une liste vide signifie « tous les comptes ».
+    /// </summary>
+    public List<Guid>? AccountIds { get; set; }
+
     public ICollection<ReportWidget> Widgets { get; set; } = new List<ReportWidget>();
 }
 
