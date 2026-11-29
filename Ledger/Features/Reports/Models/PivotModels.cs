@@ -134,6 +134,11 @@ public class PivotRowDto
     /// </summary>
     public Dictionary<string, bool> CellIsCredit { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Flux de chaque colonne répartis entre revenus, dépenses et épargne, avant application de la métrique : base des totaux du pied.
+    /// </summary>
+    public Dictionary<string, PivotCellFlows> CellFlows { get; set; } = new(StringComparer.Ordinal);
+
     // Sous-lignes éventuelles (ex: sous-catégories)
     public List<PivotRowDto> SubRows { get; set; } = new();
 }
@@ -148,10 +153,44 @@ public class PivotResultDto
     public List<PivotColumnHeaderDto> Columns { get; set; } = new();
     public List<PivotRowDto> Rows { get; set; } = new();
 
-    // Totaux des colonnes
+    /// <summary>
+    /// Solde signé de chaque colonne (revenus moins dépenses moins épargne) ; en métrique Nombre ou Moyenne, somme des valeurs de la colonne.
+    /// </summary>
     public Dictionary<string, decimal> ColumnTotals { get; set; } = new(StringComparer.Ordinal);
 
-    // Grand total consolidé
+    /// <summary>
+    /// Total des revenus de chaque colonne (valeur positive) ; montant moyen d'un revenu en métrique Moyenne.
+    /// </summary>
+    public Dictionary<string, decimal> IncomeColumnTotals { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Total des dépenses hors épargne de chaque colonne (valeur positive) ; montant moyen d'une dépense en métrique Moyenne.
+    /// </summary>
+    public Dictionary<string, decimal> ExpenseColumnTotals { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Total des revenus de la période (valeur positive) ; montant moyen d'un revenu en métrique Moyenne.
+    /// </summary>
+    public decimal IncomeTotal { get; set; }
+
+    /// <summary>
+    /// Total des dépenses hors épargne de la période (valeur positive) ; montant moyen d'une dépense en métrique Moyenne.
+    /// </summary>
+    public decimal ExpenseTotal { get; set; }
+
+    /// <summary>
+    /// Épargne de chaque colonne (versements moins retraits des catégories marquées Épargne) ; montant moyen en métrique Moyenne.
+    /// </summary>
+    public Dictionary<string, decimal> SavingsColumnTotals { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Épargne de la période (versements moins retraits) ; montant moyen d'une opération d'épargne en métrique Moyenne.
+    /// </summary>
+    public decimal SavingsTotal { get; set; }
+
+    /// <summary>
+    /// Solde signé de la période (revenus moins dépenses moins épargne) ; en métrique Nombre ou Moyenne, somme des totaux de ligne.
+    /// </summary>
     public decimal GrandTotal { get; set; }
 
     // Nombre total d'opérations analysées

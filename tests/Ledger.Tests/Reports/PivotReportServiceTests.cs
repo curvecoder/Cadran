@@ -147,6 +147,44 @@ public sealed class PivotReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ComputePivotAsync_WhenTransactionCategoryIsMarkedSavings_CountsItAsSavingsNotExpense()
+    {
+        // Arrange
+        var livret = new Category { UserId = "test-user-id", Name = "Virement livret", IsSavings = true };
+        _context.Categories.Add(livret);
+        _context.Transactions.Add(new Transaction
+        {
+            UserId = "test-user-id",
+            BankAccountId = _bankAccountId,
+            Date = new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Utc),
+            Amount = 500m,
+            Type = TransactionType.Debit,
+            Label = "VIREMENT LIVRET",
+            CategoryId = livret.Id
+        });
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+        var query = new PivotQueryDto
+        {
+            FlowFilter = PivotFlowFilter.All,
+            RowDimension = PivotRowDimension.Category,
+            ColumnDimension = PivotColumnDimension.Month,
+            MetricType = PivotMetricType.Sum,
+            PeriodPreset = PivotPeriodPreset.Custom,
+            StartDate = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+            EndDate = new DateTime(2026, 3, 31, 0, 0, 0, DateTimeKind.Utc)
+        };
+
+        // Act
+        var result = await _pivotService.ComputePivotAsync(query);
+
+        // Assert
+        result.SavingsTotal.Should().Be(500m);
+        result.ExpenseTotal.Should().Be(0m);
+        result.GrandTotal.Should().Be(-500m);
+    }
+
+    [Fact]
     public async Task ComputePivotAsync_WhenDebitsOnlyByCategory_CalculatesAccurateSumsAndTotals()
     {
         // Arrange
@@ -167,7 +205,8 @@ public sealed class PivotReportServiceTests : IDisposable
         // Assert
         result.Should().NotBeNull();
         result.TotalTransactionsCount.Should().Be(4); // 4 débits (salaire exclu)
-        result.GrandTotal.Should().Be(1950m); // 800 + 150 + 800 + 200
+        result.ExpenseTotal.Should().Be(1950m); // 800 + 150 + 800 + 200
+        result.GrandTotal.Should().Be(-1950m);
 
         var housingRow = result.Rows.FirstOrDefault(r => string.Equals(r.Label, "Logement", StringComparison.Ordinal));
         housingRow.Should().NotBeNull();
@@ -200,7 +239,8 @@ public sealed class PivotReportServiceTests : IDisposable
 
         // Assert
         result.TotalTransactionsCount.Should().Be(2); // Seuls les 2 loyers
-        result.GrandTotal.Should().Be(1600m);
+        result.ExpenseTotal.Should().Be(1600m);
+        result.GrandTotal.Should().Be(-1600m);
         result.Rows.Should().ContainSingle(r => r.Label == "Logement");
         result.Rows.Should().NotContain(r => r.Label == "Alimentation");
     }
@@ -225,7 +265,8 @@ public sealed class PivotReportServiceTests : IDisposable
 
         // Assert
         result.TotalTransactionsCount.Should().Be(2); // Seuls les 2 achats Carrefour
-        result.GrandTotal.Should().Be(350m);
+        result.ExpenseTotal.Should().Be(350m);
+        result.GrandTotal.Should().Be(-350m);
         result.Rows.Should().ContainSingle(r => r.Label == "Alimentation");
         result.Rows.Should().NotContain(r => r.Label == "Logement");
     }
@@ -530,7 +571,8 @@ public sealed class PivotReportServiceTests : IDisposable
         housingRow.Should().NotBeNull();
         housingRow.CellValues["2026-03"].Should().Be(40m);
 
-        result.GrandTotal.Should().Be(100m);
+        result.ExpenseTotal.Should().Be(100m);
+        result.GrandTotal.Should().Be(-100m);
     }
 
     [Fact]

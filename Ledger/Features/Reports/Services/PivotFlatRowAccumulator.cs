@@ -23,12 +23,13 @@ internal static class PivotFlatRowAccumulator
             CellValues = columns.ToDictionary(c => c.Key, _ => 0m, StringComparer.Ordinal),
             CellCounts = columns.ToDictionary(c => c.Key, _ => 0, StringComparer.Ordinal),
             CellHasAnomalies = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal),
-            CellIsCredit = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal)
+            CellIsCredit = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal),
+            CellFlows = PivotCellFlowsRecorder.CreateCells(columns)
         };
     }
 
     /// <summary>
-    /// Ajoute l'opération à la colonne : montant brut pour les filtres de sens unique, sinon crédit positif et débit négatif.
+    /// Ajoute l'opération à la colonne : montant brut pour les filtres de sens unique, sinon crédit positif et débit négatif ; range aussi l'opération dans son sens (revenu, dépense ou épargne).
     /// </summary>
     public static void Add(PivotRowDto row, string columnKey, PivotTransactionItem transaction, PivotFlowFilter flowFilter)
     {
@@ -37,6 +38,8 @@ internal static class PivotFlatRowAccumulator
 
         row.CellValues[columnKey] += delta;
         row.CellCounts[columnKey] += 1;
+
+        PivotCellFlowsRecorder.RecordGross(row.CellFlows[columnKey], transaction);
     }
 
     /// <summary>

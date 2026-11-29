@@ -56,43 +56,7 @@ public sealed class PivotAggregationCalculator(IStringLocalizer localizer) : IPi
     public void CalculateTotalsAndPercentages(PivotResultDto result)
     {
         ArgumentNullException.ThrowIfNull(result);
-
-        foreach (var col in result.Columns)
-        {
-            result.ColumnTotals[col.Key] = 0m;
-        }
-
-        decimal grandTotal = 0m;
-        var colKeys = result.Columns.Select(c => c.Key).ToList();
-        foreach (var row in result.Rows)
-        {
-            foreach (var colKey in colKeys)
-            {
-                if (row.CellValues.TryGetValue(colKey, out var val))
-                {
-                    result.ColumnTotals[colKey] += val;
-                }
-            }
-            grandTotal += row.RowTotal;
-        }
-
-        result.GrandTotal = grandTotal;
-
-        if (grandTotal > 0)
-        {
-            foreach (var row in result.Rows)
-            {
-                row.PercentOfGrandTotal = Math.Round((row.RowTotal / grandTotal) * 100m, 1);
-                foreach (var sub in row.SubRows)
-                {
-                    sub.PercentOfGrandTotal = Math.Round((sub.RowTotal / grandTotal) * 100m, 1);
-                    foreach (var third in sub.SubRows)
-                    {
-                        third.PercentOfGrandTotal = Math.Round((third.RowTotal / grandTotal) * 100m, 1);
-                    }
-                }
-            }
-        }
+        PivotTotalsCalculator.Apply(result);
     }
 
     private List<PivotRowDto> AggregateByCategory(
@@ -126,6 +90,7 @@ public sealed class PivotAggregationCalculator(IStringLocalizer localizer) : IPi
             var delta = isAnomaly ? -t.Amount : t.Amount;
 
             PivotRowFactory.Accumulate(parentRow, colKey, delta, isAnomaly);
+            PivotCellFlowsRecorder.RecordForCategory(parentRow.CellFlows[colKey], t, parentRow.IsIncome, delta);
             tree.Add(parentRow, placement, ResolveMerchantName(t), colKey, delta, isAnomaly);
         }
 

@@ -1,5 +1,5 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 29/11/2026 (marqueur Épargne des catégories). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 29/11/2026 (TCD : ligne Épargne et moyenne par sens). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
 - `main` ; dernière release publiée `v1.3.7`. La version Linux de l'utilisateur reste à redéployer avec cette archive.
@@ -13,11 +13,21 @@ Mis à jour : 29/11/2026 (marqueur Épargne des catégories). Note condensée : 
   - Règle retenue par l'utilisateur (option a) : le KPI `KpiSavingsAccounts` ne compte que les opérations des catégories marquées, débits moins crédits ; le type des comptes n'intervient plus (`LoadSavingsAccountIdsAsync` supprimé).
   - Si les deux côtés d'un virement interne sont catégorisés Épargne, ils s'annulent : l'aide du marqueur demande de ne catégoriser que le côté d'origine.
   - Tests : `ReportServiceSavingsTests` (4), `CategoryPagesTests` (+2), E2E `AddWidget_WhenSubcategoryIsMarkedSavings_DisplaysDepositsMinusWithdrawalsOfThatSubcategory` (Page Object `EditCategoryPage`).
-- `verify.ps1` du 29/11 (après le marqueur Épargne) : 38 + 790 + 62 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
+- Lot livré (29/11) : TCD `/Reports`, totaux signés.
+  - Pied à 3 lignes : total revenus, total dépenses, solde signé (par colonne, total, moyenne) ; le badge au-dessus de la grille affiche le solde. En métrique Nombre ou Moyenne, une seule ligne de total comme avant.
+  - `PivotTotalsCalculator` : catégorie selon `IsIncome` ; compte et commerçant en flux bruts (`PivotRowDto.CellCredits` / `CellDebits`). Chaque % est rapporté au total de son sens.
+  - `GrandTotal` est désormais signé : un TCD de dépenses seules affiche un solde négatif.
+  - Tests : `PivotAggregationCalculatorTests` (5 nouveaux), E2E `PivotTab_WhenCategoriesMixIncomeAndExpenses_…` et `PivotTab_WhenGroupedByAccount_…`.
+- Lot livré (29/11) : TCD, ligne Épargne et moyenne par sens.
+  - Pied en Somme : revenus, dépenses hors épargne, Épargne (affichée seulement s'il y en a), solde = revenus − dépenses − épargne. Même règle que la vignette Épargne : catégorie de l'opération marquée `IsSavings`, débit = versement, crédit = retrait.
+  - Pied en Moyenne : montant moyen d'un revenu, d'une dépense et d'une opération d'épargne (somme ÷ nombre), sans solde.
+  - `PivotRowDto.CellFlows` (`PivotCellFlows`, rempli par `PivotCellFlowsRecorder`) remplace `CellCredits` / `CellDebits`.
+  - Correctif : `PivotReportService` ne chargeait pas `Transaction.Category` (seules les catégories des scissions l'étaient) ; ajout de `.Include(t => t.Category)`.
+  - Tests : `PivotAggregationCalculatorTests` (+4), `PivotReportServiceTests` (+1), E2E `PivotTab_WhenSubcategoryIsMarkedSavings_…` et `PivotTab_WhenMetricIsAverage_…`.
+- `verify.ps1` du 29/11 (après la ligne Épargne du TCD) : 38 + 799 + 66 E2E verts, QUALITY GATE PASSED. Le script n'a pas d'option `-SkipSonar` : si SonarQube est arrêté, l'utilisateur le lance.
 - **Reste à faire** :
   - Rapports et TCD : choisir le ou les comptes analysés (aujourd'hui tous les comptes sont cumulés, PEL, livrets et comptes courants confondus) et enregistrer ce choix comme valeur par défaut. `WidgetConfigDto.AccountIds` existe et filtre les KPI, camemberts et top dépenses ; `ChartBarMonthly` et `ChartLineSavings` l'ignorent ; le TCD a son propre filtre à vérifier.
   - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.
-  - TCD (`PivotAggregationCalculator.CalculateTotalsAndPercentages`) : le « TOTAL GÉNÉRAL » additionne revenus et dépenses en valeur positive. À remplacer par total revenus, total dépenses et solde signé ; les pourcentages devront être rapportés au total de leur sens. À valider avec l'utilisateur.
   - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
 ## Acquis majeurs (résumé)

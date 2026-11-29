@@ -30,7 +30,8 @@ internal static class PivotRowFactory
             CellValues = columns.ToDictionary(c => c.Key, _ => 0m, StringComparer.Ordinal),
             CellCounts = columns.ToDictionary(c => c.Key, _ => 0, StringComparer.Ordinal),
             CellHasAnomalies = columns.ToDictionary(c => c.Key, _ => false, StringComparer.Ordinal),
-            CellIsCredit = columns.ToDictionary(c => c.Key, _ => isIncome, StringComparer.Ordinal)
+            CellIsCredit = columns.ToDictionary(c => c.Key, _ => isIncome, StringComparer.Ordinal),
+            CellFlows = PivotCellFlowsRecorder.CreateCells(columns)
         };
     }
 

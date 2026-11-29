@@ -218,6 +218,7 @@ public sealed class PivotReportService(
         var txQuery = dbContext.Transactions
             .AsNoTracking()
             .Include($"{nameof(Transaction.BankAccount)}.{nameof(BankAccount.Bank)}")
+            .Include(t => t.Category)
             .Include(t => t.Merchant)
             .Include(t => t.Splits).ThenInclude(s => s.Category)
             .Include(t => t.Splits).ThenInclude(s => s.Merchant)
