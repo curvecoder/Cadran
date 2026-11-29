@@ -13,7 +13,7 @@ Willkommen im offiziellen Benutzerhandbuch für **Cadran**, eine moderne, datens
 Dieses Handbuch ist nach dem **Diátaxis**-Framework strukturiert:
 - 🎓 **[1. Schnellstart-Tutorial](#1-schnellstart-tutorial)** *(Lernorientiert)*: Schritt für Schritt Ihren Arbeitsbereich einrichten, den ersten Auszug importieren und Ihre Finanzlage in 10 Minuten überblicken.
 - 🛠️ **[2. Praktische Anleitungen & Rezepte](#2-praktische-anleitungen--rezepte)** *(Aufgabenorientiert)*: Konkrete Abläufe für den Alltag (CSV-Profil-Erstellung, Belegaufteilung, Automatisierungsregeln, verschlüsselte Sicherungen).
-- 🚀 **[3. Bereitstellung & Produktionsbetrieb](#3-bereitstellung--produktionsbetrieb)** *(Betriebsorientiert)*: Windows-Tray-Supervisor, Betrieb als Windows-Dienst mit NSSM, Linux-Einzeldatei und Distributionsarchiv mit systemd-Absicherung sowie Offline-Betrieb (Air-Gap).
+- 🚀 **[3. Bereitstellung & Produktionsbetrieb](#3-bereitstellung--produktionsbetrieb)** *(Betriebsorientiert)*: Windows-Tray-Supervisor, Betrieb als Windows-Dienst mit NSSM, Linux-Archiv mit systemd-Absicherung, Aktualisierung einer Installation unter Windows und Linux sowie Offline-Betrieb (Air-Gap).
 - 💡 **[4. Kernkonzepte & Finanzlogik](#4-kernkonzepte--finanzlogik)** *(Verständnisorientiert)*: Buchungsprinzipien, Reales Datum vs. Budgetzuordnungsdatum, Berechnung des verfügbaren Budgets und zweistufiges Sicherheitsmodell.
 - 📖 **[5. Funktionsreferenz](#5-funktionsreferenz)** *(Informationsorientiert)*: Platzhaltersyntax, Importformate und Tastaturbedienung.
 
@@ -230,7 +230,82 @@ Für den dauerhaften Betrieb als Hintergrunddienst auf einem Heimserver, VPS ode
    journalctl -u cadran.service -f
    ```
 
-### 3.4. Air-Gapped & Offline-Isolation
+### 3.4. Cadran aktualisieren
+
+Eine Aktualisierung ersetzt die Programmdateien und behält Ihre Daten. Beim nächsten Start wendet Cadran Änderungen am Datenbankschema automatisch an; eine manuelle Migration ist nicht nötig.
+
+**Was eine Aktualisierung erhalten muss**
+
+| Element | Windows (Archiv) | Linux (`systemd`-Dienst) |
+| :--- | :--- | :--- |
+| Datenbank | `app\data\cadran.db` (mit den Dateien `-wal` und `-shm`) | `/opt/cadran/data/cadran.db` |
+| Sicherungen | `app\backups\` | `/opt/cadran/backups/` |
+| Gespeicherter Datenbankschlüssel | `%LOCALAPPDATA%\Cadran\dbkey.dat`, außerhalb des Installationsordners | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
+| Launcher-Einstellungen | `launcher.json`, neben `Cadran.Launcher.exe` | — |
+
+Keines der Archive enthält eine Datenbank, einen Schlüssel oder `launcher.json`; das Entpacken einer neuen Version über eine bestehende Installation überschreibt sie daher nicht. Änderungen an `appsettings.json` werden dagegen überschrieben: Setzen Sie solche Optionen stattdessen als Umgebungsvariablen (NSSM `AppEnvironmentExtra`, `Environment=`-Zeilen der `systemd`-Unit).
+
+#### Vor jeder Aktualisierung
+
+1. Laden Sie das neue Archiv und `SHA256SUMS.txt` von der Release-Seite herunter und prüfen Sie das Archiv:
+   ```powershell
+   (Get-FileHash .\Cadran-1.5.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+   ```
+   ```bash
+   sha256sum -c --ignore-missing SHA256SUMS.txt
+   ```
+   Der Hash muss mit der Zeile dieser Datei in `SHA256SUMS.txt` übereinstimmen.
+2. Lesen Sie die Versionshinweise auf versionsspezifische Schritte.
+
+#### Windows mit dem Tray-Supervisor
+
+1. Klicken Sie mit der rechten Maustaste auf das Cadran-Symbol im Infobereich und wählen Sie **🚪 Cadran beenden**. Der Launcher stoppt den Server und erstellt bei aktivierten automatischen Sicherungen eine Sicherung beim Beenden.
+2. Kopieren Sie den Ordner `app\data` als zusätzliche Sicherheitskopie außerhalb des Installationsordners.
+3. Entpacken Sie das neue Archiv über den Installationsordner und ersetzen Sie vorhandene Dateien:
+   ```powershell
+   Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath C:\Cadran -Force
+   ```
+4. Starten Sie `Cadran.Launcher.exe`. Bei aktivierten automatischen Sicherungen erstellt er beim Start eine Sicherung und startet dann den neuen Server.
+
+Führen Sie die Aktualisierung unter demselben Windows-Konto wie zuvor aus: Der gespeicherte Schlüssel ist per DPAPI an dieses Konto gebunden. Unter einem anderen Konto fragt Cadran nach der Passphrase der Datenbank.
+
+#### Windows-Dienst (NSSM)
+
+```powershell
+nssm stop Cadran
+Copy-Item C:\Cadran\app\data "C:\Cadran-backup-$(Get-Date -Format yyyyMMdd)" -Recurse
+Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath $env:TEMP\cadran-update -Force
+Copy-Item "$env:TEMP\cadran-update\app\*" C:\Cadran\app -Recurse -Force
+nssm start Cadran
+Get-Service -Name Cadran
+```
+
+Nur der Ordner `app` des Archivs wird benötigt: Der Dienst führt `Cadran.exe` direkt aus, ohne den Launcher.
+
+#### Linux (`systemd`-Dienst)
+
+```bash
+sudo systemctl stop cadran.service
+sudo tar -czf /var/backups/cadran-data-$(date +%Y%m%d).tar.gz -C /opt/cadran data backups
+sudo tar -xzf Cadran-1.5.0-linux-x64.tar.gz -C /opt/cadran
+sudo chown -R cadran:cadran /opt/cadran
+sudo chmod +x /opt/cadran/Cadran
+sudo systemctl start cadran.service
+journalctl -u cadran.service -n 50
+```
+
+Die Verzeichnisse `data/` und `backups/` des Archivs sind leer; das Entpacken über `/opt/cadran` lässt die vorhandene Datenbank und die Sicherungen unverändert. Die `systemd`-Unit bleibt unverändert.
+
+Bei einer Installation, die aus einem entpackten Ordner läuft (Schnelltest), stoppen Sie `./Cadran`, entpacken das neue Archiv in denselben Ordner und starten erneut. Der gespeicherte Schlüssel liegt in `~/.local/share/Cadran/dbkey.dat` (oder `$XDG_DATA_HOME/Cadran/dbkey.dat`) und bleibt unberührt.
+
+#### Zur vorherigen Version zurückkehren
+
+Eine von einer neueren Version geöffnete Datenbank kann Schemaänderungen enthalten, die die vorherige Version nicht kennt. So kehren Sie zurück:
+1. Stoppen Sie Cadran (Infobereich, `nssm stop Cadran` oder `systemctl stop`).
+2. Entpacken Sie das vorherige Archiv auf dieselbe Weise.
+3. Stellen Sie die vor der Aktualisierung erstellte Kopie des Datenordners wieder her. Unter Windows kann der Launcher bei gestopptem Server auch eine Sicherung über die Registerkarte **Sicherungen & Wiederherstellung** mit **🔄 Auswahl wiederherstellen** wiederherstellen.
+
+### 3.5. Air-Gapped & Offline-Isolation
 Cadran arbeitet zu 100 % unabhängig vom Internet:
 - Alle Stylesheets, Symbole und Schriftarten (Inter, Bootstrap Icons) sind lokal in `wwwroot` eingebettet.
 - Keine Verbindung zu CDNs oder externen Webservern erforderlich.

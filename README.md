@@ -95,6 +95,8 @@ sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 ```
 *(See [Production Operations](docs/user-guide.md#33-running-on-linux-production-deployments) for the complete hardened systemd unit file and automatic boot startup).*
 
+*To update an existing installation on Windows or Linux, see [Updating Cadran](docs/user-guide.md#34-updating-cadran).*
+
 ---
 
 ## Architecture & Shared Frameworks

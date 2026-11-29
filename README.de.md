@@ -93,7 +93,9 @@ sudo chmod +x /opt/cadran/Cadran
 # 3. Direkt starten oder als abgesicherten systemd-Dienst einrichten
 sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 ```
-*(Siehe [Produktionsbetrieb](docs/de/user-guide.md#33-running-on-linux-production-deployments) für die vollständige gehärtete systemd-Service-Unit und den automatischen Systemstart).*
+*(Siehe [Produktionsbetrieb](docs/de/user-guide.md#33-linux-betrieb-in-produktion) für die vollständige gehärtete systemd-Service-Unit und den automatischen Systemstart).*
+
+*Zum Aktualisieren einer bestehenden Installation unter Windows oder Linux siehe [Cadran aktualisieren](docs/de/user-guide.md#34-cadran-aktualisieren).*
 
 ---
 

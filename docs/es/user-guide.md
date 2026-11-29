@@ -13,7 +13,7 @@ Bienvenido al manual oficial de usuario de **Cadran**, una plataforma moderna de
 Esta guía se organiza según el marco documental **Diátaxis**:
 - 🎓 **[1. Tutorial de Inicio Rápido](#1-tutorial-de-inicio-r%C3%A1pido)** *(Aprendizaje)*: Paso a paso para configurar su espacio, importar su primer extracto y evaluar su salud financiera en 10 minutos.
 - 🛠️ **[2. Guías Prácticas y Procedimientos](#2-gu%C3%ADas-pr%C3%A1cticas-y-procedimientos)** *(Orientado a tareas)*: Instrucciones para operaciones cotidianas (creación de perfiles CSV, desglose de tickets, reglas de automatización, copias cifradas).
-- 🚀 **[3. Despliegue y Operaciones de Producción](#3-despliegue-y-operaciones-de-producci%C3%B3n)** *(Operativo)*: Uso del supervisor Windows Tray, ejecución como servicio de Windows con NSSM, binario autónomo para Linux, archivo de distribución con unidad systemd segura y entornos aislados (air-gapped).
+- 🚀 **[3. Despliegue y Operaciones de Producción](#3-despliegue-y-operaciones-de-producci%C3%B3n)** *(Operativo)*: Uso del supervisor Windows Tray, ejecución como servicio de Windows con NSSM, archivo para Linux con unidad systemd segura, actualización de una instalación en Windows y Linux, y entornos aislados (air-gapped).
 - 💡 **[4. Conceptos Clave y Lógica Financiera](#4-conceptos-clave-y-l%C3%B3gica-financiera)** *(Comprensión)*: Principios contables, Fecha Real vs. Fecha de Imputación Presupuestaria, cálculo del Margen Disponible y modelo de seguridad en dos niveles.
 - 📖 **[5. Referencia Funcional](#5-referencia-funcional)** *(Informativo)*: Sintaxis de comodines, formatos de importación y navegación mediante teclado.
 
@@ -230,7 +230,82 @@ En el primer inicio, Cadran crea e inicializa `data/cadran.db`.
    journalctl -u cadran.service -f
    ```
 
-### 3.4. Entornos Aislados sin Conexión (Air-Gapped)
+### 3.4. Actualizar Cadran
+
+Una actualización sustituye los archivos del programa y conserva sus datos. En el siguiente arranque, Cadran aplica automáticamente los cambios del esquema de la base de datos; no hay ninguna migración manual.
+
+**Qué debe conservar una actualización**
+
+| Elemento | Windows (archivo) | Linux (servicio `systemd`) |
+| :--- | :--- | :--- |
+| Base de datos | `app\data\cadran.db` (con los archivos `-wal` y `-shm`) | `/opt/cadran/data/cadran.db` |
+| Copias de seguridad | `app\backups\` | `/opt/cadran/backups/` |
+| Clave de la base guardada | `%LOCALAPPDATA%\Cadran\dbkey.dat`, fuera de la carpeta de instalación | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
+| Ajustes del lanzador | `launcher.json`, junto a `Cadran.Launcher.exe` | — |
+
+Ningún archivo de distribución contiene base de datos, clave ni `launcher.json`, por lo que extraer una nueva versión sobre una instalación existente no los sobrescribe. En cambio, cualquier modificación de `appsettings.json` se sobrescribe: defina esas opciones como variables de entorno (`AppEnvironmentExtra` de NSSM, líneas `Environment=` de la unidad `systemd`).
+
+#### Antes de cualquier actualización
+
+1. Descargue el nuevo archivo y `SHA256SUMS.txt` desde la página de la release y compruebe el archivo:
+   ```powershell
+   (Get-FileHash .\Cadran-1.5.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+   ```
+   ```bash
+   sha256sum -c --ignore-missing SHA256SUMS.txt
+   ```
+   La huella debe coincidir con la línea de ese archivo en `SHA256SUMS.txt`.
+2. Lea las notas de la versión por si incluyen un paso propio de esa versión.
+
+#### Windows con el supervisor de bandeja
+
+1. Haga clic derecho en el icono de Cadran del área de notificación y elija **🚪 Salir de Cadran**. El lanzador detiene el servidor y, si las copias automáticas están activadas, hace una copia al salir.
+2. Copie la carpeta `app\data` fuera de la carpeta de instalación como copia de seguridad adicional.
+3. Extraiga el nuevo archivo sobre la carpeta de instalación, sustituyendo los archivos existentes:
+   ```powershell
+   Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath C:\Cadran -Force
+   ```
+4. Inicie `Cadran.Launcher.exe`. Con las copias automáticas activadas, hace una copia al iniciarse y después arranca el nuevo servidor.
+
+Realice la actualización con la misma cuenta de Windows que antes: la clave guardada está protegida por DPAPI para esa cuenta. Con otra cuenta, Cadran pide la frase de contraseña de la base.
+
+#### Servicio de Windows (NSSM)
+
+```powershell
+nssm stop Cadran
+Copy-Item C:\Cadran\app\data "C:\Cadran-backup-$(Get-Date -Format yyyyMMdd)" -Recurse
+Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath $env:TEMP\cadran-update -Force
+Copy-Item "$env:TEMP\cadran-update\app\*" C:\Cadran\app -Recurse -Force
+nssm start Cadran
+Get-Service -Name Cadran
+```
+
+Solo se necesita la carpeta `app` del archivo: el servicio ejecuta `Cadran.exe` directamente, sin el lanzador.
+
+#### Linux (servicio `systemd`)
+
+```bash
+sudo systemctl stop cadran.service
+sudo tar -czf /var/backups/cadran-data-$(date +%Y%m%d).tar.gz -C /opt/cadran data backups
+sudo tar -xzf Cadran-1.5.0-linux-x64.tar.gz -C /opt/cadran
+sudo chown -R cadran:cadran /opt/cadran
+sudo chmod +x /opt/cadran/Cadran
+sudo systemctl start cadran.service
+journalctl -u cadran.service -n 50
+```
+
+Las carpetas `data/` y `backups/` del archivo están vacías, así que extraerlo sobre `/opt/cadran` deja en su sitio la base y las copias existentes. La unidad `systemd` no cambia.
+
+Para una instalación ejecutada desde una carpeta extraída (prueba rápida), detenga `./Cadran`, extraiga el nuevo archivo en la misma carpeta y vuelva a iniciarlo. La clave guardada está en `~/.local/share/Cadran/dbkey.dat` (o `$XDG_DATA_HOME/Cadran/dbkey.dat`) y no se ve afectada.
+
+#### Volver a la versión anterior
+
+Una base abierta por una versión más reciente puede contener cambios de esquema que la versión anterior no conoce. Para volver atrás:
+1. Detenga Cadran (área de notificación, `nssm stop Cadran` o `systemctl stop`).
+2. Extraiga el archivo anterior de la misma forma.
+3. Restaure la copia de la carpeta de datos hecha antes de la actualización. En Windows, el lanzador también puede restaurar una copia desde su pestaña **Copias y Restauración** con **🔄 Restaurar selección**, con el servidor detenido.
+
+### 3.5. Entornos Aislados sin Conexión (Air-Gapped)
 Cadran es 100 % autónomo:
 - Todos los estilos, iconos y tipografías (Inter, Bootstrap Icons) están embebidos localmente en `wwwroot`.
 - No realiza peticiones a CDNs ni a servidores de recursos externos.

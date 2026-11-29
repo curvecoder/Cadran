@@ -93,7 +93,9 @@ sudo chmod +x /opt/cadran/Cadran
 # 3. Lancer directement ou déployer comme unité systemd durcie
 sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 ```
-*(Consultez les [Opérations de Production](docs/fr/user-guide.md#33-running-on-linux-production-deployments) pour le fichier d'unité systemd durci complet et le lancement automatique au démarrage).*
+*(Consultez les [Opérations de Production](docs/fr/user-guide.md#33-déploiement-linux-en-production) pour le fichier d'unité systemd durci complet et le lancement automatique au démarrage).*
+
+*Pour mettre à jour une installation existante sous Windows ou Linux, voir [Mettre à jour Cadran](docs/fr/user-guide.md#34-mettre-à-jour-cadran).*
 
 ---
 

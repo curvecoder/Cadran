@@ -13,7 +13,7 @@ Welcome to the official user manual for **Cadran**, a modern, privacy-first pers
 This guide is structured according to the **Diátaxis** framework:
 - 🎓 **[1. Getting Started Tutorial](#1-getting-started-tutorial)** *(Learning-oriented)*: A step-by-step walkthrough to configure your workspace, import your first statement, and inspect your financial health in 10 minutes.
 - 🛠️ **[2. How-To Practical Guides](#2-how-to-practical-guides)** *(Task-oriented)*: Step-by-step recipes for day-to-day operations (CSV profile creation, receipt splitting, automation rules, encrypted backups).
-- 🚀 **[3. Deployment & Production Operations](#3-deployment--production-operations)** *(Operational)*: Running the Windows Tray Supervisor, installing as a Windows Service with NSSM, configuring Linux standalone binary and archive deployments with systemd units, and air-gapped environments.
+- 🚀 **[3. Deployment & Production Operations](#3-deployment--production-operations)** *(Operational)*: Running the Windows Tray Supervisor, installing as a Windows Service with NSSM, deploying the Linux archive with a systemd unit, updating an installation on Windows and Linux, and air-gapped environments.
 - 💡 **[4. Key Concepts & Financial Rationale](#4-key-concepts--financial-rationale)** *(Understanding-oriented)*: Accounting principles, Real Date vs. Budget Imputation Date, Safe-to-Spend calculation, and the two-tier security model.
 - 📖 **[5. Functional Reference](#5-functional-reference)** *(Information-oriented)*: Wildcard syntax, CSV import formats, and keyboard navigation.
 
@@ -230,7 +230,82 @@ Use this to run Cadran as a permanent background service on a home server, VPS o
    journalctl -u cadran.service -f
    ```
 
-### 3.4. Air-Gapped & Offline Isolation
+### 3.4. Updating Cadran
+
+An update replaces the program files and keeps your data. On its next start, Cadran applies any database schema changes automatically; there is no manual migration step.
+
+**What an update must keep**
+
+| Item | Windows (archive) | Linux (`systemd` service) |
+| :--- | :--- | :--- |
+| Database | `app\data\cadran.db` (with `-wal` and `-shm` files) | `/opt/cadran/data/cadran.db` |
+| Backups | `app\backups\` | `/opt/cadran/backups/` |
+| Saved database key | `%LOCALAPPDATA%\Cadran\dbkey.dat`, outside the install folder | `/opt/cadran/data/Cadran/dbkey.dat` (`XDG_DATA_HOME=/opt/cadran/data`) |
+| Launcher settings | `launcher.json`, next to `Cadran.Launcher.exe` | — |
+
+Neither archive contains a database, a key or `launcher.json`, so extracting a new version over an existing install does not overwrite them. Any change made to `appsettings.json` is overwritten: set such options as environment variables instead (NSSM `AppEnvironmentExtra`, `Environment=` lines of the `systemd` unit).
+
+#### Before Any Update
+
+1. Download the new archive and `SHA256SUMS.txt` from the release page, then check the archive:
+   ```powershell
+   (Get-FileHash .\Cadran-1.5.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+   ```
+   ```bash
+   sha256sum -c --ignore-missing SHA256SUMS.txt
+   ```
+   The hash must match the line of `SHA256SUMS.txt` for that file.
+2. Read the release notes for any step specific to that version.
+
+#### Windows with the Tray Supervisor
+
+1. Right-click the Cadran tray icon and choose **🚪 Quit Cadran**. The launcher stops the server and, when automatic backups are enabled, makes a backup on exit.
+2. Copy the `app\data` folder somewhere outside the install folder as an extra safety copy.
+3. Extract the new archive over the install folder, replacing existing files:
+   ```powershell
+   Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath C:\Cadran -Force
+   ```
+4. Start `Cadran.Launcher.exe`. With automatic backups enabled, it makes a backup on launch, then starts the new server.
+
+Run the update under the same Windows account as before: the saved key is protected by DPAPI for that account. Under another account, Cadran asks for the database passphrase.
+
+#### Windows Service (NSSM)
+
+```powershell
+nssm stop Cadran
+Copy-Item C:\Cadran\app\data "C:\Cadran-backup-$(Get-Date -Format yyyyMMdd)" -Recurse
+Expand-Archive -Path .\Cadran-1.5.0-win-x64.zip -DestinationPath $env:TEMP\cadran-update -Force
+Copy-Item "$env:TEMP\cadran-update\app\*" C:\Cadran\app -Recurse -Force
+nssm start Cadran
+Get-Service -Name Cadran
+```
+
+Only the `app` folder of the archive is needed: the service runs `Cadran.exe` directly, without the launcher.
+
+#### Linux (`systemd` Service)
+
+```bash
+sudo systemctl stop cadran.service
+sudo tar -czf /var/backups/cadran-data-$(date +%Y%m%d).tar.gz -C /opt/cadran data backups
+sudo tar -xzf Cadran-1.5.0-linux-x64.tar.gz -C /opt/cadran
+sudo chown -R cadran:cadran /opt/cadran
+sudo chmod +x /opt/cadran/Cadran
+sudo systemctl start cadran.service
+journalctl -u cadran.service -n 50
+```
+
+The archive's `data/` and `backups/` directories are empty, so extracting it over `/opt/cadran` leaves the existing database and backups in place. The `systemd` unit needs no change.
+
+For an install run from an extracted folder (quick try), stop `./Cadran`, extract the new archive into the same folder and start it again. The saved key is in `~/.local/share/Cadran/dbkey.dat` (or `$XDG_DATA_HOME/Cadran/dbkey.dat`) and is not affected.
+
+#### Going Back to the Previous Version
+
+A database opened by a newer version may contain schema changes the previous version does not know. To roll back:
+1. Stop Cadran (tray, `nssm stop Cadran` or `systemctl stop`).
+2. Extract the previous archive in the same way.
+3. Restore the copy of the data folder taken before the update. On Windows, the launcher can also restore a backup from its **Backups & Restore** tab with **🔄 Restore selected** while the server is stopped.
+
+### 3.5. Air-Gapped & Offline Isolation
 Cadran is 100% self-contained:
 - All stylesheets, icons, and fonts (Inter, Bootstrap Icons) are embedded in local wwwroot bundles.
 - No Content Delivery Networks (CDNs) or external asset URLs are referenced.
