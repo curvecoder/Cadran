@@ -30,9 +30,11 @@ Mis à jour : 29/11/2026 (rapports : TCD, comptes analysés et ordre des widgets
   - Tous les widgets transactionnels filtrent, y compris `ChartBarMonthly` et `ChartLineSavings`. `KpiRemainingToLive` et `RecurringGauges` (service des charges récurrentes) ne filtrent pas.
   - IHM : sélecteur « Comptes » en tête du tableau de bord, avec « Appliquer » (sélection ponctuelle dans l'URL, badge « non enregistrée ») et « Enregistrer par défaut ». Cases de comptes dans la modale d'ajout de widget. Filtre « Comptes » dans le TCD (`SelectedAccountIds`), présélectionné depuis le tableau de bord par défaut quand ni filtre ni vue par défaut ne s'applique.
   - Tests : `ReportServiceAccountScopeTests` (7), `ReportsIndexModelAccountScopeTests` (7), 2 E2E `DashboardAccounts_*`.
+- Lot livré (29/11) : réordonner les widgets. Boutons « Monter » / « Descendre » dans le menu de chaque carte (POST `MoveWidget`, antiforgery), désactivés en bord de grille ; le bouton du menu a un `aria-label` « Actions du widget {titre} ».
+  - `ReportService.MoveWidgetAsync(widgetId, WidgetMoveDirection, ct)` échange avec le voisin puis renumérote tout le tableau à partir de 1 : `AddWidgetAsync` numérote par comptage, d'où des doublons de `DisplayOrder` après une suppression. L'ordre d'affichage départage par `CreatedAtUtc` puis `Id` (`OrderForDisplay`).
+  - Tests : `ReportServiceMoveWidgetTests` (7), `OnPostMoveWidgetAsync_WhenCalled_MovesWidgetAndRedirectsToDashboard`, E2E `MoveWidget_WhenSecondWidgetIsMovedUp_SwapsTheFirstTwoWidgetsAndKeepsTheRest`.
 - `verify.ps1` : VERIFY_PLACEHOLDER
 - **Reste à faire** :
-  - Réordonner les widgets d'un tableau de bord : `ReportWidget.DisplayOrder` existe, il manque l'IHM et le handler d'enregistrement de l'ordre.
   - La page `/Recurring` n'affiche aucune erreur de validation quand `ModelState` est invalide (ajouter un `ValidationSummary`, à valider avec l'utilisateur).
 
 ## Acquis majeurs (résumé)

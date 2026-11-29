@@ -87,6 +87,25 @@ public sealed class ReportsPageTests(AppWebTestFixture webFixture, PlaywrightFix
     }
 
     [Fact]
+    public async Task MoveWidget_WhenSecondWidgetIsMovedUp_SwapsTheFirstTwoWidgetsAndKeepsTheRest()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var reportsPage = new ReportsPage(Page);
+        await reportsPage.NavigateAsync(BaseUrl);
+        var before = await reportsPage.GetWidgetTitlesAsync();
+        before.Should().HaveCountGreaterThan(2);
+
+        // Act
+        await reportsPage.MoveWidgetAsync(before[1], "Monter");
+
+        // Assert
+        var expected = new List<string> { before[1], before[0] };
+        expected.AddRange(before.Skip(2));
+        (await reportsPage.GetWidgetTitlesAsync()).Should().Equal(expected);
+    }
+
+    [Fact]
     public async Task DashboardAccounts_WhenOneAccountIsSavedAsDefault_ExpensesKpiCountsOnlyThatAccount()
     {
         // Arrange
