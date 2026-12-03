@@ -1,3 +1,4 @@
+using System.Drawing.Imaging;
 using Cadran.Launcher.Backups;
 using Cadran.Launcher.Configuration;
 using Cadran.Launcher.Supervision;
@@ -117,11 +118,10 @@ internal static class Program
 
         var docsDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "docs", "images", "screens"));
         Directory.CreateDirectory(docsDir);
-        var artifactsDir = @"C:\Users\user\.gemini\antigravity\brain\bdc279ef-1c47-4c3b-8899-6796af37fe8a";
 
         var suffix = string.Equals(culture, "fr", StringComparison.Ordinal) ? "-fr" : "";
         var cleanPath = Path.Combine(docsDir, $"24-backups-supervision-screen{suffix}.png");
-        DocumentationScreenshotWriter.Save(bmp, cleanPath, artifactsDir);
+        bmp.Save(cleanPath, ImageFormat.Png);
 
         using var annotatedBmp = new Bitmap(bmp);
         using var g = Graphics.FromImage(annotatedBmp);
@@ -129,6 +129,6 @@ internal static class Program
         ScreenshotPinAnnotator.Draw(g, mainForm.GetScreenshotPinDefinitions());
 
         var annotatedPath = Path.Combine(docsDir, $"24-backups-supervision-screen{suffix}-annotated.png");
-        DocumentationScreenshotWriter.Save(annotatedBmp, annotatedPath, artifactsDir);
+        annotatedBmp.Save(annotatedPath, ImageFormat.Png);
     }
 }
