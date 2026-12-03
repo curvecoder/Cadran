@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1024" height="1024">
+  <title>Cadran</title>
+  <rect width="64" height="64" rx="14" fill="#EEF2F7"/>
+  <g fill="none" stroke-width="9" transform="rotate(-84.94 32 32)">
+    <circle cx="32" cy="32" r="17" stroke="#0F766E" stroke-dasharray="48 58.814"/>
+    <circle cx="32" cy="32" r="17" stroke="#E0A526" stroke-dasharray="27 79.814" stroke-dashoffset="-51"/>
+    <circle cx="32" cy="32" r="17" stroke="#16233F" stroke-dasharray="22.814 84" stroke-dashoffset="-81"/>
+  </g>
+  <circle cx="32" cy="32" r="4" fill="#16233F"/>
+</svg>
