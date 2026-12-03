@@ -89,11 +89,13 @@ internal static class Program
         var baseDir = AppContext.BaseDirectory;
         var (_, workingDirectory) = ResolveServerPaths(baseDir);
 
-        var (databaseFilePath, backupsDirectory) = DocumentationScreenshotWorkspace.Prepare(workingDirectory);
+        var screenshotWorkspace = Path.Combine(Path.GetTempPath(), "cadran-launcher-screenshot");
+        var (databaseFilePath, backupsDirectory) = DocumentationScreenshotWorkspace.Prepare(screenshotWorkspace);
 
-        var configFilePath = Path.Combine(baseDir, "launcher.json");
-        var configStore = new LauncherConfigurationStore(configFilePath);
-        var settings = configStore.LoadSettings() with { Language = culture };
+        // Sans démarrage automatique, la capture ne lance aucun serveur et ne crée aucune sauvegarde « lancement » qui changerait la liste à chaque exécution.
+        var savedSettings = new LauncherConfigurationStore(Path.Combine(baseDir, "launcher.json")).LoadSettings();
+        var settings = savedSettings with { Language = culture, AutoStartServer = false, AutoOpenBrowser = false, StartMinimizedInTray = false };
+        var configStore = new InMemoryLauncherConfigurationStore(settings);
 
         var backupSupervisor = new DatabaseBackupSupervisor(databaseFilePath, backupsDirectory, TimeProvider.System);
         var processSupervisor = new CadranProcessSupervisor("", workingDirectory, settings.Port, TimeProvider.System);
@@ -109,7 +111,9 @@ internal static class Program
 
         using var bmp = new Bitmap(mainForm.ClientSize.Width, mainForm.ClientSize.Height);
         mainForm.DrawToBitmap(bmp, new Rectangle(0, 0, mainForm.ClientSize.Width, mainForm.ClientSize.Height));
-        mainForm.Close();
+
+        // Close() serait annulé par FormClosing (réduction dans la zone de notification) : le formulaire est seulement masqué, puis libéré par le using.
+        mainForm.Hide();
 
         var docsDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "docs", "images", "screens"));
         Directory.CreateDirectory(docsDir);

@@ -1352,26 +1352,31 @@ public sealed class MainLauncherForm : Form
 
     private void RunAsyncSafe(Func<Task> action, string actionDescription)
     {
-        _ = Task.Run(async () =>
+        // Les actions modifient les contrôles : lancées depuis un événement d'interface, elles démarrent sur ce thread et leurs continuations y reviennent
+        // par le SynchronizationContext WinForms. Un Task.Run les exécutait sur le pool de threads, d'où une ListView des sauvegardes remplie hors du thread
+        // d'interface et une NullReferenceException à la destruction du formulaire.
+        _ = RunAndReportFailureAsync(action, actionDescription);
+    }
+
+    private async Task RunAndReportFailureAsync(Func<Task> action, string actionDescription)
+    {
+        try
         {
-            try
-            {
-                await action();
-            }
-            catch (OperationCanceledException)
-            {
-                // Opération annulée à la demande de l'utilisateur ou lors de la clôture
-            }
-            catch (Exception ex)
-            {
-                OnLogReceived(new LogEntry(DateTimeOffset.Now, LogLevel.Error, $"Erreur lors de l'exécution de '{actionDescription}' : {ex.Message}"));
-                ShowMessageBox(
-                    string.Format(CultureInfo.CurrentCulture, _localizer["Errors.GenericOperationError"], actionDescription, ex.Message),
-                    "Erreur",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-        });
+            await action();
+        }
+        catch (OperationCanceledException)
+        {
+            // Opération annulée à la demande de l'utilisateur ou lors de la clôture
+        }
+        catch (Exception ex)
+        {
+            OnLogReceived(new LogEntry(DateTimeOffset.Now, LogLevel.Error, $"Erreur lors de l'exécution de '{actionDescription}' : {ex.Message}"));
+            ShowMessageBox(
+                string.Format(CultureInfo.CurrentCulture, _localizer["Errors.GenericOperationError"], actionDescription, ex.Message),
+                "Erreur",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
     }
 
     private DialogResult ShowMessageBox(

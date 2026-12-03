@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using AwesomeAssertions;
 using Cadran.Launcher.Backups;
@@ -75,7 +77,29 @@ public sealed class MainLauncherFormTests
         dump.Should().Be(reference);
     }
 
-    private static MainLauncherForm CreateForm()
+    [Fact]
+    public void Show_WhenFormLoads_ReadsBackupsOnUiThread()
+    {
+        var (uiThreadId, readThreadIds) = RunOnStaThread(() =>
+        {
+            var backups = new EmptyBackupSupervisor();
+            using var form = CreateForm(backups);
+            form.Show();
+            var elapsed = Stopwatch.StartNew();
+            while (backups.ReadThreadIds.IsEmpty && elapsed.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                Application.DoEvents();
+                Thread.Yield();
+            }
+
+            form.Hide();
+            return (Environment.CurrentManagedThreadId, backups.ReadThreadIds.ToArray());
+        });
+
+        readThreadIds.Should().NotBeEmpty().And.OnlyContain(id => id == uiThreadId);
+    }
+
+    private static MainLauncherForm CreateForm(EmptyBackupSupervisor? backupSupervisor = null)
     {
         var settings = new LauncherSettings(
             Port: 5123,
@@ -85,7 +109,7 @@ public sealed class MainLauncherFormTests
             StartMinimizedInTray: false,
             EnableAutomaticBackups: true,
             RetentionPolicy: new BackupRetentionOptions(BackupRetentionMode.Both, 7, 21));
-        return new MainLauncherForm(new FixedConfigurationStore(settings), new EmptyBackupSupervisor(), new StoppedProcessSupervisor());
+        return new MainLauncherForm(new FixedConfigurationStore(settings), backupSupervisor ?? new EmptyBackupSupervisor(), new StoppedProcessSupervisor());
     }
 
     // Les positions sont fixées par le code du formulaire : elles identifient un contrôle sans dépendre de l'ordre de parcours ni de la langue.
@@ -191,7 +215,13 @@ public sealed class MainLauncherFormTests
         public Task<BackupResult> CreateBackupAsync(string reason, BackupRetentionOptions? retentionOptions = null, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public IReadOnlyList<BackupMetadata> GetAvailableBackups() => [];
+        public ConcurrentQueue<int> ReadThreadIds { get; } = new();
+
+        public IReadOnlyList<BackupMetadata> GetAvailableBackups()
+        {
+            ReadThreadIds.Enqueue(Environment.CurrentManagedThreadId);
+            return [];
+        }
 
         public Task<RestoreResult> RestoreBackupAsync(string backupFilePath, bool isServerRunning, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

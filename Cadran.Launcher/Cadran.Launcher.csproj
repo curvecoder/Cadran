@@ -24,4 +24,8 @@
     <PackageReference Include="LocaleForge" Version="1.1.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cadran.Launcher.Tests" />
+  </ItemGroup>
+
 </Project>
