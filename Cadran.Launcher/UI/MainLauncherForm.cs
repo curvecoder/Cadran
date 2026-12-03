@@ -1162,7 +1162,7 @@ public sealed class MainLauncherForm : Form
         {
             var item = new ListViewItem(backup.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.CurrentCulture));
             item.SubItems.Add(backup.FileName);
-            item.SubItems.Add(FormatFileSize(backup.SizeInBytes));
+            item.SubItems.Add(new FileSizeFormatter(_localizer).Format(backup.SizeInBytes));
             item.SubItems.Add(LocalizeBackupReason(backup.Reason));
             item.Tag = backup;
             _backupsListView.Items.Add(item);
@@ -1175,7 +1175,7 @@ public sealed class MainLauncherForm : Form
                 CultureInfo.CurrentCulture,
                 _localizer["Dashboard.LastBackupFormat"],
                 latest.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture),
-                FormatFileSize(latest.SizeInBytes),
+                new FileSizeFormatter(_localizer).Format(latest.SizeInBytes),
                 LocalizeBackupReason(latest.Reason));
         }
         else
@@ -1428,15 +1428,5 @@ public sealed class MainLauncherForm : Form
         }
 
         return directLocales;
-    }
-
-    private static string FormatFileSize(long bytes)
-    {
-        return bytes switch
-        {
-            >= 1024 * 1024 => $"{(bytes / (1024.0 * 1024.0)):F2} Mo",
-            >= 1024 => $"{(bytes / 1024.0):F1} Ko",
-            _ => $"{bytes} octets"
-        };
     }
 }
