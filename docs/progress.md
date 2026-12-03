@@ -1,8 +1,9 @@
 # Progression — Fluxa (Cadran)
-Mis à jour : 03/12/2026 (nouvelle icône, non publiée). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
+Mis à jour : 03/12/2026 (release `v1.6.0` publiée). Note condensée : le détail des lots passés est dans `git log` (commits `1c88870` à `645f18b`).
 
 ## État
-- Lot livré (03/12, non poussé, commits `9e2c427` à `6be964e`, `verify.ps1` PASSED : 42 + 843 + 74 E2E) : nouvelle icône « Répartition » (anneau à trois segments sur carré clair).
+- Release `v1.6.0` publiée le 03/12 (tag annoté sur `bde1f13`, https://github.com/curvecoder/Cadran/releases/tag/v1.6.0, « Cadran v1.6.0 », marquée latest) : zip Windows, tar.gz Linux, `update-cadran.ps1`, `update-cadran.sh` (inchangés depuis 1.5.1), `SHA256SUMS.txt`. Même procédure que `v1.5.1` : `verify.ps1` PASSED sur `bde1f13` (42 + 843 + 74 E2E, Pester 28, bash 47), tag poussé avant `scripts/package-release.ps1 -Version 1.6.0` (lancé à la racine, avec `[Environment]::CurrentDirectory` positionné) pour que MinVer estampille les binaires `1.6.0+bde1f13`, puis `gh release create`. Contrôles : empreintes OK, tar.gz en `0/0` (169 entrées), `VERSION` = 1.6.0, aucun `*.db`, `appsettings.Development.json` ni `.sonar-token`, nouvelle icône et favicon dans les deux archives. Notes : `dist/release-notes-1.6.0.md` (ignoré par Git).
+- Lot livré (03/12, publié en `v1.6.0`, commits `9e2c427` à `6be964e`) : nouvelle icône « Répartition » (anneau à trois segments sur carré clair).
   - Source vectorielle `assets/cadran-logo.svg` ; `.ico` (16 à 256 px), `favicon.ico` (16 à 48 px) et PNG 32/64/1024 rendus avec Pillow (aucun outil de conversion SVG sur la machine), même géométrie que le SVG.
   - Captures de la documentation régénérées : tests `DocumentationScreenshot*GeneratorTests` puis `scripts/refresh-doc-screenshots.ps1` (Web), `dotnet run --project Cadran.Launcher -- --screenshot en|fr` (lanceur, écrit directement dans `docs/images/screens`).
   - Correctif du lanceur : `RunAsyncSafe` exécutait toutes les actions (démarrage, arrêt, sauvegardes) par `Task.Run`, donc la `ListView` des sauvegardes était modifiée hors du thread d'interface (`NullReferenceException` à la destruction du formulaire). Les actions restent maintenant sur le thread d'interface.
