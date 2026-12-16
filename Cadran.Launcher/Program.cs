@@ -72,8 +72,9 @@ internal static class Program
             return (flatExePath, baseDirectory);
         }
 
-        // 3. Environnement de développement (exécution depuis Visual Studio / dotnet run)
-        var devRelativePath = Path.GetFullPath(Path.Combine(baseDirectory, "..", "..", "..", "..", "Ledger", "bin", "Debug", "net9.0", "Cadran.exe"));
+        // 3. Environnement de développement (exécution depuis Visual Studio / dotnet run) : la disposition « artefacts »
+        // place le lanceur dans <ArtifactsPath>/bin/Cadran.Launcher/debug et le serveur dans <ArtifactsPath>/bin/Ledger/debug.
+        var devRelativePath = Path.GetFullPath(Path.Combine(baseDirectory, "..", "..", "Ledger", "debug", "Cadran.exe"));
         if (File.Exists(devRelativePath))
         {
             var devWorkingDir = Path.GetDirectoryName(devRelativePath) ?? baseDirectory;

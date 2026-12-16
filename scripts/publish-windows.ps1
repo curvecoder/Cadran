@@ -1,7 +1,7 @@
 # scripts/publish-windows.ps1
 [CmdletBinding()]
 param (
-    [string]$OutputDir = "./publish/Cadran-Windows",
+    [string]$OutputDir = "",
     [string]$Configuration = "Release",
     [switch]$SelfContained = $false
 )
@@ -10,6 +10,10 @@ $ErrorActionPreference = 'Stop'
 
 function Write-Step ($message) {
     Write-Host "`n=== $message ===" -ForegroundColor Cyan
+}
+
+if ([string]::IsNullOrWhiteSpace($OutputDir)) {
+    $OutputDir = Join-Path (& "$PSScriptRoot/Get-ArtifactsPath.ps1") "publish/Cadran-Windows"
 }
 
 try {

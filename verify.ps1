@@ -39,8 +39,10 @@ try {
         throw "SonarQube authentication token is missing. Please set `$env:SONAR_TOKEN or pass -SonarToken."
     }
 
-    Remove-Item -Path "./TestResults" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item -Path "./publish" -Recurse -Force -ErrorAction SilentlyContinue
+    # Compilation, résultats de tests et couverture vont hors du dépôt synchronisé (Directory.Build.props).
+    $artifactsPath = & "$PSScriptRoot/scripts/Get-ArtifactsPath.ps1"
+    $testResultsDir = Join-Path $artifactsPath "TestResults"
+    Remove-Item -Path $testResultsDir -Recurse -Force -ErrorAction SilentlyContinue
 
     # 1. Restore local .NET tools
     Write-Step "1. Restoring local .NET tools"
@@ -60,11 +62,11 @@ try {
         /d:sonar.token="$SonarToken" `
         /d:sonar.qualitygate.wait=true `
         /d:sonar.cs.roslyn.ignoreIssues=true `
-        /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" `
-        /d:sonar.cs.vstest.reportsPaths="**/TestResults/**/*.trx" `
-        /d:sonar.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,publish/**,verify.ps1,**/*.ps1" `
-        /d:sonar.coverage.exclusions="**/Migrations/**,**/wwwroot/lib/**,publish/**,**/Cadran.Launcher/UI/**,**/Cadran.Launcher/Program.cs,verify.ps1,**/*.ps1" `
-        /d:sonar.cpd.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,publish/**,verify.ps1,**/*.ps1"
+        /d:sonar.cs.opencover.reportsPaths="$testResultsDir/**/coverage.opencover.xml" `
+        /d:sonar.cs.vstest.reportsPaths="$testResultsDir/*.trx" `
+        /d:sonar.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,verify.ps1,**/*.ps1" `
+        /d:sonar.coverage.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/Cadran.Launcher/UI/**,**/Cadran.Launcher/Program.cs,verify.ps1,**/*.ps1" `
+        /d:sonar.cpd.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,verify.ps1,**/*.ps1"
     Assert-LastExitCode "Failed to initialize SonarScanner."
 
     # 4. Strict compilation with warnings as errors
@@ -74,7 +76,7 @@ try {
 
     # 4b. Download Playwright browsers
     Write-Step "4b. Installing Playwright headless browsers"
-    $playwrightScript = "./tests/Ledger.Tests.E2E/bin/Release/net9.0/playwright.ps1"
+    $playwrightScript = Join-Path $artifactsPath "bin/Ledger.Tests.E2E/release/playwright.ps1"
     if (Test-Path $playwrightScript) {
         & powershell.exe -ExecutionPolicy Bypass -File $playwrightScript install chromium
         Assert-LastExitCode "Failed to install Playwright browser."
@@ -82,7 +84,7 @@ try {
 
     # 5. Execute test suite with code coverage
     Write-Step "5. Executing test suites with code coverage"
-    dotnet test --no-build --configuration Release --logger "trx" --collect:"XPlat Code Coverage;Format=opencover" --results-directory ./TestResults -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[FileForge*]*,[LocaleForge*]*,[StatementForge*]*,[SqliteForge*]*"
+    dotnet test --no-build --configuration Release --logger "trx" --collect:"XPlat Code Coverage;Format=opencover" --results-directory $testResultsDir -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[FileForge*]*,[LocaleForge*]*,[StatementForge*]*,[SqliteForge*]*"
     Assert-LastExitCode "One or more tests failed."
 
     # 5b. Update scripts shipped in the release archives (not covered by dotnet test)

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param (
     [string]$Tag = "",
-    [string]$DistDir = "./dist",
+    [string]$DistDir = "",
     [string]$Repo = "curvecoder/Cadran"
 )
 
@@ -13,6 +13,10 @@ if ([string]::IsNullOrWhiteSpace($Tag)) {
     if ([string]::IsNullOrWhiteSpace($Tag)) {
         $Tag = "v1.0.0"
     }
+}
+
+if ([string]::IsNullOrWhiteSpace($DistDir)) {
+    $DistDir = Join-Path (& "$PSScriptRoot/Get-ArtifactsPath.ps1") "dist"
 }
 
 # 1. Retrieve GitHub Token from git credential helper

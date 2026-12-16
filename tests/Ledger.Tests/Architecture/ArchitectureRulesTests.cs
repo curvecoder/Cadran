@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Cadran.Tests.Shared;
 using Ledger.Domain.Entities;
 using NetArchTest.Rules;
 using Xunit;
@@ -9,19 +10,7 @@ namespace Ledger.Tests.Architecture;
 public partial class ArchitectureRulesTests
 {
     private static string FindProjectDir()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            var target = Path.Combine(dir.FullName, "Ledger");
-            if (Directory.Exists(target) && File.Exists(Path.Combine(target, "Ledger.csproj")))
-            {
-                return target;
-            }
-            dir = dir.Parent;
-        }
-        throw new DirectoryNotFoundException("Impossible de localiser le répertoire du projet Ledger.");
-    }
+    => RepositoryPaths.Project("Ledger");
 
     private static IEnumerable<string> EnumerateSourceFiles(string projectDir, params string[] patterns)
     {
@@ -275,19 +264,7 @@ public partial class ArchitectureRulesTests
         line.StartsWith('[') || line.StartsWith("//", StringComparison.Ordinal) || line.StartsWith("/*", StringComparison.Ordinal);
 
     private static string FindSolutionDir()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            var sln = Path.Combine(dir.FullName, "Ledger.slnx");
-            if (File.Exists(sln))
-            {
-                return dir.FullName;
-            }
-            dir = dir.Parent;
-        }
-        throw new DirectoryNotFoundException("Impossible de localiser le répertoire de la solution.");
-    }
+    => RepositoryPaths.Root;
 
     [GeneratedRegex(@"public\s+(?:async\s+)?(?:Task|void|ValueTask)\s+(?<name>[A-Za-z0-9_]+)\s*\(", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TestMethodDeclarationRegex();

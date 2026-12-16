@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Cadran.Tests.Shared;
 using Xunit;
 
 namespace Ledger.Tests.Localization;
@@ -15,19 +16,7 @@ public partial class LocalizationParityAndIntegrityTests
     }
 
     private static string FindProjectDir()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            var target = Path.Combine(dir.FullName, "Ledger");
-            if (Directory.Exists(target) && File.Exists(Path.Combine(target, "Ledger.csproj")))
-            {
-                return target;
-            }
-            dir = dir.Parent;
-        }
-        throw new DirectoryNotFoundException("Impossible de localiser le répertoire du projet Ledger.");
-    }
+    => RepositoryPaths.Project("Ledger");
 
     private static Dictionary<string, string> LoadFlattenedLocale(string filePath)
     {

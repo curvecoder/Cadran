@@ -14,7 +14,20 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <MinVerDefaultVersionPhrase>preview</MinVerDefaultVersionPhrase>
+    <!-- Fichiers régénérables hors du dépôt synchronisé (charte §1.1) : bin, obj, publish et paquets
+         vont dans <ARTIFACTS_ROOT>/Fluxa. Les scripts lisent cette propriété via scripts/Get-ArtifactsPath.ps1. -->
+    <ArtifactsRoot Condition="'$(ARTIFACTS_ROOT)' != ''">$(ARTIFACTS_ROOT)</ArtifactsRoot>
+    <ArtifactsRoot Condition="'$(ArtifactsRoot)' == '' and '$(OS)' == 'Windows_NT'">D:\Claude\Temp</ArtifactsRoot>
+    <ArtifactsRoot Condition="'$(ArtifactsRoot)' == ''">$(HOME)/Claude/Temp</ArtifactsRoot>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(ArtifactsRoot)/Fluxa</ArtifactsPath>
   </PropertyGroup>
+
+  <!-- Les tests ne s'exécutent plus sous le dépôt : la racine leur est transmise par métadonnée d'assembly. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <AssemblyMetadata Include="RepositoryRoot" Value="$(MSBuildThisFileDirectory)" />
+    <Compile Include="$(MSBuildThisFileDirectory)tests/Shared/RepositoryPaths.cs" Link="Shared/RepositoryPaths.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="MinVer" Version="6.0.0">

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param (
     [string]$Version = "",
-    [string]$DistDir = "./dist"
+    [string]$DistDir = ""
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +16,12 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     }
 }
 
+# Binaires publiés et archives vont hors du dépôt synchronisé (Directory.Build.props).
+$artifactsPath = & "$PSScriptRoot/Get-ArtifactsPath.ps1"
+if ([string]::IsNullOrWhiteSpace($DistDir)) {
+    $DistDir = Join-Path $artifactsPath "dist"
+}
+
 function Write-Step ($message) {
     Write-Host "`n=== $message ===" -ForegroundColor Cyan
 }
@@ -27,8 +33,8 @@ try {
     }
     New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
 
-    $winPublishDir = "./publish/Cadran-Windows"
-    $linuxPublishDir = "./publish/Cadran-Linux"
+    $winPublishDir = Join-Path $artifactsPath "publish/Cadran-Windows"
+    $linuxPublishDir = Join-Path $artifactsPath "publish/Cadran-Linux"
 
     Write-Step "2. Building Windows x64 self-contained package"
     & powershell.exe -ExecutionPolicy Bypass -File "./scripts/publish-windows.ps1" -SelfContained -OutputDir $winPublishDir

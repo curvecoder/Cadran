@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Cadran.Tests.Shared;
 using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Accounts.Pages;
 using Ledger.Features.Accounts.Services;
@@ -442,14 +443,7 @@ public sealed class TransactionsSplitTests : IDisposable
     public void RenderView_WhenSplitFeatureEnabled_ContainsSplitButtonsAndModals()
     {
         // Arrange & Act
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Ledger.slnx")) && !File.Exists(Path.Combine(dir.FullName, "Ledger.sln")))
-        {
-            dir = dir.Parent;
-        }
-
-        var solutionDir = dir?.FullName;
-        solutionDir.Should().NotBeNullOrEmpty("Solution root must be found");
+        var solutionDir = RepositoryPaths.Root;
 
         var detailsViewPath = Path.Combine(solutionDir, "Ledger", "Features", "Accounts", "Pages", "Details.cshtml");
         var transactionsViewPath = Path.Combine(solutionDir, "Ledger", "Features", "Accounts", "Pages", "Transactions.cshtml");
