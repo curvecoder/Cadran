@@ -558,33 +558,15 @@
                                                     statusLabel = t.GetStatusDisplayName();
                                                 }
                                             }
-                                            <button class="status-pill-badge status-btn-@t.Id" 
+                                            <button class="status-pill-badge status-btn-@t.Id" data-testid="status-open-@t.Id" 
                                                     type="button" data-bs-toggle="dropdown" aria-expanded="false" 
                                                     style="background-color: @(t.GetStatusColorHex())15; color: @t.GetStatusColorHex(); border-color: @(t.GetStatusColorHex())40 !important;"
                                                     title="@Localizer["Accounts.SetStatusTo"]">
                                                 <i class="bi @t.GetStatusIconClass() status-icon-@t.Id"></i>
                                                 <span class="status-label-@t.Id">@statusLabel</span>
                                             </button>
-                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-1" style="font-size: 0.8rem; z-index: 1050;">
-                                                <li class="dropdown-header small text-muted py-1" style="font-size: 0.7rem;">@Localizer["Accounts.SetStatusTo"]</li>
-                                                @foreach (var s in Model.AvailableStatuses)
-                                                {
-                                                    var sName = Model.StatusTranslations.TryGetValue(s.Id, out var sEn) && !string.IsNullOrWhiteSpace(sEn) ? sEn : s.Name;
-                                                    var isActive = (t.CustomStatusId == s.Id) || (t.CustomStatusId == null && s.Code == t.Status.ToString());
-                                                    <li>
-                                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1 item-status-@s.Id @(isActive ? "active fw-bold" : "")" 
-                                                                onclick="updateTransactionStatus('@t.Id', '@s.Id')">
-                                                            <i class="bi @s.IconName" style="color: @s.ColorHex;"></i> @sName
-                                                        </button>
-                                                    </li>
-                                                }
-                                                <li><hr class="dropdown-divider my-1"></li>
-                                                <li>
-                                                    <a class="dropdown-item small text-muted d-flex align-items-center gap-2 py-1" href="/Accounts/Statuses">
-                                                        <i class="bi bi-gear"></i> @Localizer["Nav.Statuses"]...
-                                                    </a>
-                                                </li>
-                                            </ul>
+                                            @* Menu rempli à l'ouverture depuis le modèle #statusMenuTemplate (_TransactionOperationsModals) : un seul exemplaire par page au lieu d'un par ligne. *@
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-1" style="font-size: 0.8rem; z-index: 1050;" data-status-menu></ul>
                                         </div>
                                     </td>
                                     <td class="text-end fw-bold @(t.Type == Ledger.Features.Accounts.Entities.TransactionType.Credit ? "text-success" : "text-dark")" data-col-key="amount">

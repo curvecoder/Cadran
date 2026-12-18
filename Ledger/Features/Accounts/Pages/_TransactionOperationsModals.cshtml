@@ -1,6 +1,25 @@
 ﻿@model Ledger.Features.Accounts.Pages.TransactionOperationsPageModelBase
 @using Ledger.Domain.Entities
 
+<template id="statusMenuTemplate">
+    <li class="dropdown-header small text-muted py-1" style="font-size: 0.7rem;">@Localizer["Accounts.SetStatusTo"]</li>
+    @foreach (var s in Model.AvailableStatuses)
+    {
+        var sName = Model.StatusTranslations.TryGetValue(s.Id, out var sEn) && !string.IsNullOrWhiteSpace(sEn) ? sEn : s.Name;
+        <li>
+            <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1 item-status-@s.Id" data-status-id="@s.Id" data-status-code="@s.Code">
+                <i class="bi @s.IconName" style="color: @s.ColorHex;"></i> @sName
+            </button>
+        </li>
+    }
+    <li><hr class="dropdown-divider my-1"></li>
+    <li>
+        <a class="dropdown-item small text-muted d-flex align-items-center gap-2 py-1" href="/Accounts/Statuses">
+            <i class="bi bi-gear"></i> @Localizer["Nav.Statuses"]...
+        </a>
+    </li>
+</template>
+
 <!-- Modal de modification d'opération -->
 <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

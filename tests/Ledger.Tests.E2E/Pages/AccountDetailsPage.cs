@@ -29,6 +29,15 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public ILocator QuickRecurringNameInput => Page.GetByLabel("Nom usuel ou descriptif");
 
+    public ILocator StatusButton(Guid transactionId) => Page.GetByTestId($"status-open-{transactionId}");
+
+    /// <summary>Ouvre le menu des statuts de la ligne et choisit un statut par son nom.</summary>
+    public async Task ChangeStatusAsync(Guid transactionId, string statusName)
+    {
+        await StatusButton(transactionId).ClickAsync();
+        await Page.Locator($"#status-dropdown-{transactionId}").GetByRole(AriaRole.Button, new() { Name = statusName }).ClickAsync();
+    }
+
     public Task OpenQuickRuleAsync(Guid transactionId) => Page.GetByTestId($"quick-rule-open-{transactionId}").ClickAsync();
 
     public Task OpenQuickRecurringAsync(Guid transactionId) => Page.GetByTestId($"quick-recurring-open-{transactionId}").ClickAsync();

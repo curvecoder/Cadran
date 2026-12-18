@@ -172,6 +172,26 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
         await Expect(returnComponent.Link).ToBeHiddenAsync();
     }
 
+    [Fact]
+    public async Task StatusMenu_WhenStatusIsChosenOnARow_UpdatesBadgeAndSavesStatus()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = await SeedMatchedTransactionAsync(email, accountId, (_, _, _) => { });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeStatusAsync(transactionId, "En attente");
+
+        // Assert
+        await Expect(page.StatusButton(transactionId)).ToContainTextAsync("En attente");
+        await Expect(page.StatusButton(transactionId)).ToHaveAttributeAsync("aria-expanded", "false");
+        var status = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters().Where(t => t.Id == transactionId).Select(t => t.Status).SingleAsync());
+        status.Should().Be(TransactionStatus.Pending);
+    }
+
     private async Task<Guid> SeedMatchedTransactionAsync(string email, Guid accountId, Action<Ledger.Infrastructure.Data.AppDbContext, string, Guid> addMatch)
     {
         var transactionId = Guid.NewGuid();
