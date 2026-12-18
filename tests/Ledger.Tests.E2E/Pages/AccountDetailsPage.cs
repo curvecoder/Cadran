@@ -12,6 +12,34 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     /// </summary>
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
+    public ManualEntryComponent ManualEntry { get; } = new(page);
+
+    public ILocator EditRuleDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la règle automatique" });
+
+    public ILocator EditRecurringDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la charge récurrente" });
+
+    public ILocator QuickRuleSelect => Page.GetByTestId("quick-rule-select");
+
+    public ILocator QuickRuleNameInput => Page.GetByLabel("Nom de la règle");
+
+    public ILocator QuickRecurringNameInput => Page.GetByLabel("Nom usuel ou descriptif");
+
+    public Task OpenQuickRuleAsync(Guid transactionId) => Page.GetByTestId($"quick-rule-open-{transactionId}").ClickAsync();
+
+    public Task OpenQuickRecurringAsync(Guid transactionId) => Page.GetByTestId($"quick-recurring-open-{transactionId}").ClickAsync();
+
+    /// <summary>Enregistre la règle, ferme l'alerte de confirmation et attend le rechargement de la page.</summary>
+    public Task SubmitQuickRuleAndWaitForReloadAsync() => SubmitAndWaitForReloadAsync("quick-rule-submit");
+
+    /// <summary>Enregistre la charge, ferme l'alerte de confirmation et attend le rechargement de la page.</summary>
+    public Task SubmitQuickRecurringAndWaitForReloadAsync() => SubmitAndWaitForReloadAsync("quick-recurring-submit");
+
+    // Playwright ferme d'office l'alerte de confirmation (aucun gestionnaire de dialogue) ; le script recharge alors la page.
+    private Task SubmitAndWaitForReloadAsync(string submitTestId) =>
+        Page.RunAndWaitForResponseAsync(
+            () => Page.GetByTestId(submitTestId).ClickAsync(),
+            response => string.Equals(response.Request.ResourceType, "document", StringComparison.Ordinal));
+
     /// <summary>
     /// Navigue vers la page du compte indiqué et renvoie la réponse HTTP du serveur.
     /// </summary>

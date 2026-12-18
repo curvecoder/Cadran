@@ -773,6 +773,7 @@
 
         function convertKeywordToRegex(keyword, matchType) {
             if (!keyword) return '';
+            if (matchType === 'regex') return keyword;
             var escaped = keyword.split(/([*%?])/).map(function(part) {
                 if (part === '*' || part === '%') return '.*';
                 if (part === '?') return '.';
@@ -934,9 +935,101 @@
             return qrMerchantCombobox;
         }
 
+        // Ordre de l'énumération serveur QuickRuleMatchType, sérialisée en nombre.
+        var quickRuleMatchTypes = ['contains', 'startsWith', 'endsWith', 'exact', 'regex'];
+        var quickRuleSourceTxId = null;
+        var quickRuleMatches = [];
+
+        function setQuickModalMode(modalEl, isEdit, titleId, subtitleId, submitLabelId) {
+            document.getElementById(titleId).textContent = isEdit ? modalEl.dataset.titleEdit : modalEl.dataset.titleNew;
+            document.getElementById(subtitleId).textContent = isEdit ? modalEl.dataset.subtitleEdit : modalEl.dataset.subtitleNew;
+            if (submitLabelId) {
+                document.getElementById(submitLabelId).textContent = isEdit ? modalEl.dataset.submitEdit : modalEl.dataset.submitNew;
+            }
+        }
+
+        function fillMatchSelector(selectorId, selectId, items) {
+            var select = document.getElementById(selectId);
+            while (select.options.length > 1) select.remove(1);
+            items.forEach(function (item) {
+                var option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                select.appendChild(option);
+            });
+            select.value = items.length > 0 ? items[0].id : '';
+            document.getElementById(selectorId).classList.toggle('d-none', items.length === 0);
+        }
+
+        // Une opération déjà couverte ouvre la règle qui la catégorise, en modification ;
+        // « Nouvelle règle » dans la liste revient au formulaire pré-rempli depuis l'opération.
         function openQuickRuleModal(txId) {
             var row = document.getElementById('tx-row-' + txId);
             if (!row) return;
+
+            quickRuleSourceTxId = txId;
+            quickRuleMatches = [];
+            fillMatchSelector('qrRuleSelector', 'qrRuleSelect', []);
+            fillQuickRuleFromTransaction(row);
+
+            var modalEl = document.getElementById('quickRuleModal');
+            bsQuickRuleModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            bsQuickRuleModalInstance.show();
+
+            if (parseInt(row.dataset.ruleCount || '0', 10) === 0) return;
+
+            fetch(window.location.pathname + '?handler=MatchingRules&transactionId=' + encodeURIComponent(txId), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Erreur HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function (rules) {
+                if (quickRuleSourceTxId !== txId || !rules || rules.length === 0) return;
+                quickRuleMatches = rules;
+                fillMatchSelector('qrRuleSelector', 'qrRuleSelect', rules);
+                fillQuickRuleFromRule(rules[0]);
+            })
+            .catch(function (err) {
+                // La modale reste utilisable en création : seule la modification de la règle existante est indisponible.
+                console.error(err);
+            });
+        }
+
+        function onQuickRuleSelectionChange() {
+            var ruleId = document.getElementById('qrRuleSelect').value;
+            var rule = quickRuleMatches.find(function (r) { return r.id === ruleId; });
+            if (rule) {
+                fillQuickRuleFromRule(rule);
+                return;
+            }
+            var row = document.getElementById('tx-row-' + quickRuleSourceTxId);
+            if (row) fillQuickRuleFromTransaction(row);
+        }
+
+        function fillQuickRuleFromRule(rule) {
+            document.getElementById('qrRuleId').value = rule.id;
+            document.getElementById('qrRuleName').value = rule.name;
+            document.getElementById('qrPriority').value = String(rule.priority);
+            document.getElementById('qrMatchType').value = typeof rule.matchType === 'number'
+                ? quickRuleMatchTypes[rule.matchType]
+                : String(rule.matchType).charAt(0).toLowerCase() + String(rule.matchType).slice(1);
+            document.getElementById('qrKeyword').value = rule.keyword;
+            document.getElementById('qrTargetCategoryId').value = rule.targetCategoryId;
+            document.getElementById('qrTargetBankAccountId').value = rule.targetBankAccountId || '';
+            var cb = initQrMerchantCombobox();
+            if (cb) cb.setValue(rule.targetMerchantId || '', rule.targetMerchantName || '');
+            document.getElementById('qrShiftToNextMonth').checked = !!rule.shiftToNextMonth;
+            document.getElementById('qrApplyImmediately').checked = true;
+            document.getElementById('qrOverwriteExisting').checked = false;
+            updateQuickRulePattern();
+            setQuickModalMode(document.getElementById('quickRuleModal'), true, 'qrModalTitle', 'qrModalSubtitle', 'qrSubmitLabel');
+        }
+
+        function fillQuickRuleFromTransaction(row) {
+            document.getElementById('qrRuleId').value = '';
+            setQuickModalMode(document.getElementById('quickRuleModal'), false, 'qrModalTitle', 'qrModalSubtitle', 'qrSubmitLabel');
 
             var label = row.dataset.label || '';
             var rawLabel = row.dataset.rawLabel || '';
@@ -1003,10 +1096,6 @@
             }
 
             updateQuickRulePattern();
-
-            var modalEl = document.getElementById('quickRuleModal');
-            bsQuickRuleModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-            bsQuickRuleModalInstance.show();
         }
 
         function submitQuickRule(event) {
@@ -1037,7 +1126,9 @@
 
             var qrMerchantVal = document.getElementById('qrTargetMerchantId') ? document.getElementById('qrTargetMerchantId').value : null;
             var qrNewMerchant = document.getElementById('qrNewMerchantName') ? document.getElementById('qrNewMerchantName').value : null;
+            var ruleId = document.getElementById('qrRuleId').value || null;
             var payload = {
+                RuleId: ruleId,
                 Name: name,
                 Pattern: pattern,
                 TargetCategoryId: catId,
@@ -1052,7 +1143,7 @@
 
             var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            fetch(window.location.pathname + '?handler=CreateRuleFromTransaction', {
+            fetch(window.location.pathname + '?handler=' + (ruleId ? 'UpdateRuleFromTransaction' : 'CreateRuleFromTransaction'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1070,8 +1161,13 @@
                 btn.innerHTML = originalText;
                 if (data.success) {
                     if (bsQuickRuleModalInstance) bsQuickRuleModalInstance.hide();
-                    var msg = 'Règle "' + data.ruleName + '" créée avec succès !';
-                    if (data.appliedCount > 0) {
+                    var msg = 'Règle "' + data.ruleName + '" ' + (ruleId ? 'modifiée' : 'créée') + ' avec succès !';
+                    if (ruleId) {
+                        // Le nom, la couleur et l'info-bulle de l'éclair dépendent de la règle : la page est rechargée pour les recalculer.
+                        if (data.appliedCount > 0) msg += '\n' + data.appliedCount + ' opération(s) recatégorisée(s).';
+                        alert(msg);
+                        window.location.reload();
+                    } else if (data.appliedCount > 0) {
                         msg += '\n' + data.appliedCount + ' opération(s) ont été automatiquement catégorisée(s). La page va se recharger.';
                         alert(msg);
                         window.location.reload();
@@ -1106,11 +1202,86 @@
         var bsQuickRecurringModalInstance = null;
         var currentQuickRecurringTxId = null;
 
+        var quickRecurringMatches = [];
+
+        // Même principe que la règle rapide : une opération déjà rattachée ouvre sa charge en modification.
         function openQuickRecurringModal(txId) {
             var row = document.getElementById('tx-row-' + txId);
             if (!row) return;
 
             currentQuickRecurringTxId = txId;
+            quickRecurringMatches = [];
+            fillMatchSelector('qrecSelector', 'qrecSelect', []);
+            fillQuickRecurringFromTransaction(row);
+
+            var modalEl = document.getElementById('quickRecurringModal');
+            bsQuickRecurringModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            bsQuickRecurringModalInstance.show();
+
+            var recBtn = document.getElementById('btn-recurring-tx-' + txId);
+            if (!recBtn || parseInt(recBtn.getAttribute('data-rec-count') || '0', 10) === 0) return;
+
+            fetch(window.location.pathname + '?handler=MatchingRecurring&transactionId=' + encodeURIComponent(txId), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Erreur HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function (expenses) {
+                if (currentQuickRecurringTxId !== txId || !expenses || expenses.length === 0) return;
+                quickRecurringMatches = expenses;
+                fillMatchSelector('qrecSelector', 'qrecSelect', expenses);
+                fillQuickRecurringFromExpense(expenses[0]);
+            })
+            .catch(function (err) {
+                // La modale reste utilisable en création : seule la modification de la charge existante est indisponible.
+                console.error(err);
+            });
+        }
+
+        function onQuickRecurringSelectionChange() {
+            var expenseId = document.getElementById('qrecSelect').value;
+            var expense = quickRecurringMatches.find(function (e) { return e.id === expenseId; });
+            if (expense) {
+                fillQuickRecurringFromExpense(expense);
+                return;
+            }
+            var row = document.getElementById('tx-row-' + currentQuickRecurringTxId);
+            if (row) fillQuickRecurringFromTransaction(row);
+        }
+
+        // Le serveur envoie 0.1 alors que les options valent "0.10" : la comparaison se fait sur le nombre,
+        // et une tolérance saisie ailleurs (ex. 15 %) est ajoutée à la liste pour ne pas être perdue à l'enregistrement.
+        function selectQuickRecurringTolerance(value) {
+            var select = document.getElementById('qrecTolerance');
+            var tolerance = Number(value);
+            if (isNaN(tolerance)) { select.value = '0.05'; return; }
+            var match = Array.from(select.options).find(function (o) { return Number(o.value) === tolerance; });
+            if (!match) {
+                match = new Option('± ' + Math.round(tolerance * 1000) / 10 + '%', String(tolerance));
+                select.add(match);
+            }
+            select.value = match.value;
+        }
+
+        function fillQuickRecurringFromExpense(expense) {
+            document.getElementById('qrecExpenseId').value = expense.id;
+            document.getElementById('qrecName').value = expense.name;
+            document.getElementById('qrecPattern').value = expense.pattern;
+            document.getElementById('qrecAmount').value = Number(expense.expectedAmount).toFixed(2);
+            document.getElementById('qrecDay').value = expense.expectedDayOfMonth || '';
+            document.getElementById('qrecFrequency').value = String(expense.frequency);
+            selectQuickRecurringTolerance(expense.amountTolerancePercentage);
+            document.getElementById('qrecCategory').value = expense.targetCategoryId || '';
+            document.getElementById('qrecAccount').value = expense.targetBankAccountId || '';
+            document.getElementById('qrecNotes').value = expense.notes || '';
+            setQuickModalMode(document.getElementById('quickRecurringModal'), true, 'qrecModalTitle', 'qrecModalSubtitle', null);
+        }
+
+        function fillQuickRecurringFromTransaction(row) {
+            document.getElementById('qrecExpenseId').value = '';
+            setQuickModalMode(document.getElementById('quickRecurringModal'), false, 'qrecModalTitle', 'qrecModalSubtitle', null);
 
             var label = row.dataset.label || '';
             var rawLabel = row.dataset.rawLabel || '';
@@ -1145,10 +1316,6 @@
             document.getElementById('qrecCategory').value = catId;
             document.getElementById('qrecAccount').value = accountId;
             document.getElementById('qrecNotes').value = '';
-
-            var modalEl = document.getElementById('quickRecurringModal');
-            bsQuickRecurringModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-            bsQuickRecurringModalInstance.show();
         }
 
         function cleanTransactionLabelJs(label, rawLabel) {
@@ -1218,7 +1385,8 @@
             var amount = parseFloat(document.getElementById('qrecAmount').value);
             var day = parseInt(document.getElementById('qrecDay').value, 10) || null;
             var freq = parseInt(document.getElementById('qrecFrequency').value, 10) || 1;
-            var tolerance = parseFloat(document.getElementById('qrecTolerance').value) || 0.05;
+            var tolerance = parseFloat(document.getElementById('qrecTolerance').value);
+            if (isNaN(tolerance)) tolerance = 0.05;
             var catId = document.getElementById('qrecCategory').value || null;
             var accountId = document.getElementById('qrecAccount').value || null;
             var notes = document.getElementById('qrecNotes').value.trim() || null;
@@ -1241,7 +1409,9 @@
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Enregistrement...';
 
+            var expenseId = document.getElementById('qrecExpenseId').value || null;
             var payload = {
+                ExpenseId: expenseId,
                 Name: name,
                 Pattern: pattern,
                 ExpectedAmount: amount,
@@ -1255,7 +1425,7 @@
 
             var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            fetch(window.location.pathname + '?handler=CreateRecurringFromTransaction', {
+            fetch(window.location.pathname + '?handler=' + (expenseId ? 'UpdateRecurringFromTransaction' : 'CreateRecurringFromTransaction'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1273,6 +1443,13 @@
                 btn.innerHTML = originalText;
                 if (data.success) {
                     if (bsQuickRecurringModalInstance) bsQuickRecurringModalInstance.hide();
+
+                    if (expenseId) {
+                        // Une charge modifiée peut cesser de correspondre à l'opération : la page est rechargée pour recalculer le bouton.
+                        alert('La charge récurrente « ' + data.expenseName + ' » a été modifiée avec succès.');
+                        window.location.reload();
+                        return;
+                    }
 
                     // Mise à jour visuelle immédiate du bouton de l'opération
                     if (currentQuickRecurringTxId) {

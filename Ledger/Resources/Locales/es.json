@@ -261,7 +261,11 @@
     "SplitDeleteAll": "Desunir (volver a operación única)",
     "SplitBalanceError": "La suma de las partes debe coincidir exactamente con el importe total de la operación.",
     "SplitMinPartsError": "Se requieren al menos 2 partes para dividir una operación.",
-    "Uncategorized": "Sin categorizar"
+    "Uncategorized": "Sin categorizar",
+    "EditRecurringTitle": "Modificar el gasto recurrente",
+    "EditRecurringSubtitle": "Gasto existente que coincide con esta operación",
+    "RecurringToEdit": "Gasto a modificar",
+    "NewRecurringChoice": "Nuevo gasto recurrente"
   },
   "Imports": {
     "Title": "Importaciones de Extractos Bancarios",
@@ -491,7 +495,12 @@
     "NoRulesSubtitle": "Cree su primera regla para automatizar la categorización de sus gastos e ingresos.",
     "AddFirstRule": "Añadir mi primera regla",
     "SearchPlaceholder": "Filtrar reglas por nombre, patrón, categoría...",
-    "NoMatchingRules": "Ninguna regla coincide con su búsqueda."
+    "NoMatchingRules": "Ninguna regla coincide con su búsqueda.",
+    "EditMatchingRule": "Modificar la regla automática",
+    "PrepopulatedFromRule": "Regla existente que coincide con esta operación",
+    "RuleToEdit": "Regla a modificar",
+    "NewRuleChoice": "Nueva regla",
+    "RegexMatch": "Expresión regular"
   },
   "Settings": {
     "Title": "Configuración",

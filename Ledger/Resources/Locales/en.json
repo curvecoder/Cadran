@@ -261,7 +261,11 @@
     "SplitDeleteAll": "Un-split (revert to single transaction)",
     "SplitBalanceError": "The sum of parts must exactly match the total transaction amount.",
     "SplitMinPartsError": "At least 2 parts are required to split a transaction.",
-    "Uncategorized": "Uncategorized"
+    "Uncategorized": "Uncategorized",
+    "EditRecurringTitle": "Edit recurring expense",
+    "EditRecurringSubtitle": "Existing expense that matches this transaction",
+    "RecurringToEdit": "Expense to edit",
+    "NewRecurringChoice": "New recurring expense"
   },
   "Imports": {
     "Title": "Bank Statement Imports",
@@ -491,7 +495,12 @@
     "NoRulesSubtitle": "Create your first rule to automate expense and income categorization.",
     "AddFirstRule": "Add my first rule",
     "SearchPlaceholder": "Filter rules by name, pattern, category...",
-    "NoMatchingRules": "No rules match your search."
+    "NoMatchingRules": "No rules match your search.",
+    "EditMatchingRule": "Edit automatic rule",
+    "PrepopulatedFromRule": "Existing rule that matches this transaction",
+    "RuleToEdit": "Rule to edit",
+    "NewRuleChoice": "New rule",
+    "RegexMatch": "Regular expression"
   },
   "Settings": {
     "Title": "Settings",

@@ -261,7 +261,11 @@
     "SplitDeleteAll": "Aufteilung aufheben (in Einzelbuchung umwandeln)",
     "SplitBalanceError": "Die Summe der Teilbeträge muss genau dem Gesamtbetrag der Buchung entsprechen.",
     "SplitMinPartsError": "Mindestens 2 Teile sind erforderlich, um eine Buchung aufzuteilen.",
-    "Uncategorized": "Nicht kategorisiert"
+    "Uncategorized": "Nicht kategorisiert",
+    "EditRecurringTitle": "Wiederkehrende Ausgabe bearbeiten",
+    "EditRecurringSubtitle": "Bestehende Ausgabe, die zu dieser Buchung passt",
+    "RecurringToEdit": "Zu bearbeitende Ausgabe",
+    "NewRecurringChoice": "Neue wiederkehrende Ausgabe"
   },
   "Imports": {
     "Title": "Kontoauszugs-Importe",
@@ -491,7 +495,12 @@
     "NoRulesSubtitle": "Erstellen Sie Ihre erste Regel zur Automatisierung der Ausgaben- und Einnahmenkategorisierung.",
     "AddFirstRule": "Meine erste Regel hinzufügen",
     "SearchPlaceholder": "Regeln nach Name, Muster, Kategorie filtern...",
-    "NoMatchingRules": "Keine Regeln entsprechen Ihrer Suche."
+    "NoMatchingRules": "Keine Regeln entsprechen Ihrer Suche.",
+    "EditMatchingRule": "Automatische Regel bearbeiten",
+    "PrepopulatedFromRule": "Bestehende Regel, die zu dieser Buchung passt",
+    "RuleToEdit": "Zu bearbeitende Regel",
+    "NewRuleChoice": "Neue Regel",
+    "RegexMatch": "Regulärer Ausdruck"
   },
   "Settings": {
     "Title": "Einstellungen",

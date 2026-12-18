@@ -64,7 +64,7 @@ public sealed class TransactionsCreateManualTests : IDisposable
         };
     }
 
-    private TransactionsModel.ManualTransactionForm Form(string? label = "Boulangerie", string? amount = "12.50") => new()
+    private ManualTransactionForm Form(string? label = "Boulangerie", string? amount = "12.50") => new()
     {
         BankAccountId = _accountId,
         Date = new DateTime(2026, 10, 30, 0, 0, 0, DateTimeKind.Unspecified),
@@ -85,6 +85,42 @@ public sealed class TransactionsCreateManualTests : IDisposable
         var saved = await _context.Transactions.SingleAsync();
         saved.Origin.Should().Be(TransactionOrigin.Manual);
         saved.Amount.Should().Be(12.50m);
+    }
+
+    [Fact]
+    public async Task OnPostCreateTransactionAsync_WhenPostedFromAccountDetailsWithoutReferer_RedirectsToThatAccount()
+    {
+        var httpContext = new DefaultHttpContext();
+        var model = new DetailsModel(
+            _context,
+            Mock.Of<IAccountBalanceService>(),
+            Mock.Of<IRulesEngineService>(),
+            Mock.Of<ITransactionStatusService>(),
+            Mock.Of<IUiSettingsService>(),
+            Mock.Of<IRecurringExpenseService>(),
+            Mock.Of<ILocalizedEntityService>(),
+            Mock.Of<IMerchantService>(),
+            TimeProvider.System)
+        {
+            PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary())),
+            TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())
+        };
+
+        var result = await model.OnPostCreateTransactionAsync(_service, Form());
+
+        result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"/Accounts/Details/{_accountId}");
+        model.TempData["ManualEntryResult"].Should().Be("Created");
+        (await _context.Transactions.SingleAsync()).BankAccountId.Should().Be(_accountId);
+    }
+
+    [Fact]
+    public async Task OnPostCreateTransactionAsync_WhenPostedFromTransactionsWithoutReferer_RedirectsToTransactions()
+    {
+        var model = CreateModel();
+
+        var result = await model.OnPostCreateTransactionAsync(_service, Form());
+
+        result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Transactions");
     }
 
     [Fact]

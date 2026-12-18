@@ -18,7 +18,8 @@ public record DetailedRuleMatch(
     string? FirstCategoryName,
     List<string> MatchingRuleNames,
     Guid? FirstTargetMerchantId = null,
-    string? FirstMerchantName = null);
+    string? FirstMerchantName = null,
+    List<Guid>? MatchingRuleIds = null);
 
 /// <summary>
 /// Contrat du moteur d'évaluation et d'application des règles de catégorisation automatique.

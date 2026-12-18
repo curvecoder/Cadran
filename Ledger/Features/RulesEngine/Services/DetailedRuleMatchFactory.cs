@@ -21,6 +21,7 @@ internal static class DetailedRuleMatchFactory
             FirstCategoryName: firstRule?.TargetCategory?.Name,
             MatchingRuleNames: matchingRules.Select(r => r.Name).ToList(),
             FirstTargetMerchantId: firstRule?.TargetMerchantId,
-            FirstMerchantName: firstRule?.TargetMerchant?.Name);
+            FirstMerchantName: firstRule?.TargetMerchant?.Name,
+            MatchingRuleIds: matchingRules.Select(r => r.Id).ToList());
     }
 }

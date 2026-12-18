@@ -33,6 +33,8 @@ public class DetailsModel(
 {
     public override string DefaultTableKey => "AccountDetails";
 
+    public override Guid? ManualEntryAccountId => Account?.Id;
+
     protected override string GetDefaultRedirectUrl(Transaction? transaction = null)
     {
         return transaction != null ? $"/Accounts/Details/{transaction.BankAccountId}" : "/Accounts";

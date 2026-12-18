@@ -38,6 +38,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
         </div>
     }
+    <partial name="~/Features/Accounts/Pages/_ManualEntryResultAlert.cshtml" />
 
     @if (Model.Account != null && Model.BalanceSummary != null)
     {
@@ -368,6 +369,9 @@
                     }
                 </div>
                 <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#manualEntryModal" data-testid="manual-entry-open">
+                        <i class="bi bi-plus-lg me-1"></i> @Localizer["Accounts.ManualEntryNew"]
+                    </button>
                     <div class="dropdown">
                         <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="btnColumnsDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="@Localizer["Accounts.Columns"]">
                             <i class="bi bi-layout-three-columns me-1"></i> @Localizer["Accounts.Columns"]
@@ -620,7 +624,7 @@
                                                 }
                                             }
                                             <button type="button" class="btn btn-sm btn-link @ruleBtnClass p-1"
-                                                    onclick="openQuickRuleModal('@t.Id')"
+                                                    onclick="openQuickRuleModal('@t.Id')" data-testid="quick-rule-open-@t.Id"
                                                     title="@ruleBtnTitle">
                                                 <i class="bi @ruleBtnIcon" style="font-size: 0.95rem;"></i>
                                             </button>
@@ -648,7 +652,7 @@
                                                 }
                                             }
                                             <button type="button" class="btn btn-sm btn-link @recBtnClass p-1 btn-recurring-tx btn-recurring-tx-@t.Id"
-                                                    id="btn-recurring-tx-@t.Id"
+                                                    id="btn-recurring-tx-@t.Id" data-testid="quick-recurring-open-@t.Id"
                                                     onclick="openQuickRecurringModal('@t.Id')"
                                                     title="@recBtnTitle"
                                                     data-rec-count="@recCount"
@@ -821,6 +825,7 @@
 
 
 <partial name="~/Features/Accounts/Pages/_TransactionOperationsModals.cshtml" model="Model" />
+<partial name="~/Features/Accounts/Pages/_ManualEntryModal.cshtml" model="Model" />
 
 <!-- Modal d'application des règles sur le compte -->
 @if (Model.Account != null)

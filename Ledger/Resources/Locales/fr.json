@@ -261,7 +261,11 @@
     "SplitDeleteAll": "Dé-scinder (Rétablir l'opération unique)",
     "SplitBalanceError": "La somme des lignes doit correspondre exactement au montant total de l'opération.",
     "SplitMinPartsError": "Il faut au moins 2 sous-opérations pour scinder une opération.",
-    "Uncategorized": "Non catégorisé"
+    "Uncategorized": "Non catégorisé",
+    "EditRecurringTitle": "Modifier la charge récurrente",
+    "EditRecurringSubtitle": "Charge existante qui correspond à cette opération",
+    "RecurringToEdit": "Charge à modifier",
+    "NewRecurringChoice": "Nouvelle charge récurrente"
   },
   "Imports": {
     "Title": "Importation de relevés bancaires",
@@ -491,7 +495,12 @@
     "NoRulesSubtitle": "Créez votre première règle pour automatiser la catégorisation de vos dépenses et revenus.",
     "AddFirstRule": "Ajouter ma première règle",
     "SearchPlaceholder": "Filtrer les règles par nom, motif, catégorie...",
-    "NoMatchingRules": "Aucune règle ne correspond à votre recherche."
+    "NoMatchingRules": "Aucune règle ne correspond à votre recherche.",
+    "EditMatchingRule": "Modifier la règle automatique",
+    "PrepopulatedFromRule": "Règle existante qui correspond à cette opération",
+    "RuleToEdit": "Règle à modifier",
+    "NewRuleChoice": "Nouvelle règle",
+    "RegexMatch": "Expression régulière"
   },
   "Settings": {
     "Title": "Paramètres",

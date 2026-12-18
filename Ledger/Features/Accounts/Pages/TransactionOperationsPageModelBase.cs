@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Features.Accounts.Pages;
 
-public abstract class TransactionOperationsPageModelBase(
+public abstract partial class TransactionOperationsPageModelBase(
     AppDbContext dbContext,
     ITransactionStatusService statusService,
     IUiSettingsService uiSettingsService,
@@ -40,6 +40,9 @@ public abstract class TransactionOperationsPageModelBase(
 
     public abstract string DefaultTableKey { get; }
     protected abstract string GetDefaultRedirectUrl(Transaction? transaction = null);
+
+    /// <summary>Compte présélectionné dans la modale de saisie manuelle : celui que la page affiche, s'il y en a un.</summary>
+    public abstract Guid? ManualEntryAccountId { get; }
 
     public string? TableColumnsConfig { get; set; }
     public Dictionary<Guid, string> CategoryTranslations { get; set; } = new();
@@ -479,19 +482,10 @@ public abstract class TransactionOperationsPageModelBase(
 
     public async Task<IActionResult> OnPostCreateRuleFromTransactionAsync([FromBody] QuickRuleDto dto, CancellationToken cancellationToken = default)
     {
-        if (dto == null || string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.Pattern) || dto.TargetCategoryId == Guid.Empty)
+        var validationError = ValidateQuickRule(dto);
+        if (validationError is not null)
         {
-            return BadRequest("Données de la règle incomplètes.");
-        }
-
-        try
-        {
-            _ = new System.Text.RegularExpressions.Regex(dto.Pattern.Trim(), System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(500));
-        }
-        catch (ArgumentException)
-        {
-            // La syntaxe regex invalide est interceptée pour retourner une erreur 400 claire au client
-            return BadRequest("Le motif de règle généré est invalide.");
+            return BadRequest(validationError);
         }
 
         Guid? targetMerchantId = dto.TargetMerchantId;
@@ -725,6 +719,30 @@ public abstract class TransactionOperationsPageModelBase(
                Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
     }
 
+    public async Task<IActionResult> OnPostCreateTransactionAsync(
+        [FromServices] ManualTransactionService manualTransactionService,
+        [FromForm(Name = "manual")] ManualTransactionForm form,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(manualTransactionService);
+        ArgumentNullException.ThrowIfNull(form);
+
+        var request = new ManualTransactionRequest(
+            form.BankAccountId,
+            form.Date ?? default,
+            form.Label,
+            ManualAmountParser.ParseOrZero(form.AmountText),
+            form.Type,
+            form.CategoryId == Guid.Empty ? null : form.CategoryId,
+            form.Notes);
+
+        var result = await manualTransactionService.CreateAsync(request, cancellationToken);
+
+        // Le résultat est transmis par clé et non par texte : la vue le localise dans la langue de l'utilisateur.
+        TempData["ManualEntryResult"] = result.Succeeded ? "Created" : result.Error.ToString();
+        return RedirectToRefererOrDefault(result.Transaction);
+    }
+
     protected RedirectResult RedirectToRefererOrDefault(Transaction? transaction = null)
     {
         var referer = Request.Headers.Referer.ToString();
@@ -739,6 +757,8 @@ public abstract class TransactionOperationsPageModelBase(
 
     public class CreateRecurringDto
     {
+        /// <summary>Charge à modifier ; absent pour une création.</summary>
+        public Guid? ExpenseId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Pattern { get; set; } = string.Empty;
         public decimal ExpectedAmount { get; set; }
@@ -752,6 +772,8 @@ public abstract class TransactionOperationsPageModelBase(
 
     public class QuickRuleDto
     {
+        /// <summary>Règle à modifier ; absent pour une création.</summary>
+        public Guid? RuleId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Pattern { get; set; } = string.Empty;
         public Guid TargetCategoryId { get; set; }

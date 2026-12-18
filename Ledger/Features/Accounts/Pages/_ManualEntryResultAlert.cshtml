@@ -1,0 +1,8 @@
+@if (TempData["ManualEntryResult"] is string manualEntryResult)
+{
+    var manualEntrySucceeded = string.Equals(manualEntryResult, "Created", StringComparison.Ordinal);
+    <div class="alert @(manualEntrySucceeded ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert" data-testid="manual-entry-result">
+        @Localizer[$"Accounts.ManualEntryResult_{manualEntryResult}"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
+    </div>
+}

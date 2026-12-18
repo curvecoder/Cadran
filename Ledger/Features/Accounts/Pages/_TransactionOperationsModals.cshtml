@@ -214,7 +214,10 @@
 </div>
 
 <!-- Modal de création rapide de règle -->
-<div class="modal fade" id="quickRuleModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="quickRuleModal" tabindex="-1" aria-hidden="true" aria-labelledby="qrModalTitle"
+     data-title-new="@Localizer["Rules.NewRule"]" data-title-edit="@Localizer["Rules.EditMatchingRule"]"
+     data-subtitle-new="@Localizer["Rules.PrepopulatedFromTx"]" data-subtitle-edit="@Localizer["Rules.PrepopulatedFromRule"]"
+     data-submit-new="@Localizer["Rules.CreateRule"]" data-submit-edit="@Localizer["Rules.SaveRule"]">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content shadow border-0">
             <div class="modal-header bg-light py-3 border-bottom">
@@ -223,14 +226,15 @@
                         <i class="bi bi-lightning-charge-fill fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold mb-0 text-dark">@Localizer["Rules.NewRule"]</h5>
-                        <p class="text-muted small mb-0">@Localizer["Rules.PrepopulatedFromTx"]</p>
+                        <h5 class="modal-title fw-bold mb-0 text-dark" id="qrModalTitle">@Localizer["Rules.NewRule"]</h5>
+                        <p class="text-muted small mb-0" id="qrModalSubtitle">@Localizer["Rules.PrepopulatedFromTx"]</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
             </div>
             <form id="quickRuleForm" onsubmit="submitQuickRule(event)">
                 <input type="hidden" id="qrTargetBankAccountId" value="" />
+                <input type="hidden" id="qrRuleId" value="" />
                 <div class="modal-body p-4">
                     <!-- Opération source de référence -->
                     <div class="p-3 bg-light rounded-3 border mb-3">
@@ -248,6 +252,14 @@
                             <i class="bi bi-info-circle-fill fs-6" id="qrExistingRuleIcon"></i>
                             <div id="qrExistingRuleText"></div>
                         </div>
+                    </div>
+
+                    <!-- Choix entre une règle existante qui correspond à l'opération et une nouvelle règle -->
+                    <div class="mb-3 d-none" id="qrRuleSelector">
+                        <label class="form-label small fw-semibold mb-1" for="qrRuleSelect">@Localizer["Rules.RuleToEdit"]</label>
+                        <select class="form-select form-select-sm" id="qrRuleSelect" onchange="onQuickRuleSelectionChange()" data-testid="quick-rule-select">
+                            <option value="">@Localizer["Rules.NewRuleChoice"]</option>
+                        </select>
                     </div>
 
                     <div class="row g-3 mb-3">
@@ -279,6 +291,7 @@
                                     <option value="startsWith">@Localizer["Rules.StartsWith"]</option>
                                     <option value="endsWith">@Localizer["Rules.EndsWith"]</option>
                                     <option value="exact">@Localizer["Rules.Exact"]</option>
+                                    <option value="regex">@Localizer["Rules.RegexMatch"]</option>
                                 </select>
                             </div>
                             <div class="col-md-7">
@@ -366,8 +379,8 @@
                 </div>
                 <div class="modal-footer bg-light py-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
-                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitQuickRule">
-                        <i class="bi bi-check-lg me-1"></i> @Localizer["Rules.CreateRule"]
+                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitQuickRule" data-testid="quick-rule-submit">
+                        <i class="bi bi-check-lg me-1"></i> <span id="qrSubmitLabel">@Localizer["Rules.CreateRule"]</span>
                     </button>
                 </div>
             </form>
@@ -376,7 +389,9 @@
 </div>
 
 <!-- Modal Définir une opération comme charge récurrente (pré-remplie & modifiable) -->
-<div class="modal fade" id="quickRecurringModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="quickRecurringModal" tabindex="-1" aria-hidden="true" aria-labelledby="qrecModalTitle"
+     data-title-new="@Localizer["Transactions.CreateRecurringTitle"]" data-title-edit="@Localizer["Transactions.EditRecurringTitle"]"
+     data-subtitle-new="@Localizer["Transactions.CreateRecurringSubtitle"]" data-subtitle-edit="@Localizer["Transactions.EditRecurringSubtitle"]">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow border-0">
             <div class="modal-header bg-light py-3 border-bottom">
@@ -385,8 +400,8 @@
                         <i class="bi bi-arrow-repeat fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold mb-0 text-dark">@Localizer["Transactions.CreateRecurringTitle"]</h5>
-                        <p class="text-muted small mb-0">@Localizer["Transactions.CreateRecurringSubtitle"]</p>
+                        <h5 class="modal-title fw-bold mb-0 text-dark" id="qrecModalTitle">@Localizer["Transactions.CreateRecurringTitle"]</h5>
+                        <p class="text-muted small mb-0" id="qrecModalSubtitle">@Localizer["Transactions.CreateRecurringSubtitle"]</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
@@ -401,6 +416,15 @@
                         </div>
                         <div class="fw-semibold text-dark" id="qrecSourceLabel"></div>
                         <div class="text-muted font-monospace small mt-1" id="qrecSourceRawLabel" style="font-size: 0.75rem; display: none;"></div>
+                    </div>
+
+                    <input type="hidden" id="qrecExpenseId" value="" />
+                    <!-- Choix entre une charge existante qui correspond à l'opération et une nouvelle charge -->
+                    <div class="mb-3 d-none" id="qrecSelector">
+                        <label class="form-label small fw-semibold mb-1" for="qrecSelect">@Localizer["Transactions.RecurringToEdit"]</label>
+                        <select class="form-select form-select-sm" id="qrecSelect" onchange="onQuickRecurringSelectionChange()" data-testid="quick-recurring-select">
+                            <option value="">@Localizer["Transactions.NewRecurringChoice"]</option>
+                        </select>
                     </div>
 
                     <div class="mb-3">
@@ -502,7 +526,7 @@
                 </div>
                 <div class="modal-footer bg-light py-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
-                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitQuickRecurring">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitQuickRecurring" data-testid="quick-recurring-submit">
                         <i class="bi bi-check-lg me-1"></i> @Localizer["Common.Save"]
                     </button>
                 </div>

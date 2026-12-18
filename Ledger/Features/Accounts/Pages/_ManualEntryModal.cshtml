@@ -1,4 +1,4 @@
-@model Ledger.Features.Accounts.Pages.TransactionsModel
+@model Ledger.Features.Accounts.Pages.TransactionOperationsPageModelBase
 @using Ledger.Features.Accounts.Entities
 
 <!-- Modal de saisie manuelle d'une opération -->
@@ -21,7 +21,7 @@
                         <select class="form-select form-select-sm" id="manualAccount" name="manual.BankAccountId" required>
                             @foreach (var account in Model.AvailableAccounts)
                             {
-                                <option value="@account.Id" selected="@(Model.AccountId == account.Id ? "selected" : null)">@account.Name</option>
+                                <option value="@account.Id" selected="@(Model.ManualEntryAccountId == account.Id ? "selected" : null)">@account.Name</option>
                             }
                         </select>
                     </div>

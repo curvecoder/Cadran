@@ -36,14 +36,7 @@
         </div>
     </div>
 
-    @if (TempData["ManualEntryResult"] is string manualEntryResult)
-    {
-        var manualEntrySucceeded = string.Equals(manualEntryResult, "Created", StringComparison.Ordinal);
-        <div class="alert @(manualEntrySucceeded ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert" data-testid="manual-entry-result">
-            @Localizer[$"Accounts.ManualEntryResult_{manualEntryResult}"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
-        </div>
-    }
+    <partial name="~/Features/Accounts/Pages/_ManualEntryResultAlert.cshtml" />
 
     <!-- Barre de filtres de recherche -->
     <div class="card shadow-sm border-0 mb-4">
@@ -656,7 +649,7 @@
                                             }
                                         }
                                         <button type="button" class="btn btn-sm btn-link @ruleBtnClass p-1"
-                                                onclick="openQuickRuleModal('@t.Id')"
+                                                onclick="openQuickRuleModal('@t.Id')" data-testid="quick-rule-open-@t.Id"
                                                 title="@ruleBtnTitle">
                                             <i class="bi @ruleBtnIcon" style="font-size: 0.95rem;"></i>
                                         </button>
@@ -684,7 +677,7 @@
                                             }
                                         }
                                         <button type="button" class="btn btn-sm btn-link @recBtnClass p-1 btn-recurring-tx btn-recurring-tx-@t.Id"
-                                                id="btn-recurring-tx-@t.Id"
+                                                id="btn-recurring-tx-@t.Id" data-testid="quick-recurring-open-@t.Id"
                                                 onclick="openQuickRecurringModal('@t.Id')"
                                                 title="@recBtnTitle"
                                                 data-rec-count="@recCount"
