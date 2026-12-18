@@ -20,7 +20,9 @@
     "Merchants": "Marchands / Tiers",
     "Login": "Connexion",
     "Register": "S'inscrire",
-    "Logout": "Déconnexion"
+    "Logout": "Déconnexion",
+    "ReturnTo": "Retour à {0}",
+    "ReturnDismiss": "Masquer le lien de retour"
   },
   "Common": {
     "Name": "Nom",

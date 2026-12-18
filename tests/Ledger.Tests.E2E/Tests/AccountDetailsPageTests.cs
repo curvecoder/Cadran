@@ -103,6 +103,75 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
         expense.AmountTolerancePercentage.Should().Be(0.10m);
     }
 
+    [Fact]
+    public async Task OperationsReturnLink_WhenLeavingFilteredAccountToEditCategory_ReturnsToAccountWithItsFilter()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var categoryId = Guid.NewGuid();
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            db.Categories.Add(new Category { Id = categoryId, UserId = userId, Name = "Épargne E2E" });
+            await db.SaveChangesAsync();
+        });
+        var accountPage = new AccountDetailsPage(Page);
+        await accountPage.NavigateWithSearchAsync(BaseUrl, accountId, "boulangerie");
+        var editCategoryPage = new EditCategoryPage(Page);
+        await editCategoryPage.NavigateAsync(BaseUrl, categoryId);
+        await editCategoryPage.MarkAsSavingsAndSaveAsync();
+        var returnComponent = new OperationsReturnComponent(Page);
+
+        // Act
+        await Expect(returnComponent.Link).ToContainTextAsync("Compte courant E2E");
+        await returnComponent.Link.ClickAsync();
+
+        // Assert
+        await Page.WaitForURLAsync(url => url.Contains($"/Accounts/Details/{accountId}", StringComparison.Ordinal));
+        Page.Url.Should().Contain("SearchTerm=boulangerie");
+        await Expect(accountPage.SearchTermInput).ToHaveValueAsync("boulangerie");
+        await Expect(returnComponent.Link).ToBeHiddenAsync();
+    }
+
+    [Fact]
+    public async Task AccountsListLink_WhenAccountWasViewedWithFilter_ReopensAccountWithThatFilter()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var accountPage = new AccountDetailsPage(Page);
+        await accountPage.NavigateWithSearchAsync(BaseUrl, accountId, "loyer");
+        var accountsList = new AccountsListPage(Page);
+        await accountsList.NavigateAsync(BaseUrl);
+
+        // Act
+        await accountsList.OpenAccountAsync(accountId);
+
+        // Assert
+        await Page.WaitForURLAsync(url => url.Contains($"/Accounts/Details/{accountId}", StringComparison.Ordinal));
+        Page.Url.Should().Contain("SearchTerm=loyer");
+        await Expect(accountPage.SearchTermInput).ToHaveValueAsync("loyer");
+    }
+
+    [Fact]
+    public async Task OperationsReturnLink_WhenAnotherUserSignsInInSameTab_IsNotShown()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        await new AccountDetailsPage(Page).NavigateWithSearchAsync(BaseUrl, accountId, "boulangerie");
+        await new AccountsListPage(Page).NavigateAsync(BaseUrl);
+        var returnComponent = new OperationsReturnComponent(Page);
+        await Expect(returnComponent.Link).ToBeVisibleAsync();
+
+        // Act
+        await new NavbarComponent(Page).ClickLogoutAsync();
+        await RegisterAndSignInAsync();
+
+        // Assert
+        await Expect(returnComponent.Link).ToBeHiddenAsync();
+    }
+
     private async Task<Guid> SeedMatchedTransactionAsync(string email, Guid accountId, Action<Ledger.Infrastructure.Data.AppDbContext, string, Guid> addMatch)
     {
         var transactionId = Guid.NewGuid();

@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @using Ledger.Features.Security.Models
 @using Ledger.Features.Settings.Services
 @using Ledger.Infrastructure.Configuration
@@ -274,6 +274,18 @@
     </header>
 
     <main role="main" class="flex-grow-1 pb-4">
+        @if (isDbAccessible && SignInManager.IsSignedIn(User))
+        {
+            @* Retour vers le dernier compte ou la dernière liste d'opérations consultés dans cet onglet, filtres compris (wwwroot/js/operations-return.js). *@
+            <div class="container-fluid px-4 pt-2 d-none" data-operations-return data-operations-owner="@UserManager.GetUserId(User)" data-label-template="@Localizer["Nav.ReturnTo"]">
+                <a class="btn btn-sm btn-outline-primary" href="/Accounts" data-testid="operations-return-link">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i><span data-operations-return-label></span>
+                </a>
+                <button type="button" class="btn btn-sm btn-link text-muted" data-operations-return-dismiss aria-label="@Localizer["Nav.ReturnDismiss"]" title="@Localizer["Nav.ReturnDismiss"]">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+        }
         @RenderBody()
     </main>
 
@@ -294,6 +306,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/operations-return.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

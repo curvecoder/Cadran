@@ -14,6 +14,11 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public ManualEntryComponent ManualEntry { get; } = new(page);
 
+    public ILocator SearchTermInput => Page.GetByPlaceholder("Libellé, référence, note...");
+
+    public Task<IResponse?> NavigateWithSearchAsync(string baseUrl, Guid accountId, string searchTerm) =>
+        Page.GotoAsync($"{baseUrl}/Accounts/Details/{accountId}?SearchTerm={Uri.EscapeDataString(searchTerm)}");
+
     public ILocator EditRuleDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la règle automatique" });
 
     public ILocator EditRecurringDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la charge récurrente" });

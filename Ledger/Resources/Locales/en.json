@@ -20,7 +20,9 @@
     "Merchants": "Merchants / Payees",
     "Login": "Sign in",
     "Register": "Register",
-    "Logout": "Sign out"
+    "Logout": "Sign out",
+    "ReturnTo": "Back to {0}",
+    "ReturnDismiss": "Hide the back link"
   },
   "Common": {
     "Name": "Name",

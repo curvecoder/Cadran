@@ -20,7 +20,9 @@
     "Merchants": "Händler / Zahlungsempfänger",
     "Login": "Anmelden",
     "Register": "Registrieren",
-    "Logout": "Abmelden"
+    "Logout": "Abmelden",
+    "ReturnTo": "Zurück zu {0}",
+    "ReturnDismiss": "Zurück-Link ausblenden"
   },
   "Common": {
     "Name": "Name",

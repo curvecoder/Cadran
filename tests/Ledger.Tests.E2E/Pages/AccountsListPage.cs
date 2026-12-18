@@ -28,4 +28,9 @@ public sealed class AccountsListPage(IPage page) : BasePage(page)
             ?? throw new InvalidOperationException("Aucun lien de détail de compte n'est affiché dans la liste.");
         return Guid.Parse(idSegment);
     }
+
+    /// <summary>
+    /// Ouvre le détail d'un compte depuis la liste, par son lien principal.
+    /// </summary>
+    public Task OpenAccountAsync(Guid accountId) => Page.Locator($"a[href^='/Accounts/Details/{accountId}']").First.ClickAsync();
 }

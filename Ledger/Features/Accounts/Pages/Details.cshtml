@@ -63,6 +63,7 @@
                             }
                         </div>
                         <h1 class="h3 fw-bold mb-0">@Model.Account.Name</h1>
+                        <span hidden data-operations-view data-operations-label="@Model.Account.Name" data-account-id="@Model.Account.Id"></span>
                         <div class="text-muted small mt-1">
                             <span>@Localizer["Accounts.Iban"] : @(string.IsNullOrEmpty(Model.Account.Iban) ? "—" : Model.Account.Iban)</span>
                             @if (!string.IsNullOrEmpty(Model.Account.OfxAccountId))

@@ -20,7 +20,9 @@
     "Merchants": "Comercios / Terceros",
     "Login": "Iniciar sesión",
     "Register": "Registrarse",
-    "Logout": "Cerrar sesión"
+    "Logout": "Cerrar sesión",
+    "ReturnTo": "Volver a {0}",
+    "ReturnDismiss": "Ocultar el enlace de vuelta"
   },
   "Common": {
     "Name": "Nombre",
