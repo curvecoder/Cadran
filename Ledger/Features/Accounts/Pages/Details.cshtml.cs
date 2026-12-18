@@ -89,30 +89,14 @@ public class DetailsModel(
             .OrderBy(a => a.Name)
             .ToListAsync(cancellationToken);
 
-        var query = DbContext.Transactions
-            .Include(t => t.Category)
-            .Include(t => t.CustomStatus)
-            .Include(t => t.Merchant)
-            .Include(t => t.Splits)
-                .ThenInclude(s => s.Category)
-            .Include(t => t.Splits)
-                .ThenInclude(s => s.Merchant)
-            .Where(t => t.BankAccountId == id)
-            .AsQueryable();
+        var query = await ApplyCommonTransactionFiltersAsync(DbContext.Transactions.Where(t => t.BankAccountId == id), cancellationToken);
 
-        query = await ApplyCommonTransactionFiltersAsync(query, cancellationToken);
-
-        var allFiltered = await query.ToListAsync(cancellationToken);
-        allFiltered = await ApplyPostEvaluationFiltersAsync(allFiltered, cancellationToken);
-
-        var totals = TransactionTotals.Of(allFiltered);
+        var totals = await LoadTotalsAndPageAsync(query, IncludeRowDisplayData, cancellationToken);
         TotalFilteredCount = totals.Count;
         TotalFilteredDebits = totals.Debits;
         TotalFilteredCredits = totals.Credits;
         TotalFilteredSalaryCredits = totals.SalaryCredits;
         TotalFilteredOtherCredits = totals.OtherCredits;
-
-        await PaginateAndLoadMatchesAsync(allFiltered, cancellationToken);
 
         return Page();
     }

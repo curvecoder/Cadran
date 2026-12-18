@@ -2,19 +2,24 @@ using Ledger.Features.Security.Context;
 using Ledger.Infrastructure.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Ledger.Tests.Fixtures;
 
 public static class TestDbContextFactory
 {
-    public static (AppDbContext context, SqliteConnection connection) Create(string userId = "test-user-id", TimeProvider? timeProvider = null)
+    public static (AppDbContext context, SqliteConnection connection) Create(string userId = "test-user-id", TimeProvider? timeProvider = null, IInterceptor? interceptor = null)
     {
         var connection = new SqliteConnection("DataSource=:memory:");
         connection.Open();
 
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite(connection)
-            .Options;
+        var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection);
+        if (interceptor is not null)
+        {
+            optionsBuilder.AddInterceptors(interceptor);
+        }
+
+        var options = optionsBuilder.Options;
 
         var mockCurrentUserService = new TestCurrentUserService(userId);
         var context = new AppDbContext(options, mockCurrentUserService, timeProvider);

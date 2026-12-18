@@ -230,7 +230,7 @@ public abstract partial class TransactionOperationsPageModelBase(
         return query;
     }
 
-    protected async Task<List<Transaction>> ApplyPostEvaluationFiltersAsync(List<Transaction> allFiltered, CancellationToken cancellationToken = default)
+    private async Task<List<Transaction>> ApplyPostEvaluationFiltersAsync(List<Transaction> allFiltered, CancellationToken cancellationToken = default)
     {
         if (!string.IsNullOrWhiteSpace(RuleFilter) && !string.Equals(RuleFilter, "all", StringComparison.Ordinal))
         {
@@ -269,26 +269,73 @@ public abstract partial class TransactionOperationsPageModelBase(
         return allFiltered;
     }
 
-    protected async Task PaginateAndLoadMatchesAsync(List<Transaction> allFiltered, CancellationToken cancellationToken = default)
+    private bool HasPostEvaluationFilters =>
+        (!string.IsNullOrWhiteSpace(RuleFilter) && !string.Equals(RuleFilter, "all", StringComparison.Ordinal))
+        || (!string.IsNullOrWhiteSpace(RecurringFilter) && !string.Equals(RecurringFilter, "all", StringComparison.Ordinal));
+
+    /// <summary>
+    /// Calcule les totaux de toute la sélection filtrée puis ne charge, avec ses données d'affichage, que la page demandée.
+    /// Les totaux se contentent d'une projection légère ; seuls les filtres par règle ou charge récurrente, évalués en mémoire
+    /// (expressions régulières), obligent à lire les opérations de la sélection.
+    /// </summary>
+    /// <param name="filtered">Opérations filtrées, sans <c>Include</c>.</param>
+    /// <param name="includeDisplayData">Ajoute les données affichées par la page (catégorie, tiers, ventilations...).</param>
+    /// <param name="cancellationToken">Jeton d'annulation de la requête.</param>
+    /// <returns>Les totaux de la sélection entière.</returns>
+    private protected async Task<TransactionTotals> LoadTotalsAndPageAsync(
+        IQueryable<Transaction> filtered,
+        Func<IQueryable<Transaction>, IQueryable<Transaction>> includeDisplayData,
+        CancellationToken cancellationToken = default)
     {
-        var orderedQuery = allFiltered
+        ArgumentNullException.ThrowIfNull(includeDisplayData);
+        filtered = filtered.AsNoTracking();
+        TransactionTotals totals;
+        if (HasPostEvaluationFilters)
+        {
+            var candidates = await filtered.Include(t => t.Category).ToListAsync(cancellationToken);
+            var kept = await ApplyPostEvaluationFiltersAsync(candidates, cancellationToken);
+            totals = TransactionTotals.Of(kept);
+            var keptIds = kept.ConvertAll(t => t.Id);
+            filtered = filtered.Where(t => keptIds.Contains(t.Id));
+        }
+        else
+        {
+            var entries = await filtered
+                .Select(t => new TotalsEntry(t.Amount, t.Type, t.Category != null && t.Category.IsSalary))
+                .ToListAsync(cancellationToken);
+            totals = TransactionTotals.Of(entries);
+        }
+
+        var pageSize = EffectivePageSize > 0 ? EffectivePageSize : 50;
+        var totalPagesCount = Math.Max(1, (int)Math.Ceiling((double)totals.Count / pageSize));
+        PageNumber = Math.Clamp(PageNumber, 1, totalPagesCount);
+
+        Transactions = await includeDisplayData(filtered)
             .OrderByDescending(t => t.BudgetDate ?? t.Date)
             .ThenByDescending(t => t.Date)
-            .ThenByDescending(t => t.CreatedAtUtc);
-
-        var totalPagesCount = (int)Math.Ceiling((double)allFiltered.Count / (EffectivePageSize > 0 ? EffectivePageSize : 50));
-        if (totalPagesCount < 1) totalPagesCount = 1;
-        if (PageNumber < 1) PageNumber = 1;
-        if (PageNumber > totalPagesCount) PageNumber = totalPagesCount;
-
-        Transactions = orderedQuery
-            .Skip((PageNumber - 1) * EffectivePageSize)
-            .Take(EffectivePageSize)
-            .ToList();
+            .ThenByDescending(t => t.CreatedAtUtc)
+            .ThenBy(t => t.Id)
+            .Skip((PageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
 
         RuleMatches = await RulesEngineService.GetMatchesForTransactionsAsync(Transactions, cancellationToken);
         RecurringMatches = await RecurringExpenseService.GetMatchesForTransactionsAsync(Transactions, cancellationToken);
+        return totals;
     }
+
+    /// <summary>
+    /// Données affichées dans chaque ligne d'opération, communes aux pages Opérations et Détail d'un compte.
+    /// </summary>
+    protected static IQueryable<Transaction> IncludeRowDisplayData(IQueryable<Transaction> query) =>
+        query
+            .Include(t => t.Category)
+            .Include(t => t.CustomStatus)
+            .Include(t => t.Merchant)
+            .Include(t => t.Splits)
+                .ThenInclude(s => s.Category)
+            .Include(t => t.Splits)
+                .ThenInclude(s => s.Merchant);
 
     protected string BuildPageQueryString(int page)
     {

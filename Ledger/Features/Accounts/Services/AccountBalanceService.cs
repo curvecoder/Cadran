@@ -15,13 +15,14 @@ public sealed class AccountBalanceService(
     public async Task<AccountBalanceSummaryDto> GetAccountBalanceAsync(Guid accountId, CancellationToken cancellationToken = default)
     {
         var account = await dbContext.BankAccounts
+            .AsNoTracking()
             .Include(a => a.Bank)
             .Include(a => a.CustomAccountType)
-            .Include(a => a.Transactions)
             .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
 .ConfigureAwait(false) ?? throw new KeyNotFoundException($"Compte bancaire {accountId} non trouvé.");
 
-        var balances = AccountBalances.Of(account);
+        var entries = await LoadBalanceEntriesAsync(dbContext.Transactions.Where(t => t.BankAccountId == accountId), cancellationToken).ConfigureAwait(false);
+        var balances = AccountBalances.Of(account.InitialBalance, entries);
 
         string? customTypeName = account.CustomAccountType?.Name;
         if (account.CustomAccountType != null)
@@ -53,11 +54,16 @@ public sealed class AccountBalanceService(
     public async Task<DashboardSummaryDto> GetDashboardSummaryAsync(CancellationToken cancellationToken = default)
     {
         var accounts = await dbContext.BankAccounts
+            .AsNoTracking()
             .Include(a => a.Bank)
             .Include(a => a.CustomAccountType)
-            .Include(a => a.Transactions)
             .Where(a => !a.IsArchived)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        var accountIds = accounts.ConvertAll(a => a.Id);
+        var entriesByAccount = (await LoadBalanceEntriesAsync(dbContext.Transactions.Where(t => accountIds.Contains(t.BankAccountId)), cancellationToken).ConfigureAwait(false))
+            .GroupBy(e => e.BankAccountId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyCollection<BalanceEntry>)g.ToList());
 
         // Tri en mémoire : SQLite ne sait pas ordonner sans tenir compte de la casse selon la culture, et sans tri explicite l'ordre dépend des identifiants Guid aléatoires.
         accounts.Sort((left, right) => string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase));
@@ -79,28 +85,9 @@ public sealed class AccountBalanceService(
 
         foreach (var account in accounts)
         {
-            var balances = AccountBalances.Of(account);
+            var balances = AccountBalances.Of(account.InitialBalance, entriesByAccount.GetValueOrDefault(account.Id, []));
 
-            string? localizedTypeName = account.CustomAccountType?.Name;
-            if (account.CustomAccountTypeId != null && typeTranslations.TryGetValue(account.CustomAccountTypeId.Value, out var trans) && !string.IsNullOrWhiteSpace(trans))
-            {
-                localizedTypeName = trans;
-            }
-
-            var summary = new AccountBalanceSummaryDto(
-                account.Id,
-                account.Name,
-                account.Bank?.Name ?? "Banque",
-                account.Type,
-                balances.Current,
-                balances.Cleared,
-                balances.Pending,
-                account.Currency,
-                account.CustomAccountTypeId,
-                localizedTypeName,
-                account.CustomAccountType?.ColorHex,
-                account.CustomAccountType?.IconName,
-                account.CustomAccountType?.CategoryGroup);
+            var summary = ToSummary(account, balances, typeTranslations);
 
             summaries.Add(summary);
 
@@ -112,15 +99,46 @@ public sealed class AccountBalanceService(
 
     public async Task<decimal> CalculateBalanceAtDateAsync(Guid accountId, DateTime targetDate, CancellationToken cancellationToken = default)
     {
-        var account = await dbContext.BankAccounts
-            .Include(a => a.Transactions)
-            .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
+        var initialBalance = await dbContext.BankAccounts
+            .Where(a => a.Id == accountId)
+            .Select(a => (decimal?)a.InitialBalance)
+            .FirstOrDefaultAsync(cancellationToken)
 .ConfigureAwait(false) ?? throw new KeyNotFoundException($"Compte bancaire {accountId} non trouvé.");
 
-        var txsUntilDate = account.Transactions.Where(t => t.Date.Date <= targetDate.Date).ToList();
-        decimal credits = txsUntilDate.Where(t => t.Type == TransactionType.Credit).Sum(t => t.Amount);
-        decimal debits = txsUntilDate.Where(t => t.Type == TransactionType.Debit).Sum(t => t.Amount);
+        var endOfTargetDay = targetDate.Date.AddDays(1);
+        var entries = await LoadBalanceEntriesAsync(
+            dbContext.Transactions.Where(t => t.BankAccountId == accountId && t.Date < endOfTargetDay),
+            cancellationToken).ConfigureAwait(false);
 
-        return account.InitialBalance + credits - debits;
+        return AccountBalances.Of(initialBalance, entries).Current;
     }
+
+    private static AccountBalanceSummaryDto ToSummary(BankAccount account, AccountBalances balances, IReadOnlyDictionary<Guid, string> typeTranslations)
+    {
+        string? localizedTypeName = account.CustomAccountType?.Name;
+        if (account.CustomAccountTypeId != null && typeTranslations.TryGetValue(account.CustomAccountTypeId.Value, out var trans) && !string.IsNullOrWhiteSpace(trans))
+        {
+            localizedTypeName = trans;
+        }
+
+        return new AccountBalanceSummaryDto(
+            account.Id,
+            account.Name,
+            account.Bank?.Name ?? "Banque",
+            account.Type,
+            balances.Current,
+            balances.Cleared,
+            balances.Pending,
+            account.Currency,
+            account.CustomAccountTypeId,
+            localizedTypeName,
+            account.CustomAccountType?.ColorHex,
+            account.CustomAccountType?.IconName,
+            account.CustomAccountType?.CategoryGroup);
+    }
+
+    private static Task<List<BalanceEntry>> LoadBalanceEntriesAsync(IQueryable<Transaction> transactions, CancellationToken cancellationToken) =>
+        transactions
+            .Select(t => new BalanceEntry(t.BankAccountId, t.Amount, t.Type, t.Status))
+            .ToListAsync(cancellationToken);
 }

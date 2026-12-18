@@ -93,16 +93,7 @@ public class TransactionsModel(
             .OrderBy(a => a.Name)
             .ToListAsync(cancellationToken);
 
-        var query = DbContext.Transactions
-            .Include($"{nameof(Transaction.BankAccount)}.{nameof(BankAccount.Bank)}")
-            .Include(t => t.Category)
-            .Include(t => t.CustomStatus)
-            .Include(t => t.Merchant)
-            .Include(t => t.Splits)
-                .ThenInclude(s => s.Category)
-            .Include(t => t.Splits)
-                .ThenInclude(s => s.Merchant)
-            .AsQueryable();
+        var query = DbContext.Transactions.AsQueryable();
 
         if (AccountId.HasValue && AccountId.Value != Guid.Empty)
         {
@@ -119,17 +110,15 @@ public class TransactionsModel(
             ));
         }
 
-        var allFiltered = await query.ToListAsync(cancellationToken);
-        allFiltered = await ApplyPostEvaluationFiltersAsync(allFiltered, cancellationToken);
-
-        var totals = TransactionTotals.Of(allFiltered);
+        var totals = await LoadTotalsAndPageAsync(
+            query,
+            q => IncludeRowDisplayData(q).Include($"{nameof(Transaction.BankAccount)}.{nameof(BankAccount.Bank)}"),
+            cancellationToken);
         TotalCount = totals.Count;
         TotalDebits = totals.Debits;
         TotalCredits = totals.Credits;
         SalaryCredits = totals.SalaryCredits;
         OtherCredits = totals.OtherCredits;
-
-        await PaginateAndLoadMatchesAsync(allFiltered, cancellationToken);
 
         return Page();
     }
