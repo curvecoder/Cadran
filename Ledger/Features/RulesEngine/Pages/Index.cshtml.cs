@@ -10,6 +10,7 @@ using Ledger.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Features.RulesEngine.Pages;
@@ -30,6 +31,13 @@ public class IndexModel(
 
     [BindProperty]
     public RuleInput Input { get; set; } = new();
+
+    /// <summary>
+    /// Filtre de recherche de la liste, porté par l'URL et renvoyé par chaque formulaire
+    /// pour que la liste reste filtrée après un enregistrement.
+    /// </summary>
+    [BindProperty(SupportsGet = true, Name = "q")]
+    public string? SearchQuery { get; set; }
 
     public class RuleInput
     {
@@ -122,7 +130,7 @@ public class IndexModel(
 
         TempData["SuccessMessage"] = $"Règle '{rule.Name}' créée avec succès.";
         TempData["UpdatedRuleId"] = rule.Id.ToString();
-        return RedirectToPage(pageName: null, pageHandler: null, routeValues: null, fragment: $"rule-{rule.Id}");
+        return RedirectToRuleList(rule.Id);
     }
 
     public async Task<IActionResult> OnPostUpdateAsync(CancellationToken cancellationToken = default)
@@ -130,7 +138,7 @@ public class IndexModel(
         if (!Input.Id.HasValue)
         {
             TempData["ErrorMessage"] = "Identifiant de la règle introuvable.";
-            return RedirectToPage();
+            return RedirectToRuleList();
         }
 
         if (!string.IsNullOrWhiteSpace(Input.Pattern))
@@ -156,7 +164,7 @@ public class IndexModel(
         if (rule == null)
         {
             TempData["ErrorMessage"] = "Règle introuvable.";
-            return RedirectToPage();
+            return RedirectToRuleList();
         }
 
         Guid? targetMerchantId = Input.TargetMerchantId;
@@ -180,7 +188,7 @@ public class IndexModel(
 
         TempData["SuccessMessage"] = $"Règle '{rule.Name}' modifiée avec succès.";
         TempData["UpdatedRuleId"] = rule.Id.ToString();
-        return RedirectToPage(pageName: null, pageHandler: null, routeValues: null, fragment: $"rule-{rule.Id}");
+        return RedirectToRuleList(rule.Id);
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(Guid id, CancellationToken cancellationToken = default)
@@ -192,7 +200,7 @@ public class IndexModel(
             await dbContext.SaveChangesAsync(cancellationToken);
             TempData["SuccessMessage"] = $"Règle '{rule.Name}' supprimée avec succès.";
         }
-        return RedirectToPage();
+        return RedirectToRuleList();
     }
 
     public async Task<IActionResult> OnPostApplyRulesAsync(Guid? ruleId = null,
@@ -215,7 +223,16 @@ public class IndexModel(
             TempData["InfoMessage"] = "Aucune opération mise à jour. Les opérations correspondent déjà aux règles ou aucune nouvelle règle ne s'applique.";
         }
 
-        return RedirectToPage();
+        return RedirectToRuleList();
+    }
+
+    private RedirectToPageResult RedirectToRuleList(Guid? ruleId = null)
+    {
+        var routeValues = string.IsNullOrWhiteSpace(SearchQuery)
+            ? null
+            : new RouteValueDictionary { ["q"] = SearchQuery.Trim() };
+        var fragment = ruleId.HasValue ? $"rule-{ruleId.Value}" : null;
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: routeValues, fragment: fragment);
     }
 
     private async Task LoadViewDataAsync(CancellationToken cancellationToken = default)

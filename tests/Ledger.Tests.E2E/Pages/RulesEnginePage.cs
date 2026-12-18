@@ -12,6 +12,20 @@ public sealed class RulesEnginePage(IPage page) : BasePage(page)
     /// </summary>
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
+    public ILocator SearchInput => Page.GetByTestId("rules-search-input");
+
+    public ILocator RuleRow(Guid ruleId) => Page.GetByTestId($"rule-row-{ruleId}");
+
+    public async Task EditRuleNameAsync(Guid ruleId, string newName)
+    {
+        await Page.GetByTestId($"edit-rule-{ruleId}").ClickAsync();
+        var editDialog = Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la règle de catégorisation" });
+        var nameInput = editDialog.GetByLabel("Nom de la règle", new() { Exact = true });
+        await Assertions.Expect(nameInput).ToBeVisibleAsync();
+        await nameInput.FillAsync(newName);
+        await editDialog.GetByTestId("edit-rule-submit").ClickAsync();
+    }
+
     /// <summary>
     /// Navigue vers la page et renvoie la réponse HTTP du serveur.
     /// </summary>

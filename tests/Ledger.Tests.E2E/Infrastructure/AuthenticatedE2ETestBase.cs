@@ -1,4 +1,8 @@
+using Ledger.Features.Security.Models;
+using Ledger.Infrastructure.Data;
 using Ledger.Tests.E2E.Pages;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Tests.E2E.Infrastructure;
 
@@ -36,5 +40,29 @@ public abstract class AuthenticatedE2ETestBase(AppWebTestFixture webFixture, Pla
         var accountsListPage = new AccountsListPage(Page);
         await accountsListPage.NavigateAsync(BaseUrl);
         return await accountsListPage.GetFirstAccountIdAsync();
+    }
+
+    /// <summary>
+    /// Exécute une préparation de données directement en base pour l'utilisateur E2E, quand l'IHM n'a pas de raccourci pour la créer.
+    /// </summary>
+    protected async Task SeedForUserAsync(string email, Func<AppDbContext, string, Task> seed)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email)
+            ?? throw new InvalidOperationException($"Utilisateur E2E introuvable : {email}.");
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await seed(db, user.Id);
+    }
+
+    /// <summary>
+    /// Lit la base de l'application de test dans une portée dédiée.
+    /// </summary>
+    protected async Task<T> QueryDatabaseAsync<T>(Func<AppDbContext, Task<T>> query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        using var scope = WebFixture.KestrelServices.CreateScope();
+        return await query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 }

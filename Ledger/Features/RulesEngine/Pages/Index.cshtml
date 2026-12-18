@@ -160,6 +160,7 @@
                 </div>
 
                 <form method="post" asp-page-handler="Create" id="createRuleForm">
+                <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                     <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
                     <div class="row g-3 mb-3">
@@ -372,7 +373,7 @@
                             <span class="input-group-text bg-white border-end-0 text-muted">
                                 <i class="bi bi-search"></i>
                             </span>
-                            <input type="text" id="rulesSearchInput" class="form-control border-start-0" 
+                            <input type="text" id="rulesSearchInput" class="form-control border-start-0" value="@Model.SearchQuery" data-testid="rules-search-input" 
                                    aria-label="@Localizer["Rules.SearchPlaceholder"]"
                                    placeholder="@Localizer["Rules.SearchPlaceholder"]" />
                         </div>
@@ -421,7 +422,7 @@
                     {
                         @foreach (var rule in Model.Rules)
                         {
-                            <tr id="rule-@rule.Id" class="rule-row">
+                            <tr id="rule-@rule.Id" class="rule-row" data-testid="rule-row-@rule.Id">
                                 <td>
                                     <span class="badge bg-secondary-subtle text-secondary font-monospace px-2 py-1">@rule.Priority</span>
                                 </td>
@@ -484,6 +485,7 @@
                                             <i class="bi bi-play-fill"></i>
                                         </button>
                                         <button type="button" class="btn btn-outline-primary btn-edit-rule p-1 px-2"
+                                                data-testid="edit-rule-@rule.Id"
                                                 data-rule-id="@rule.Id"
                                                 data-rule-name="@rule.Name"
                                                 data-rule-pattern="@rule.Pattern"
@@ -499,6 +501,7 @@
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <form method="post" asp-page-handler="Delete" asp-route-id="@rule.Id" class="d-inline" onsubmit="return confirm('Confirmer la suppression de la règle « @rule.Name » ?');">
+                                            <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                                             <button type="submit" class="btn btn-outline-danger p-1 px-2" title="Supprimer la règle">
                                                 <i class="bi bi-trash"></i>
                                             </button>
@@ -525,6 +528,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
             <form method="post" asp-page-handler="Update" id="editRuleForm">
+                <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold h6" id="editRuleModalLabel">
                         <i class="bi bi-pencil-square text-primary me-2"></i>Modifier la règle de catégorisation
@@ -712,7 +716,7 @@
                 </div>
                 <div class="modal-footer bg-light py-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary btn-sm">
+                    <button type="submit" class="btn btn-primary btn-sm" data-testid="edit-rule-submit">
                         <i class="bi bi-save me-1"></i> Enregistrer les modifications
                     </button>
                 </div>
@@ -726,6 +730,7 @@
     <div class="modal-dialog">
         <div class="modal-content border-0 shadow">
             <form method="post" asp-page-handler="ApplyRules">
+                <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold h6" id="applyRulesModalLabel">
                         <i class="bi bi-lightning-charge-fill text-success me-2"></i>Appliquer les règles aux opérations
@@ -1250,8 +1255,25 @@
                 const ruleRows = Array.from(rulesTableBody.querySelectorAll('tr')).filter(tr => tr.id !== 'noMatchingRulesRow');
                 const totalRulesCount = ruleRows.length;
 
+                // Le filtre est recopié dans l'URL et dans chaque formulaire : après un POST,
+                // la redirection le renvoie et la liste réapparaît filtrée au même endroit.
+                function persistRulesFilter(rawQuery) {
+                    document.querySelectorAll('[data-rules-search-query]').forEach(input => {
+                        input.value = rawQuery;
+                    });
+                    const url = new URL(window.location.href);
+                    if (rawQuery) {
+                        url.searchParams.set('q', rawQuery);
+                    } else {
+                        url.searchParams.delete('q');
+                    }
+                    window.history.replaceState(null, '', url);
+                }
+
                 function applyRulesFilter() {
-                    const query = (rulesSearchInput.value || '').trim().toLowerCase();
+                    const rawQuery = (rulesSearchInput.value || '').trim();
+                    const query = rawQuery.toLowerCase();
+                    persistRulesFilter(rawQuery);
                     let visibleCount = 0;
 
                     ruleRows.forEach(row => {
@@ -1284,6 +1306,10 @@
 
                 rulesSearchInput.addEventListener('input', applyRulesFilter);
 
+                if (rulesSearchInput.value) {
+                    applyRulesFilter();
+                }
+
                 if (rulesResetSearchBtn) {
                     rulesResetSearchBtn.addEventListener('click', function () {
                         rulesSearchInput.value = '';
@@ -1303,6 +1329,8 @@
             if (targetRuleId) {
                 const targetRow = document.getElementById('rule-' + targetRuleId);
                 if (targetRow) {
+                    // Une règle renommée peut ne plus correspondre au filtre : elle reste affichée pour que l'utilisateur voie sa modification.
+                    targetRow.style.display = '';
                     setTimeout(() => {
                         targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         targetRow.classList.add('table-primary');

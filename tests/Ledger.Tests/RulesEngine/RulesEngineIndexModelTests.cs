@@ -119,6 +119,75 @@ public sealed class RulesEngineIndexModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OnPostUpdateAsync_WhenSearchQueryIsActive_RedirectsWithSearchQueryAndFragment()
+    {
+        var rule = await SeedRuleAsync();
+        var model = CreateModel();
+        model.SearchQuery = "auchan";
+        model.Input = CreateUpdateInput(rule);
+
+        var result = await model.OnPostUpdateAsync();
+
+        var redirectResult = result.Should().BeOfType<RedirectToPageResult>().Subject;
+        redirectResult.Fragment.Should().Be($"rule-{rule.Id}");
+        redirectResult.RouteValues.Should().ContainKey("q").WhoseValue.Should().Be("auchan");
+    }
+
+    [Fact]
+    public async Task OnPostUpdateAsync_WhenNoSearchQuery_RedirectsWithoutSearchQuery()
+    {
+        var rule = await SeedRuleAsync();
+        var model = CreateModel();
+        model.Input = CreateUpdateInput(rule);
+
+        var result = await model.OnPostUpdateAsync();
+
+        var redirectResult = result.Should().BeOfType<RedirectToPageResult>().Subject;
+        (redirectResult.RouteValues?.ContainsKey("q") ?? false).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task OnPostDeleteAsync_WhenSearchQueryIsActive_RedirectsWithSearchQuery()
+    {
+        var rule = await SeedRuleAsync();
+        var model = CreateModel();
+        model.SearchQuery = "auchan";
+
+        var result = await model.OnPostDeleteAsync(rule.Id);
+
+        var redirectResult = result.Should().BeOfType<RedirectToPageResult>().Subject;
+        redirectResult.RouteValues.Should().ContainKey("q").WhoseValue.Should().Be("auchan");
+    }
+
+    private async Task<CategorizationRule> SeedRuleAsync()
+    {
+        var category = new Category { Id = Guid.NewGuid(), Name = "Courses", UserId = "user-1" };
+        var rule = new CategorizationRule
+        {
+            Id = Guid.NewGuid(),
+            UserId = "user-1",
+            Name = "Auchan",
+            Pattern = "AUCHAN",
+            TargetCategoryId = category.Id,
+            Priority = 10,
+            IsActive = true
+        };
+        _context.Categories.Add(category);
+        _context.CategorizationRules.Add(rule);
+        await _context.SaveChangesAsync();
+        return rule;
+    }
+
+    private static IndexModel.RuleInput CreateUpdateInput(CategorizationRule rule) => new()
+    {
+        Id = rule.Id,
+        Name = rule.Name,
+        Pattern = rule.Pattern,
+        TargetCategoryId = rule.TargetCategoryId,
+        Priority = rule.Priority
+    };
+
+    [Fact]
     public async Task OnPostUpdateAsync_WhenRuleNotFound_ShouldSetErrorMessageAndRedirect()
     {
         var model = CreateModel();
