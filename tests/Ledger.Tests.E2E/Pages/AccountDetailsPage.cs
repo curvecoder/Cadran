@@ -38,6 +38,33 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
         await Page.Locator($"#status-dropdown-{transactionId}").GetByRole(AriaRole.Button, new() { Name = statusName }).ClickAsync();
     }
 
+    public ILocator ColumnHeader(string name) => Page.GetByRole(AriaRole.Columnheader, new() { Name = name, Exact = true });
+
+    /// <summary>Clés des colonnes de la première ligne d'opération, dans l'ordre affiché.</summary>
+    public Task<string[]> FirstRowColumnKeysAsync() =>
+        Page.GetByTestId("transactions-table").Locator("tbody tr").First.Locator("td[data-col-key]")
+            .EvaluateAllAsync<string[]>("cells => cells.filter(c => !c.classList.contains('d-none')).map(c => c.dataset.colKey)");
+
+    /// <summary>Clés des en-têtes visibles, dans l'ordre affiché.</summary>
+    public Task<string[]> HeaderColumnKeysAsync() =>
+        Page.GetByTestId("transactions-table").Locator("thead th[data-col-key]")
+            .EvaluateAllAsync<string[]>("cells => cells.filter(c => !c.classList.contains('d-none')).map(c => c.dataset.colKey)");
+
+    public async Task HideColumnAsync(string label)
+    {
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Colonnes" }).ClickAsync();
+        var saved = Page.WaitForResponseAsync(r => r.Url.Contains("handler=SaveColumnsConfig", StringComparison.Ordinal));
+        await Page.GetByTestId("columns-menu").GetByLabel(label, new() { Exact = true }).UncheckAsync();
+        await saved;
+    }
+
+    public async Task DragColumnOntoAsync(string draggedName, string targetName)
+    {
+        var saved = Page.WaitForResponseAsync(r => r.Url.Contains("handler=SaveColumnsConfig", StringComparison.Ordinal));
+        await ColumnHeader(draggedName).DragToAsync(ColumnHeader(targetName), new() { TargetPosition = new() { X = 2, Y = 5 } });
+        await saved;
+    }
+
     public ILocator CategoryTree => Page.GetByTestId("category-tree");
 
     public ILocator CategoryAnomalyAlert => Page.GetByTestId("category-anomaly-alert");

@@ -193,6 +193,62 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task ColumnsMenu_WhenStatusColumnIsHidden_HidesItInHeaderAndRowsAfterReload()
+    {
+        // Arrange
+        await ResetAccountDetailsColumnsAsync();
+        try
+        {
+            var email = await RegisterAndSignInAsync();
+            var accountId = await CreateAccountAndGetIdAsync();
+            await SeedMatchedTransactionAsync(email, accountId, (_, _, _) => { });
+            var page = new AccountDetailsPage(Page);
+            await page.NavigateAsync(BaseUrl, accountId);
+
+            // Act
+            await page.HideColumnAsync("Statut");
+            await page.NavigateAsync(BaseUrl, accountId);
+
+            // Assert
+            string[] expected = ["select", "date", "label", "category", "amount", "actions"];
+            (await page.HeaderColumnKeysAsync()).Should().Equal(expected);
+            (await page.FirstRowColumnKeysAsync()).Should().Equal(expected);
+        }
+        finally
+        {
+            await ResetAccountDetailsColumnsAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ColumnHeaders_WhenAmountIsDraggedOntoDate_ShowsAmountBeforeDateAfterReload()
+    {
+        // Arrange
+        await ResetAccountDetailsColumnsAsync();
+        try
+        {
+            var email = await RegisterAndSignInAsync();
+            var accountId = await CreateAccountAndGetIdAsync();
+            await SeedMatchedTransactionAsync(email, accountId, (_, _, _) => { });
+            var page = new AccountDetailsPage(Page);
+            await page.NavigateAsync(BaseUrl, accountId);
+
+            // Act
+            await page.DragColumnOntoAsync("Montant", "Date");
+            await page.NavigateAsync(BaseUrl, accountId);
+
+            // Assert
+            string[] expected = ["select", "amount", "date", "label", "category", "status", "actions"];
+            (await page.HeaderColumnKeysAsync()).Should().Equal(expected);
+            (await page.FirstRowColumnKeysAsync()).Should().Equal(expected);
+        }
+        finally
+        {
+            await ResetAccountDetailsColumnsAsync();
+        }
+    }
+
+    [Fact]
     public async Task CategoryModal_WhenCategoryIsChosenInTree_SavesCategory()
     {
         // Arrange
@@ -269,4 +325,8 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
         });
         return transactionId;
     }
+
+    // La disposition des colonnes est un réglage de toute l'application : sans remise à zéro, ces tests changeraient l'affichage des suivants.
+    private Task<int> ResetAccountDetailsColumnsAsync() =>
+        QueryDatabaseAsync(db => db.AppSettings.Where(s => s.Key == "Ui.TableColumns.AccountDetails").ExecuteDeleteAsync());
 }

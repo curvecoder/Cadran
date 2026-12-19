@@ -68,39 +68,43 @@
                 if (!Array.isArray(config.hidden)) config.hidden = [];
             }
 
+            // Range les cellules d'une ligne dans l'ordre demandé. Déplacer une cellule oblige le navigateur à refaire la mise
+            // en page de tout le tableau : on ne touche donc pas à une ligne déjà dans le bon ordre, cas de chaque chargement
+            // avec l'ordre par défaut.
+            function reorderCells(row, cellSelector) {
+                const cells = Array.from(row.querySelectorAll(cellSelector));
+                const currentOrder = cells.map(cell => cell.getAttribute('data-col-key'));
+                const wantedOrder = config.order.filter(colKey => currentOrder.includes(colKey));
+                if (wantedOrder.every((colKey, index) => colKey === currentOrder[index])) return;
+
+                wantedOrder.forEach(colKey => {
+                    const cell = cells.find(c => c.getAttribute('data-col-key') === colKey);
+                    if (cell) row.appendChild(cell);
+                });
+            }
+
             // Fonction pour appliquer la visibilité et l'ordre
             function applyConfig() {
-                // 1. Visibilité CSS via classes ou styles
-                defaultOrder.forEach(colKey => {
+                // 1. Visibilité : la classe n'est modifiée que si l'état change, pour la même raison.
+                table.querySelectorAll('[data-col-key]').forEach(cell => {
+                    const colKey = cell.getAttribute('data-col-key');
+                    if (!colDefinitions[colKey]) return;
                     const isHidden = config.hidden.includes(colKey);
-                    const cells = table.querySelectorAll(`[data-col-key="${colKey}"]`);
-                    cells.forEach(cell => {
-                        if (isHidden) {
-                            cell.classList.add('d-none');
-                        } else {
-                            cell.classList.remove('d-none');
-                        }
-                    });
+                    if (cell.classList.contains('d-none') !== isHidden) {
+                        cell.classList.toggle('d-none', isHidden);
+                    }
                 });
 
                 // 2. Réordonner les colonnes dans thead et tbody
                 const theadRow = thead.querySelector('tr');
                 if (theadRow) {
-                    config.order.forEach(colKey => {
-                        const th = theadRow.querySelector(`th[data-col-key="${colKey}"]`);
-                        if (th) theadRow.appendChild(th);
-                    });
+                    reorderCells(theadRow, ':scope > th[data-col-key]');
                 }
 
-                const rows = tbody.querySelectorAll('tr');
-                rows.forEach(tr => {
+                tbody.querySelectorAll('tr').forEach(tr => {
                     // Ne pas toucher aux lignes de type "Aucun résultat" avec colspan
                     if (tr.querySelector('td[colspan]')) return;
-
-                    config.order.forEach(colKey => {
-                        const td = tr.querySelector(`td[data-col-key="${colKey}"]`);
-                        if (td) tr.appendChild(td);
-                    });
+                    reorderCells(tr, ':scope > td[data-col-key]');
                 });
 
                 // Mettre à jour l'état des cases à cocher dans le menu déroulant

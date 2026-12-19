@@ -367,7 +367,7 @@
                     <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="btnColumnsDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="@Localizer["Accounts.Columns"]">
                         <i class="bi bi-layout-three-columns me-1"></i> @Localizer["Accounts.Columns"]
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 px-1" id="columnsDropdownMenu" aria-labelledby="btnColumnsDropdown" style="min-width: 230px; font-size: 0.82rem; z-index: 1055;">
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 px-1" id="columnsDropdownMenu" data-testid="columns-menu" aria-labelledby="btnColumnsDropdown" style="min-width: 230px; font-size: 0.82rem; z-index: 1055;">
                         <!-- Rempli dynamiquement par table-columns.js -->
                     </ul>
                 </div>
@@ -407,19 +407,19 @@
             </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-compact" id="transactionsTable">
+            <table class="table table-hover align-middle mb-0 table-compact" id="transactionsTable" data-testid="transactions-table">
                 <thead class="table-light small">
                     <tr>
-                        <th style="width: 38px;" class="text-center" data-col-key="select" data-col-label="@Localizer["Accounts.SelectAll"]" data-col-reorderable="false" data-col-hideable="false">
+                        <th scope="col" style="width: 38px;" class="text-center" data-col-key="select" data-col-label="@Localizer["Accounts.SelectAll"]" data-col-reorderable="false" data-col-hideable="false">
                             <input type="checkbox" class="form-check-input" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" title="@Localizer["Accounts.SelectAll"]" aria-label="@Localizer["Accounts.SelectAll"]" />
                         </th>
-                        <th style="width: 110px;" data-col-key="date" data-col-label="@Localizer["Common.Date"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Date"]</th>
-                        <th data-col-key="account" data-col-label="@Localizer["Common.Account"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Account"]</th>
-                        <th data-col-key="label" data-col-label="@Localizer["Common.Label"]" data-col-reorderable="true" data-col-hideable="false">@Localizer["Common.Label"]</th>
-                        <th data-col-key="category" data-col-label="@Localizer["Common.Category"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Category"]</th>
-                        <th style="width: 125px;" data-col-key="status" data-col-label="@Localizer["Common.Status"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Status"]</th>
-                        <th class="text-end" style="width: 140px;" data-col-key="amount" data-col-label="@Localizer["Common.Amount"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Amount"]</th>
-                        <th class="text-center" style="width: 110px; min-width: 110px;" data-col-key="actions" data-col-label="@Localizer["Common.Actions"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Actions"]</th>
+                        <th scope="col" style="width: 110px;" data-col-key="date" data-col-label="@Localizer["Common.Date"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Date"]</th>
+                        <th scope="col" data-col-key="account" data-col-label="@Localizer["Common.Account"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Account"]</th>
+                        <th scope="col" data-col-key="label" data-col-label="@Localizer["Common.Label"]" data-col-reorderable="true" data-col-hideable="false">@Localizer["Common.Label"]</th>
+                        <th scope="col" data-col-key="category" data-col-label="@Localizer["Common.Category"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Category"]</th>
+                        <th scope="col" style="width: 125px;" data-col-key="status" data-col-label="@Localizer["Common.Status"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Status"]</th>
+                        <th scope="col" class="text-end" style="width: 140px;" data-col-key="amount" data-col-label="@Localizer["Common.Amount"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Amount"]</th>
+                        <th scope="col" class="text-center" style="width: 110px; min-width: 110px;" data-col-key="actions" data-col-label="@Localizer["Common.Actions"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
