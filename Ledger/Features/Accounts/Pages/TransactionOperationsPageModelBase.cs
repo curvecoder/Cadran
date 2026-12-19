@@ -100,7 +100,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     public int? PageSize { get; set; }
 
     public int EffectivePageSize { get; set; } = 50;
-    public int MaxTransactionsLimit { get; set; } = 250;
+    public int MaxTransactionsLimit { get; set; } = Ledger.Features.Settings.Services.UiSettingsService.DefaultTransactionsPageSize;
     public bool ShowKpiCents { get; set; } = true;
     public Dictionary<Guid, DetailedRuleMatch> RuleMatches { get; set; } = new();
     public Dictionary<Guid, Ledger.Features.Recurring.Models.RecurringMatchDto> RecurringMatches { get; set; } = new();

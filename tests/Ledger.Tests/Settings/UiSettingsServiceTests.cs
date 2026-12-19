@@ -119,7 +119,17 @@ public sealed class UiSettingsServiceTests : IDisposable
         // Fallback for pageSize <= 0
         await _service.SetTransactionsPageSizeAsync(-5);
         var fallback = await _service.GetTransactionsPageSizeAsync();
-        fallback.Should().Be(250);
+        fallback.Should().Be(100);
+    }
+
+    [Fact]
+    public async Task GetTransactionsPageSizeAsync_WhenNeverSet_ReturnsOneHundred()
+    {
+        // Act
+        var size = await _service.GetTransactionsPageSizeAsync();
+
+        // Assert
+        size.Should().Be(100);
     }
 
     [Fact]

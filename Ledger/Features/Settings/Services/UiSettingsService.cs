@@ -19,6 +19,12 @@ public sealed class UiSettingsService(
     private const string DefaultDisplayModeKey = "Ui.DefaultDisplayMode";
     private const string DefaultPeriodKey = "Ui.DefaultPeriod";
     private const string TransactionsPageSizeKey = "Ui.TransactionsPageSize";
+
+    /// <summary>
+    /// Nombre d'opérations par page tant que l'utilisateur n'en a pas choisi un autre. Au-delà d'une centaine de lignes,
+    /// le poids du HTML (≈ 6 Ko par ligne) devient le premier coût d'affichage des pages d'opérations.
+    /// </summary>
+    public const int DefaultTransactionsPageSize = 100;
     private const string ShowKpiCentsKey = "Ui.ShowKpiCents";
     private const string DuplicateToleranceDaysKey = "Imports.DuplicateToleranceDays";
     private const string SalaryMonthStartDayKey = "Ui.SalaryMonthStartDay";
@@ -155,14 +161,14 @@ public sealed class UiSettingsService(
 
     public Task<int> GetTransactionsPageSizeAsync(CancellationToken cancellationToken = default)
     {
-        return GetIntSettingAsync(TransactionsPageSizeKey, 250, size => size > 0, "Impossible de charger le nombre maximum d'opérations depuis la base.", cancellationToken);
+        return GetIntSettingAsync(TransactionsPageSizeKey, DefaultTransactionsPageSize, size => size > 0, "Impossible de charger le nombre maximum d'opérations depuis la base.", cancellationToken);
     }
 
     public async Task SetTransactionsPageSizeAsync(int pageSize, CancellationToken cancellationToken = default)
     {
-        if (pageSize <= 0) pageSize = 250;
+        if (pageSize <= 0) pageSize = DefaultTransactionsPageSize;
 
-        await UpsertSettingAsync(TransactionsPageSizeKey, pageSize.ToString(CultureInfo.InvariantCulture), "Nombre maximum d'opérations chargées par page (0 = illimité, défaut 250)", cancellationToken).ConfigureAwait(false);
+        await UpsertSettingAsync(TransactionsPageSizeKey, pageSize.ToString(CultureInfo.InvariantCulture), $"Nombre maximum d'opérations chargées par page (défaut {DefaultTransactionsPageSize})", cancellationToken).ConfigureAwait(false);
         logger.LogInformation("Nombre max d'opérations défini sur {PageSize}", pageSize);
     }
 

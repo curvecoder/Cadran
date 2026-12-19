@@ -15,7 +15,7 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
     public string ActiveFontSize { get; set; } = "14px";
     public string DefaultDisplayMode { get; set; } = "compact";
     public string DefaultPeriod { get; set; } = "current-month";
-    public int TransactionsPageSize { get; set; } = 250;
+    public int TransactionsPageSize { get; set; } = UiSettingsService.DefaultTransactionsPageSize;
     public bool ShowKpiCents { get; set; } = true;
     public int DuplicateToleranceDays { get; set; } = 5;
     public int SalaryMonthStartDay { get; set; } = 1;
