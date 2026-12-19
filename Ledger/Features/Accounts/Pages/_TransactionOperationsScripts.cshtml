@@ -106,6 +106,8 @@
             tableColumnsKey: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DefaultTableKey)),
             serverConfigJson: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TableColumnsConfig)),
             strings: {
+                categoryTreeLoadError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.CategoryTreeLoadError"].Value)),
+                categoryTreeRetry: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.CategoryTreeRetry"].Value)),
                 noMerchant: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Merchants.NoMerchant"].Value)),
                 splitRemove: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitRemove"].Value)),
                 splitMinPartsError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitMinPartsError"].Value)),

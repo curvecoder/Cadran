@@ -17,7 +17,7 @@ function toggleTreeNode(parentId) {
 
 var modalCurrentTxType = 'Debit';
 
-function selectCategoryNode(catId, catName, icon, color, isIncome) {
+function selectCategoryNode(catId, catName, icon, color) {
     document.getElementById('modalNewCategoryId').value = catId;
 
     // Retirer la classe sélectionnée précédente
@@ -39,24 +39,7 @@ function selectCategoryNode(catId, catName, icon, color, isIncome) {
         preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> Non catégorisé</span>';
     }
 
-    // Alerte en cas d'incohérence flux/catégorie
-    var alertEl = document.getElementById('modalCategoryAnomalyAlert');
-    if (alertEl) {
-        if (isIncome !== null && isIncome !== undefined && modalCurrentTxType) {
-            var isAnomaly = (modalCurrentTxType === 'Debit' && isIncome === true) ||
-                            (modalCurrentTxType === 'Credit' && isIncome === false);
-            if (isAnomaly) {
-                alertEl.classList.remove('d-none');
-                alertEl.classList.add('d-flex');
-            } else {
-                alertEl.classList.remove('d-flex');
-                alertEl.classList.add('d-none');
-            }
-        } else {
-            alertEl.classList.remove('d-flex');
-            alertEl.classList.add('d-none');
-        }
-    }
+    showCategoryAnomaly(selectedItem);
 }
 
 function filterCategoryTree(term) {
@@ -205,13 +188,16 @@ function selectMerchant(id, name, defaultCatId) {
     document.getElementById('modalMerchantSearch').value = name;
     hideMerchantDropdown();
 
-    var currentCatVal = document.getElementById('modalNewCategoryId').value;
-    if (defaultCatId && (!currentCatVal || currentCatVal === '')) {
+    if (!defaultCatId) return;
+    // L'arbre peut être encore en cours de chargement à la première ouverture : la catégorie par défaut du tiers
+    // est appliquée une fois qu'il est là, si aucune catégorie n'a été choisie entre-temps.
+    loadCategoryTree().then(function () {
+        if (document.getElementById('modalNewCategoryId').value) return;
         var targetNode = document.getElementById('tree-item-' + defaultCatId);
         if (targetNode) {
             targetNode.click();
         }
-    }
+    });
 }
 
 function selectNewMerchant(name) {
@@ -239,6 +225,73 @@ document.addEventListener('click', function(e) {
         hideMerchantDropdown();
     }
 });
+
+// L'arbre des catégories n'est demandé au serveur qu'à la première ouverture de la modale (voir _CategoryTreeNodes.cshtml),
+// puis gardé pour les ouvertures suivantes de la même page.
+var categoryTreeRequest = null;
+
+function loadCategoryTree() {
+    if (categoryTreeRequest) return categoryTreeRequest;
+    var placeholder = document.querySelector('[data-category-tree-nodes]');
+    if (!placeholder) return Promise.resolve();
+
+    categoryTreeRequest = fetch(window.location.pathname + '?handler=CategoryTree', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(function (html) {
+            placeholder.outerHTML = html;
+        })
+        .catch(function (err) {
+            // La modale reste utilisable pour les autres champs ; le lien « Réessayer » relance la demande.
+            categoryTreeRequest = null;
+            console.warn("L'arbre des catégories n'a pas pu être chargé.", err);
+            showCategoryTreeError(placeholder);
+        });
+    return categoryTreeRequest;
+}
+
+// Prévient quand la catégorie choisie ne va pas avec le sens de l'opération (catégorie de revenu sur une dépense, ou l'inverse).
+function showCategoryAnomaly(selectedItem) {
+    var alertEl = document.getElementById('modalCategoryAnomalyAlert');
+    if (!alertEl) return;
+    var incomeFlag = selectedItem ? selectedItem.getAttribute('data-is-income') : null;
+    var isAnomaly = false;
+    if (incomeFlag !== null && incomeFlag !== '') {
+        var isIncome = incomeFlag === 'true';
+        isAnomaly = (modalCurrentTxType === 'Debit' && isIncome) || (modalCurrentTxType === 'Credit' && !isIncome);
+    }
+    alertEl.classList.toggle('d-flex', isAnomaly);
+    alertEl.classList.toggle('d-none', !isAnomaly);
+}
+
+function showCategoryTreeError(placeholder) {
+    var strings = transactionOperationsConfig.strings;
+    placeholder.textContent = strings.categoryTreeLoadError + ' ';
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-link btn-sm p-0 align-baseline';
+    retry.textContent = strings.categoryTreeRetry;
+    retry.addEventListener('click', function () {
+        placeholder.textContent = '…';
+        loadCategoryTree().then(function () {
+            filterCategoryTree(document.getElementById('categoryTreeSearch').value);
+            highlightCurrentCategory(document.getElementById('modalNewCategoryId').value);
+            showCategoryAnomaly(document.querySelector('#categoryTreeContainer .tree-selected'));
+        });
+    });
+    placeholder.appendChild(retry);
+}
+
+function highlightCurrentCategory(currentCatId) {
+    var selectedItem = currentCatId ? document.getElementById('tree-item-' + currentCatId) : document.getElementById('tree-item-none');
+    document.querySelectorAll('.tree-selected').forEach(function(el) { el.classList.remove('tree-selected'); });
+    if (selectedItem) {
+        selectedItem.classList.add('tree-selected');
+        selectedItem.scrollIntoView({ block: 'nearest' });
+    }
+}
 
 function openCategoryModal(txId, currentCatId, label, amount, type, txDate, budgetDate, notes) {
     var row = document.getElementById('tx-row-' + txId);
@@ -275,13 +328,13 @@ function openCategoryModal(txId, currentCatId, label, amount, type, txDate, budg
         updateModalBudgetDateBadge();
     }
 
-    // Mettre en surbrillance l'élément actuel
-    var selectedItem = currentCatId ? document.getElementById('tree-item-' + currentCatId) : document.getElementById('tree-item-none');
-    document.querySelectorAll('.tree-selected').forEach(function(el) { el.classList.remove('tree-selected'); });
-    if (selectedItem) {
-        selectedItem.classList.add('tree-selected');
-        selectedItem.scrollIntoView({ block: 'nearest' });
-    }
+    highlightCurrentCategory(currentCatId);
+    loadCategoryTree().then(function () {
+        if (document.getElementById('modalTransactionId').value !== txId) return;
+        filterCategoryTree(document.getElementById('categoryTreeSearch').value);
+        highlightCurrentCategory(document.getElementById('modalNewCategoryId').value);
+        showCategoryAnomaly(document.querySelector('#categoryTreeContainer .tree-selected'));
+    });
 
     // Initialiser la valeur dans le champ
     document.getElementById('modalNewCategoryId').value = currentCatId || '';
@@ -297,24 +350,7 @@ function openCategoryModal(txId, currentCatId, label, amount, type, txDate, budg
         preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> Non catégorisé</span>';
     }
 
-    // Vérifier anomalie initiale
-    var alertEl = document.getElementById('modalCategoryAnomalyAlert');
-    if (alertEl) {
-        if (selectedItem && selectedItem.getAttribute('data-is-income') !== null && selectedItem.getAttribute('data-is-income') !== '') {
-            var isIncome = selectedItem.getAttribute('data-is-income') === 'true';
-            var isAnomaly = (modalCurrentTxType === 'Debit' && isIncome) || (modalCurrentTxType === 'Credit' && !isIncome);
-            if (isAnomaly) {
-                alertEl.classList.remove('d-none');
-                alertEl.classList.add('d-flex');
-            } else {
-                alertEl.classList.remove('d-flex');
-                alertEl.classList.add('d-none');
-            }
-        } else {
-            alertEl.classList.remove('d-flex');
-            alertEl.classList.add('d-none');
-        }
-    }
+    showCategoryAnomaly(document.querySelector('#categoryTreeContainer .tree-selected'));
 
     var statusSelect = document.getElementById('modalTransactionStatus');
     if (statusSelect) {

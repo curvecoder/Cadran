@@ -231,6 +231,8 @@
     "NotesHelp": "Fügen Sie eine Notiz hinzu, um den Zweck dieser Ausgabe oder Einnahme festzuhalten.",
     "ChooseCategoryTree": "Kategorie auswählen (Baumstruktur)",
     "SearchCategoryPlaceholder": "Kategorie suchen...",
+    "CategoryTreeLoadError": "Der Kategorienbaum konnte nicht geladen werden.",
+    "CategoryTreeRetry": "Erneut versuchen",
     "CurrentSelection": "Aktuelle Auswahl",
     "ActualDate": "Tatsächliches Datum",
     "MonthShort": "Monat",

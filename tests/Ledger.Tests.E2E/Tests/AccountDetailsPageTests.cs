@@ -192,6 +192,61 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
         status.Should().Be(TransactionStatus.Pending);
     }
 
+    [Fact]
+    public async Task CategoryModal_WhenCategoryIsChosenInTree_SavesCategory()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = await SeedMatchedTransactionAsync(email, accountId, (_, _, _) => { });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeCategoryAsync(transactionId, "supermarché", "Alimentation, supermarché");
+
+        // Assert
+        var categoryName = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters()
+            .Where(t => t.Id == transactionId)
+            .Select(t => t.Category == null ? null : t.Category.Name)
+            .SingleAsync());
+        categoryName.Should().Be("Alimentation, supermarché");
+    }
+
+    [Fact]
+    public async Task CategoryModal_WhenDebitHasIncomeCategory_ShowsAnomalyAlertOnOpening()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = Guid.NewGuid();
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            var income = new Category { Id = Guid.NewGuid(), UserId = userId, Name = "Revenus E2E", IsIncome = true };
+            db.Categories.Add(income);
+            db.Transactions.Add(new Transaction
+            {
+                Id = transactionId,
+                UserId = userId,
+                BankAccountId = accountId,
+                Label = "CB LIBRAIRIE",
+                Amount = 20m,
+                Type = TransactionType.Debit,
+                Date = DateTime.Today,
+                CategoryId = income.Id
+            });
+            await db.SaveChangesAsync();
+        });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.OpenOperationAsync(transactionId);
+
+        // Assert
+        await Expect(page.CategoryAnomalyAlert).ToBeVisibleAsync();
+    }
+
     private async Task<Guid> SeedMatchedTransactionAsync(string email, Guid accountId, Action<Ledger.Infrastructure.Data.AppDbContext, string, Guid> addMatch)
     {
         var transactionId = Guid.NewGuid();

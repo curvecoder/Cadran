@@ -38,6 +38,23 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
         await Page.Locator($"#status-dropdown-{transactionId}").GetByRole(AriaRole.Button, new() { Name = statusName }).ClickAsync();
     }
 
+    public ILocator CategoryTree => Page.GetByTestId("category-tree");
+
+    public ILocator CategoryAnomalyAlert => Page.GetByTestId("category-anomaly-alert");
+
+    public Task OpenOperationAsync(Guid transactionId) => Page.GetByTestId($"edit-operation-{transactionId}").ClickAsync();
+
+    /// <summary>Ouvre la modale d'une opération, cherche une catégorie dans l'arbre, la choisit et enregistre.</summary>
+    public async Task ChangeCategoryAsync(Guid transactionId, string searchTerm, string categoryName)
+    {
+        await OpenOperationAsync(transactionId);
+        await Page.GetByPlaceholder("Rechercher une catégorie").FillAsync(searchTerm);
+        await CategoryTree.GetByRole(AriaRole.Button, new() { Name = categoryName }).ClickAsync();
+        await Page.RunAndWaitForResponseAsync(
+            () => Page.GetByTestId("category-modal-submit").ClickAsync(),
+            response => response.Url.Contains("handler=UpdateCategory", StringComparison.Ordinal));
+    }
+
     public Task OpenQuickRuleAsync(Guid transactionId) => Page.GetByTestId($"quick-rule-open-{transactionId}").ClickAsync();
 
     public Task OpenQuickRecurringAsync(Guid transactionId) => Page.GetByTestId($"quick-recurring-open-{transactionId}").ClickAsync();

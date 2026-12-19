@@ -1,0 +1,52 @@
+﻿@model Ledger.Features.Accounts.Pages.TransactionOperationsPageModelBase
+@* Arbre des catégories de la modale d'une opération, servi par OnGetCategoryTreeAsync à la première ouverture : *@
+@* inclus dans chaque page, il pesait environ 260 Ko pour une modale souvent jamais ouverte. *@
+@foreach (var parent in Model.ParentCategories)
+{
+    var parentName = Model.CategoryTranslations.TryGetValue(parent.Id, out var pEn) && !string.IsNullOrWhiteSpace(pEn) ? pEn : parent.Name;
+    <div class="tree-node mb-1" data-cat-id="@parent.Id" data-cat-name="@parent.Name.ToLowerInvariant() @parentName.ToLowerInvariant()">
+        <!-- Ligne Grande Catégorie (sélectionnable !) -->
+        <div class="tree-node-header d-flex align-items-center justify-content-between p-2 rounded-2 cursor-pointer"
+             id="tree-item-@parent.Id"
+             role="button"
+             tabindex="0"
+             data-is-income="@(parent.IsIncome.ToString().ToLowerInvariant())"
+             onclick="selectCategoryNode('@parent.Id', '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(parentName)', '@parent.IconName', '@parent.ColorHex', @(parent.IsIncome.ToString().ToLowerInvariant()))">
+            <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
+                <span class="tree-toggle text-secondary me-1" role="button" tabindex="0" onclick="event.stopPropagation(); toggleTreeNode('@parent.Id');" title="Toggle">
+                    <i class="bi bi-chevron-down" id="chevron-@parent.Id"></i>
+                </span>
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width: 24px; height: 24px; background-color: @parent.ColorHex; color: #fff;">
+                    <i class="bi @parent.IconName" style="font-size: 0.75rem;"></i>
+                </div>
+                <span class="fw-bold small text-dark text-truncate">@parentName</span>
+                <span class="badge @(parent.IsIncome ? "bg-success-subtle text-success" : "bg-light text-muted border") ms-1" style="font-size: 0.65rem;">
+                    @(parent.IsIncome ? Localizer["Categories.Incomes"] : Localizer["Categories.Expenses"])
+                </span>
+            </div>
+        </div>
+
+        <!-- Sous-catégories indentées -->
+        <div class="tree-children ps-4 mt-1 border-start ms-3" id="children-@parent.Id">
+            @foreach (var sub in parent.SubCategories.OrderBy(s => s.Name))
+            {
+                var subName = Model.CategoryTranslations.TryGetValue(sub.Id, out var sEn) && !string.IsNullOrWhiteSpace(sEn) ? sEn : sub.Name;
+                <div class="tree-child-item d-flex align-items-center p-1 px-2 rounded-2 cursor-pointer mb-1"
+                     id="tree-item-@sub.Id"
+                     role="button"
+                     tabindex="0"
+                     data-cat-id="@sub.Id"
+                     data-cat-name="@sub.Name.ToLowerInvariant() @subName.ToLowerInvariant()"
+                     data-is-income="@(sub.IsIncome.ToString().ToLowerInvariant())"
+                     onclick="selectCategoryNode('@sub.Id', '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(subName)', '@sub.IconName', '@sub.ColorHex', @(sub.IsIncome.ToString().ToLowerInvariant()))">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0"
+                         style="width: 20px; height: 20px; background-color: @(sub.ColorHex)20; color: @sub.ColorHex;">
+                        <i class="bi @sub.IconName" style="font-size: 0.7rem;"></i>
+                    </div>
+                    <span class="small text-truncate">@subName</span>
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -13,9 +13,11 @@ using Ledger.Tests.Fixtures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Xunit;
@@ -168,6 +170,22 @@ public sealed class TransactionLoadBudgetTests : IDisposable
         balance.Should().Be(100m + (ExpectedCredits - 10m) - (ExpectedDebits - 11m - 12m) - 5m);
     }
 
+    [Fact]
+    public async Task OnGetCategoryTreeAsync_WhenCalled_ReturnsTreePartialWithoutLoadingTransactions()
+    {
+        // Arrange
+        var model = CreateDetailsModel();
+
+        // Act
+        var result = await model.OnGetCategoryTreeAsync();
+
+        // Assert
+        var partial = result.Should().BeOfType<PartialViewResult>().Subject;
+        partial.ViewName.Should().Be("_CategoryTreeNodes");
+        model.ParentCategories.Select(c => c.Name).Should().Equal("Salaire");
+        _counter.Count.Should().Be(0);
+    }
+
     private DetailsModel CreateDetailsModel()
     {
         var balance = new Mock<IAccountBalanceService>();
@@ -182,11 +200,19 @@ public sealed class TransactionLoadBudgetTests : IDisposable
         var recurring = new Mock<IRecurringExpenseService>();
         recurring.Setup(r => r.GetMatchesForTransactionsAsync(It.IsAny<IEnumerable<Transaction>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var httpContext = new DefaultHttpContext();
+        var httpContext = new DefaultHttpContext
+        {
+            RequestServices = new ServiceCollection()
+                .AddSingleton<IModelMetadataProvider, EmptyModelMetadataProvider>()
+                .BuildServiceProvider()
+        };
         var actionContext = new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary());
         return new DetailsModel(_context, balance.Object, rules.Object, status.Object, Mock.Of<IUiSettingsService>(), recurring.Object, _localized.Object, merchants.Object, _clock)
         {
-            PageContext = new PageContext(actionContext),
+            PageContext = new PageContext(actionContext)
+            {
+                ViewData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
+            },
             TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>())
         };
     }

@@ -231,6 +231,8 @@
     "NotesHelp": "Añada una nota explicativa para recordar el motivo de este gasto o ingreso.",
     "ChooseCategoryTree": "Elegir categoría (árbol)",
     "SearchCategoryPlaceholder": "Buscar una categoría...",
+    "CategoryTreeLoadError": "No se pudo cargar el árbol de categorías.",
+    "CategoryTreeRetry": "Reintentar",
     "CurrentSelection": "Selección actual",
     "ActualDate": "Fecha real",
     "MonthShort": "mes",

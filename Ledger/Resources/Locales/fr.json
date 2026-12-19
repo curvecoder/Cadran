@@ -231,6 +231,8 @@
     "NotesHelp": "Ajoutez une note explicative pour vous rappeler à quoi correspond cette dépense ou ce revenu.",
     "ChooseCategoryTree": "Choisir la catégorie (arborescence)",
     "SearchCategoryPlaceholder": "Rechercher une catégorie...",
+    "CategoryTreeLoadError": "L'arbre des catégories n'a pas pu être chargé.",
+    "CategoryTreeRetry": "Réessayer",
     "CurrentSelection": "Sélection courante",
     "ActualDate": "Date réelle",
     "MonthShort": "mois",

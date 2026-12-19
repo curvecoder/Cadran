@@ -144,16 +144,26 @@ public abstract partial class TransactionOperationsPageModelBase(
         return defaultPeriod;
     }
 
-    protected async Task LoadReferenceSelectorsAsync(string tableColumnsKey, Guid? accountFilterForRecurring = null, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Renvoie l'arbre des catégories de la modale d'une opération (partielle <c>_CategoryTreeNodes</c>).
+    /// </summary>
+    /// <param name="cancellationToken">Jeton d'annulation de la requête.</param>
+    /// <returns>La partielle de l'arbre.</returns>
+    public async Task<IActionResult> OnGetCategoryTreeAsync(CancellationToken cancellationToken = default)
     {
-        AvailableStatuses = await StatusService.GetAllStatusesAsync(cancellationToken) ?? new();
-        TableColumnsConfig = await UiSettingsService.GetTableColumnsConfigAsync(tableColumnsKey, cancellationToken);
+        await LoadCategoriesAsync(cancellationToken);
+        return Partial("_CategoryTreeNodes", this);
+    }
 
+    private async Task LoadCategoriesAsync(CancellationToken cancellationToken)
+    {
         AvailableCategories = await DbContext.Categories
+            .AsNoTracking()
             .OrderBy(c => c.Name)
             .ToListAsync(cancellationToken);
 
         ParentCategories = await DbContext.Categories
+            .AsNoTracking()
             .Include(c => c.SubCategories)
             .Where(c => c.ParentCategoryId == null)
             .OrderBy(c => c.IsIncome)
@@ -165,6 +175,14 @@ public abstract partial class TransactionOperationsPageModelBase(
             AvailableCategories.Select(c => c.Id),
             "Name",
             cancellationToken: cancellationToken) ?? new();
+    }
+
+    protected async Task LoadReferenceSelectorsAsync(string tableColumnsKey, Guid? accountFilterForRecurring = null, CancellationToken cancellationToken = default)
+    {
+        AvailableStatuses = await StatusService.GetAllStatusesAsync(cancellationToken) ?? new();
+        TableColumnsConfig = await UiSettingsService.GetTableColumnsConfigAsync(tableColumnsKey, cancellationToken);
+
+        await LoadCategoriesAsync(cancellationToken);
 
         StatusTranslations = await LocalizedEntityService.GetTranslationsAsync(
             "TransactionCustomStatus",

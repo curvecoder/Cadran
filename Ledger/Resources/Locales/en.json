@@ -231,6 +231,8 @@
     "NotesHelp": "Add an explanatory note to remember what this expense or income is for.",
     "ChooseCategoryTree": "Choose category (tree view)",
     "SearchCategoryPlaceholder": "Search for a category...",
+    "CategoryTreeLoadError": "The category tree could not be loaded.",
+    "CategoryTreeRetry": "Try again",
     "CurrentSelection": "Current selection",
     "ActualDate": "Actual date",
     "MonthShort": "month",
