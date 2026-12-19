@@ -37,7 +37,11 @@ public sealed class PlaywrightFixture : IAsyncLifetime
         var context = await _browser.NewContextAsync(new BrowserNewContextOptions
         {
             ViewportSize = new ViewportSize { Width = 1280, Height = 720 },
-            IgnoreHTTPSErrors = true
+            IgnoreHTTPSErrors = true,
+            // Bootstrap active scroll-behavior: smooth sauf si l'utilisateur réduit les animations. Avec le défilement fluide,
+            // Playwright clique pendant que la page défile encore vers un élément hors écran : le clic tombe sur un bloc
+            // voisin et chaque nouvel essai relance un défilement, jusqu'au délai de 30 s.
+            ReducedMotion = ReducedMotion.Reduce
         }).ConfigureAwait(false);
 
         return await context.NewPageAsync().ConfigureAwait(false);
