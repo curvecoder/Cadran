@@ -50,7 +50,7 @@
                         <div class="col-md-6">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label asp-for="Input.CustomAccountTypeId" class="form-label small fw-semibold mb-0">@Localizer["Accounts.AccountType"]</label>
-                                <a href="/Accounts/Types" class="small text-primary text-decoration-none" title="Gérer ou créer d'autres types de comptes">
+                                <a href="/Accounts/Types" class="small text-primary text-decoration-none" title="@Localizer["Accounts.ManageTypesTitle"]">
                                     <i class="bi bi-gear me-1"></i>@Localizer["Accounts.ManageTypes"]
                                 </a>
                             </div>
@@ -82,7 +82,7 @@
                                 @Localizer["Accounts.OfxAccountId"]
                                 <i class="bi bi-info-circle text-muted ms-1" title="@Localizer["Accounts.OfxIdHelp"]"></i>
                             </label>
-                            <input asp-for="Input.OfxAccountId" class="form-control font-monospace" placeholder="Ex: 01234567890, 00012345678..." />
+                            <input asp-for="Input.OfxAccountId" class="form-control font-monospace" placeholder="@Localizer["Accounts.OfxIdPlaceholder"]" />
                             <span class="form-text small text-muted">@Localizer["Accounts.OfxIdHint"]</span>
                         </div>
                     </div>

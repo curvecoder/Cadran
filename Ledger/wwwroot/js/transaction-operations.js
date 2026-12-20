@@ -79,6 +79,15 @@ function filterCategoryTree(term) {
 
 var modalCurrentTxDate = '';
 
+// Le serveur affiche l'infobulle avec le nom du mois (« janvier 2027 ») : la réécriture après modification de la ligne doit
+// produire le même texte, dans la culture de la page, et non la forme numérique « 01/2027 » réservée à la pastille.
+function formatBudgetMonthName(budgetDateStr, fallbackText) {
+    var parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(budgetDateStr || '');
+    if (!parts) return fallbackText;
+    var monthStart = new Date(Number(parts[1]), Number(parts[2]) - 1, 1);
+    return monthStart.toLocaleDateString(transactionOperationsConfig.numberCulture || undefined, { month: 'long', year: 'numeric' });
+}
+
 function updateModalBudgetDateBadge() {
     var bInput = document.getElementById('modalBudgetDateInput');
     var badge = document.getElementById('modalBudgetDateBadge');
@@ -748,7 +757,7 @@ if (updateCatForm) {
             var budgetBadge = document.getElementById('budget-badge-' + txId);
             if (budgetBadge) {
                 if (data.isShifted && data.budgetBadgeText) {
-                    budgetBadge.innerHTML = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="' + escapeHtml(scriptText('BudgetShiftedTitle', [data.budgetBadgeText])) + '"><i class="bi bi-calendar-event me-1"></i> ' + escapeHtml(scriptText('BudgetBadge', [data.budgetBadgeText])) + '</span>';
+                    budgetBadge.innerHTML = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="' + escapeHtml(scriptText('BudgetShiftedTitle', [formatBudgetMonthName(data.budgetDateStr, data.budgetBadgeText)])) + '"><i class="bi bi-calendar-event me-1"></i> ' + escapeHtml(scriptText('BudgetBadge', [data.budgetBadgeText])) + '</span>';
                 } else {
                     budgetBadge.innerHTML = '';
                 }
@@ -760,7 +769,7 @@ if (updateCatForm) {
                 if (data.notes && data.notes.trim()) {
                     var escDiv = document.createElement('div');
                     escDiv.textContent = data.notes;
-                    notesBadge.innerHTML = '<div class="small text-dark bg-warning-subtle border border-warning-subtle rounded px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer" onclick="openCategoryModal(\'' + txId + '\')" title="Cliquer pour modifier la note" style="font-size: 0.78rem;"><i class="bi bi-sticky-fill text-warning"></i><span class="note-text">' + escDiv.innerHTML + '</span></div>';
+                    notesBadge.innerHTML = '<div class="small text-dark bg-warning-subtle border border-warning-subtle rounded px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer" onclick="openCategoryModal(\'' + txId + '\')" title="' + escapeHtml(scriptText('ClickToEditNote')) + '" style="font-size: 0.78rem;"><i class="bi bi-sticky-fill text-warning"></i><span class="note-text">' + escDiv.innerHTML + '</span></div>';
                 } else {
                     notesBadge.innerHTML = '';
                 }

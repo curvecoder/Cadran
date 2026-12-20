@@ -19,6 +19,13 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     public Task<IResponse?> NavigateWithSearchAsync(string baseUrl, Guid accountId, string searchTerm) =>
         Page.GotoAsync($"{baseUrl}/Accounts/Details/{accountId}?SearchTerm={Uri.EscapeDataString(searchTerm)}");
 
+    /// <summary>Titre de la modale d'application des règles sur le compte.</summary>
+    public ILocator ApplyRulesModalTitle => Page.Locator("#applyAccountRulesModalLabel");
+
+    /// <summary>Ouvre le compte sans filtre de période, pour retrouver une opération dont le mois budgétaire est décalé.</summary>
+    public Task<IResponse?> NavigateWithAllDatesAsync(string baseUrl, Guid accountId) =>
+        Page.GotoAsync($"{baseUrl}/Accounts/Details/{accountId}?Period=all");
+
     public ILocator EditRuleDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la règle automatique" });
 
     public ILocator EditRecurringDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la charge récurrente" });
@@ -115,12 +122,18 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     public async Task ChangeCategoryAsync(Guid transactionId, string searchTerm, string categoryName)
     {
         await OpenOperationAsync(transactionId);
-        await Page.GetByPlaceholder("Rechercher une catégorie").FillAsync(searchTerm);
+        await Page.Locator("#categoryTreeSearch").FillAsync(searchTerm);
         await CategoryTree.GetByRole(AriaRole.Button, new() { Name = categoryName }).ClickAsync();
         await Page.RunAndWaitForResponseAsync(
             () => Page.GetByTestId("category-modal-submit").ClickAsync(),
             response => response.Url.Contains("handler=UpdateCategory", StringComparison.Ordinal));
     }
+
+    /// <summary>Pastille du mois budgétaire de la ligne, présente seulement quand le mois budgétaire diffère du mois de l'opération.</summary>
+    public ILocator BudgetBadge(Guid transactionId) => Page.Locator($"#budget-badge-{transactionId} span.badge");
+
+    /// <summary>Badge de la note d'une opération, reconstruit par le script après un enregistrement.</summary>
+    public ILocator NoteBadge(Guid transactionId) => Page.Locator($"#notes-badge-{transactionId} [title]");
 
     public Task OpenQuickRuleAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "rule");
 

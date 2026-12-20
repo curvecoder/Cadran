@@ -28,4 +28,21 @@ public sealed class AppearancePageTests(AppWebTestFixture webFixture, Playwright
         response.Status.Should().Be(StatusCodes.Status200OK);
         await Expect(page.MainHeading).ToBeVisibleAsync();
     }
+
+    [Fact]
+    public async Task AppearancePage_WhenInterfaceIsInEnglish_ShowsSettingsInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FSettings%2FAppearance");
+        var page = new AppearancePage(Page);
+
+        // Act
+        var heading = page.TextSizeHeading;
+        var saveButton = page.SavePreferencesButton;
+
+        // Assert
+        await Expect(heading).ToBeVisibleAsync();
+        await Expect(saveButton).ToBeVisibleAsync();
+    }
 }

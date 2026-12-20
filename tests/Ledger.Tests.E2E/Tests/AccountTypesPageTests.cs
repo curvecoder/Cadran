@@ -28,4 +28,21 @@ public sealed class AccountTypesPageTests(AppWebTestFixture webFixture, Playwrig
         response.Status.Should().Be(StatusCodes.Status200OK);
         await Expect(page.MainHeading).ToBeVisibleAsync();
     }
+
+    [Fact]
+    public async Task TypesPage_WhenInterfaceIsInEnglish_ShowsTypeFormInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FAccounts%2FTypes");
+        var page = new AccountTypesPage(Page);
+
+        // Act
+        var nameInput = page.TypeNameInput;
+        var codeLabel = page.TypeCodeLabel;
+
+        // Assert
+        await Expect(nameInput).ToHaveAttributeAsync("placeholder", "E.g.: Savings account, Checking account...");
+        await Expect(codeLabel).ToHaveTextAsync("Short code / Identifier (optional)");
+    }
 }

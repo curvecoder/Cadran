@@ -28,14 +28,14 @@
     {
         <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["InfoMessage"] != null)
     {
         <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-info-circle-fill me-2"></i> @TempData["InfoMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     <partial name="~/Features/Accounts/Pages/_ManualEntryResultAlert.cshtml" />
@@ -381,7 +381,7 @@
                             <!-- Rempli dynamiquement par table-columns.js -->
                         </ul>
                     </div>
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Mode d'affichage">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="@Localizer["Accounts.DisplayModeGroup"]">
                         <button type="button" class="btn btn-outline-secondary btn-display-mode" id="btnModeCompact" onclick="setDisplayMode('compact')" title="@Localizer["Accounts.CompactMode"]">
                             <i class="bi bi-list-task me-1"></i> @Localizer["Accounts.CompactMode"]
                         </button>
@@ -500,7 +500,7 @@
                                             @if (hasExtraDetails)
                                             {
                                                 <button type="button" class="tx-detail-btn" id="btn-toggle-@t.Id"
-                                                         onclick="toggleTxDetails('@t.Id')" title="Afficher/masquer les détails bruts">
+                                                         onclick="toggleTxDetails('@t.Id')" title="@Localizer["Common.ToggleRawDetails"]">
                                                     <i class="bi bi-caret-down-fill tx-detail-icon-@t.Id"></i>
                                                 </button>
                                             }
@@ -521,7 +521,7 @@
                                                 <div class="small text-dark bg-warning-subtle border border-warning-subtle rounded px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer" 
                                                      role="button" tabindex="0"
                                                      onclick="openCategoryModal('@t.Id')"
-                                                     title="Cliquer pour modifier la note" style="font-size: 0.78rem;">
+                                                     title="@Localizer["Accounts.ClickToEditNote"]" style="font-size: 0.78rem;">
                                                     <i class="bi bi-sticky-fill text-warning"></i>
                                                     <span class="note-text">@t.Notes</span>
                                                 </div>
@@ -634,17 +634,17 @@
                     <div class="small text-muted">
                         @string.Format(Localizer["Accounts.PaginationSummary"].Value, Model.StartItemIndex, Model.EndItemIndex, Model.TotalFilteredCount)
                     </div>
-                    <nav aria-label="Pagination des opérations">
+                    <nav aria-label="@Localizer["Accounts.PaginationLabel"]">
                         <ul class="pagination pagination-sm mb-0">
                             <!-- Première page -->
                             <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
-                                <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(1) : "#")" title="@Localizer["Accounts.FirstPage"]" aria-label="Première page">
+                                <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(1) : "#")" title="@Localizer["Accounts.FirstPage"]" aria-label="@Localizer["Accounts.FirstPage"]">
                                     <i class="bi bi-chevron-double-left"></i>
                                 </a>
                             </li>
                             <!-- Page précédente -->
                             <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
-                                <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(Model.PageNumber - 1) : "#")" title="@Localizer["Accounts.PreviousPage"]" aria-label="Page précédente">
+                                <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(Model.PageNumber - 1) : "#")" title="@Localizer["Accounts.PreviousPage"]" aria-label="@Localizer["Accounts.PreviousPage"]">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -691,13 +691,13 @@
 
                             <!-- Page suivante -->
                             <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
-                                <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.PageNumber + 1) : "#")" title="@Localizer["Accounts.NextPage"]" aria-label="Page suivante">
+                                <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.PageNumber + 1) : "#")" title="@Localizer["Accounts.NextPage"]" aria-label="@Localizer["Accounts.NextPage"]">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
                             <!-- Dernière page -->
                             <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
-                                <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.TotalPages) : "#")" title="@Localizer["Accounts.LastPage"]" aria-label="Dernière page">
+                                <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.TotalPages) : "#")" title="@Localizer["Accounts.LastPage"]" aria-label="@Localizer["Accounts.LastPage"]">
                                     <i class="bi bi-chevron-double-right"></i>
                                 </a>
                             </li>
@@ -731,26 +731,26 @@
                 <form method="post" asp-page-handler="ApplyRules" asp-route-id="@Model.Account.Id">
                     <div class="modal-header bg-light">
                         <h5 class="modal-title fw-bold h6" id="applyAccountRulesModalLabel">
-                            <i class="bi bi-lightning-charge-fill text-success me-2"></i>Appliquer les règles sur ce compte
+                            <i class="bi bi-lightning-charge-fill text-success me-2"></i>@Localizer["Accounts.ApplyRulesModalTitle"]
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                     </div>
                     <div class="modal-body p-4">
                         <p class="small text-muted mb-3">
-                            Cette action évalue les opérations du compte <strong>@Model.Account.Name</strong> par rapport aux règles actives du moteur de catégorisation.
+                            @Localizer["Accounts.ApplyRulesIntroBefore"]<strong>@Model.Account.Name</strong>@Localizer["Accounts.ApplyRulesIntroAfter"]
                         </p>
 
                         <div class="mb-2">
-                            <div class="form-label small fw-semibold d-block mb-2">Mode d'application (Forçage)</div>
+                            <div class="form-label small fw-semibold d-block mb-2">@Localizer["Accounts.ApplyModeLabel"]</div>
 
                             <div class="card p-2 mb-2 border rounded-3 bg-light bg-opacity-50">
                                 <div class="form-check">
                                 <input class="form-check-input" type="radio" name="overwriteExisting" id="accModeStandard" value="false" checked>
                                     <label class="form-check-label small fw-semibold text-dark" for="accModeStandard">
-                                        <i class="bi bi-shield-check text-success me-1"></i> Uniquement les opérations non catégorisées
+                                        <i class="bi bi-shield-check text-success me-1"></i> @Localizer["Accounts.ApplyModeUncategorized"]
                                     </label>
                                     <div class="text-muted small ps-1" style="font-size: 0.75rem;">
-                                        Recommandé : n'écrase pas vos catégories déjà saisies manuellement.
+                                        @Localizer["Accounts.ApplyModeUncategorizedHelp"]
                                     </div>
                                 </div>
                             </div>
@@ -759,19 +759,19 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="overwriteExisting" id="accModeForce" value="true">
                                     <label class="form-check-label small fw-bold text-danger" for="accModeForce">
-                                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Forcer sur TOUTES les opérations (Écrasement forcé)
+                                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> @Localizer["Accounts.ApplyModeForce"]
                                     </label>
                                     <div class="text-muted small ps-1" style="font-size: 0.75rem;">
-                                        Réévalue l'intégralité des opérations du compte et remplace leur catégorie actuelle.
+                                        @Localizer["Accounts.ApplyModeForceHelp"]
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer bg-light py-2">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
                         <button type="submit" class="btn btn-success btn-sm">
-                            <i class="bi bi-play-circle-fill me-1"></i> Exécuter les règles
+                            <i class="bi bi-play-circle-fill me-1"></i> @Localizer["Accounts.RunRules"]
                         </button>
                     </div>
                 </form>

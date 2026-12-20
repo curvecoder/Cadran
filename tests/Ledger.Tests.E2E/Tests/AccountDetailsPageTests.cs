@@ -455,4 +455,93 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     // La disposition des colonnes est un réglage de toute l'application : sans remise à zéro, ces tests changeraient l'affichage des suivants.
     private Task<int> ResetAccountDetailsColumnsAsync() =>
         QueryDatabaseAsync(db => db.AppSettings.Where(s => s.Key == "Ui.TableColumns.AccountDetails").ExecuteDeleteAsync());
+
+    [Fact]
+    public async Task AccountDetailsPage_WhenInterfaceIsInEnglish_ShowsApplyRulesModalInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        var title = page.ApplyRulesModalTitle;
+
+        // Assert
+        await Expect(title).ToHaveTextAsync("Apply rules to this account");
+    }
+
+    [Fact]
+    public async Task CategoryModal_WhenInterfaceIsInEnglishAndBudgetMonthIsShifted_ShowsMonthNameInBadgeTooltipAfterSave()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = Guid.NewGuid();
+        var budgetMonth = DateTime.Today.AddDays(1 - DateTime.Today.Day).AddMonths(1);
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            db.Categories.Add(new Category { Id = Guid.NewGuid(), UserId = userId, Name = "Courses budget E2E" });
+            db.Transactions.Add(new Transaction
+            {
+                Id = transactionId,
+                UserId = userId,
+                BankAccountId = accountId,
+                Label = "CB BOULANGERIE DU PORT",
+                Amount = 12.50m,
+                Type = TransactionType.Debit,
+                Date = DateTime.Today,
+                BudgetDate = budgetMonth
+            });
+            await db.SaveChangesAsync();
+        });
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateWithAllDatesAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeCategoryAsync(transactionId, "Courses budget", "Courses budget E2E");
+
+        // Assert
+        var expectedMonth = budgetMonth.ToString("MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
+        await Expect(page.BudgetBadge(transactionId)).ToHaveAttributeAsync("title", $"Counted in the budget of {expectedMonth}");
+    }
+
+    [Fact]
+    public async Task CategoryModal_WhenInterfaceIsInEnglishAndTransactionHasNote_ShowsNoteTooltipInEnglishAfterSave()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = Guid.NewGuid();
+        var budgetMonth = DateTime.Today.AddDays(1 - DateTime.Today.Day).AddMonths(1);
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            db.Categories.Add(new Category { Id = Guid.NewGuid(), UserId = userId, Name = "Courses budget E2E" });
+            db.Transactions.Add(new Transaction
+            {
+                Id = transactionId,
+                UserId = userId,
+                BankAccountId = accountId,
+                Label = "CB BOULANGERIE DU PORT",
+                Amount = 12.50m,
+                Type = TransactionType.Debit,
+                Date = DateTime.Today,
+                BudgetDate = budgetMonth,
+                Notes = "Ticket conservé"
+            });
+            await db.SaveChangesAsync();
+        });
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateWithAllDatesAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeCategoryAsync(transactionId, "Courses budget", "Courses budget E2E");
+
+        // Assert
+        await Expect(page.NoteBadge(transactionId)).ToHaveAttributeAsync("title", "Click to edit the note");
+    }
 }

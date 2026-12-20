@@ -7,7 +7,7 @@
 
 <!-- Composant Réutilisable Icon Picker -->
 <div class="icon-picker-wrapper mb-3" id="icon-picker-component">
-    <span class="form-label small fw-semibold d-block mb-1">Icône visuelle de la catégorie</span>
+    <span class="form-label small fw-semibold d-block mb-1">@Localizer["Categories.IconPickerTitle"]</span>
 
     <div class="d-flex align-items-center gap-3 mb-2">
         <!-- Aperçu dynamique en direct -->
@@ -18,7 +18,7 @@
         <div>
             <div class="fw-semibold font-monospace small" id="icon-preview-name">@selectedIcon</div>
             <button type="button" class="btn btn-outline-secondary btn-sm mt-1" data-bs-toggle="collapse" data-bs-target="#iconPickerCollapse" aria-expanded="false">
-                <i class="bi bi-grid-3x3-gap me-1"></i> Choisir une autre icône
+                <i class="bi bi-grid-3x3-gap me-1"></i> @Localizer["Categories.IconPickerChoose"]
             </button>
         </div>
     </div>
@@ -30,7 +30,7 @@
     <div class="collapse mt-2 border rounded-3 p-3 bg-white shadow-sm" id="iconPickerCollapse">
         <div class="input-group mb-3">
             <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control form-control-sm" id="icon-search-filter" placeholder="Rechercher par mot-clé (ex: caddie, maison, train, repas)..." aria-label="Rechercher par mot-clé" />
+            <input type="text" class="form-control form-control-sm" id="icon-search-filter" placeholder="@Localizer["Categories.IconPickerSearchPlaceholder"]" aria-label="@Localizer["Categories.IconPickerSearchLabel"]" />
         </div>
 
         <div class="icon-picker-grid" style="max-height: 240px; overflow-y: auto;">
@@ -137,16 +137,37 @@
                         ("bi-question-diamond", "a categoriser incertain divers question", "Divers"),
                         ("bi-slash-circle", "hors budget exceptionnel non comptabilise", "Divers")
                     };
+
+                    // Les mots-clés de recherche gardent le nom français du groupe ; seul l'affichage est traduit.
+                    var groupLabels = new Dictionary<string, string>
+                    {
+                        ["Achats"] = Localizer["Categories.IconGroupShopping"].Value,
+                        ["Alimentation"] = Localizer["Categories.IconGroupFood"].Value,
+                        ["Animaux"] = Localizer["Categories.IconGroupPets"].Value,
+                        ["Culture"] = Localizer["Categories.IconGroupCulture"].Value,
+                        ["Divers"] = Localizer["Categories.IconGroupMiscellaneous"].Value,
+                        ["Famille"] = Localizer["Categories.IconGroupFamily"].Value,
+                        ["Finances"] = Localizer["Categories.IconGroupFinance"].Value,
+                        ["Informatique"] = Localizer["Categories.IconGroupComputing"].Value,
+                        ["Logement"] = Localizer["Categories.IconGroupHousing"].Value,
+                        ["Loisirs"] = Localizer["Categories.IconGroupLeisure"].Value,
+                        ["Quotidien"] = Localizer["Categories.IconGroupDailyLife"].Value,
+                        ["Revenus"] = Localizer["Categories.IconGroupIncome"].Value,
+                        ["Sante"] = Localizer["Categories.IconGroupHealth"].Value,
+                        ["Services"] = Localizer["Categories.IconGroupServices"].Value,
+                        ["Transport"] = Localizer["Categories.IconGroupTransport"].Value
+                    };
                 }
 
                 @foreach (var icon in icons)
                 {
+                    var groupLabel = groupLabels.TryGetValue(icon.Category, out var translatedGroup) ? translatedGroup : icon.Category;
                     <div class="col icon-item" data-keywords="@icon.ClassName @icon.Label @icon.Category">
                         <button type="button"
                                 class="btn btn-outline-light text-dark w-100 p-2 d-flex flex-column align-items-center justify-content-center border icon-btn @(icon.ClassName == selectedIcon ? "border-primary bg-primary-subtle text-primary fw-bold" : "")"
                                 data-icon="@icon.ClassName"
-                                title="@icon.Category: @icon.ClassName"
-                                aria-label="@icon.Category: @icon.ClassName">
+                                title="@groupLabel: @icon.ClassName"
+                                aria-label="@groupLabel: @icon.ClassName">
                             <i class="bi @icon.ClassName fs-4"></i>
                             <span class="small font-monospace" style="font-size: 0.65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">
                                 @icon.ClassName.Replace("bi-", "")

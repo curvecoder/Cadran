@@ -1,7 +1,8 @@
 {
   "App": {
     "Name": "Cadran",
-    "Tagline": "Gestion Financière Personnelle & Budgétaire"
+    "Tagline": "Gestion Financière Personnelle & Budgétaire",
+    "LocalDataNotice": "Données isolées & persistées en local"
   },
   "Nav": {
     "Accounts": "Comptes",
@@ -62,7 +63,30 @@
     "Show": "Afficher",
     "General": "Général",
     "MaxLength": "Ce champ ne doit pas dépasser {1} caractères.",
-    "InvalidHexColor": "Format de couleur hexadécimal invalide (ex. #3b82f6)."
+    "InvalidHexColor": "Format de couleur hexadécimal invalide (ex. #3b82f6).",
+    "Home": "Accueil",
+    "Active": "Active",
+    "Preview": "Aperçu",
+    "Validate": "Valider",
+    "Icon": "Icône",
+    "Color": "Couleur",
+    "PickColor": "Choisir une couleur",
+    "HexColorCode": "Code couleur hexadécimal",
+    "ColorGreen": "Vert",
+    "ColorCyan": "Cyan",
+    "ColorBlue": "Bleu",
+    "ColorIndigo": "Indigo",
+    "ColorAmber": "Ambre",
+    "ColorOrange": "Orange",
+    "ColorRed": "Rouge",
+    "ColorViolet": "Violet",
+    "ColorGrey": "Gris",
+    "ColorMint": "Menthe",
+    "ColorYellow": "Jaune",
+    "LivePreviewBadge": "Aperçu en direct du badge :",
+    "ToggleRawDetails": "Afficher/masquer les détails bruts",
+    "OperationsShort": "{0} op.",
+    "Breadcrumb": "Fil d'Ariane"
   },
   "Dashboard": {
     "Title": "Synthèse de votre patrimoine",
@@ -220,7 +244,33 @@
     "SaveChanges": "Enregistrer les modifications",
     "BackToAccounts": "Retour aux comptes",
     "BackToTransactions": "Retour aux opérations",
-    "BankRequired": "Sélectionnez une banque existante ou saisissez le nom d'une nouvelle."
+    "BankRequired": "Sélectionnez une banque existante ou saisissez le nom d'une nouvelle.",
+    "ManageTypesTitle": "Gérer ou créer d'autres types de comptes",
+    "OfxIdPlaceholder": "Ex: 01234567890, 00012345678...",
+    "ClickToEditNote": "Cliquer pour modifier la note",
+    "PaginationLabel": "Pagination des opérations",
+    "DisplayModeGroup": "Mode d'affichage",
+    "ModeGroup": "Mode",
+    "ApplyRulesModalTitle": "Appliquer les règles sur ce compte",
+    "ApplyRulesIntroBefore": "Cette action évalue les opérations du compte ",
+    "ApplyRulesIntroAfter": " par rapport aux règles actives du moteur de catégorisation.",
+    "ApplyModeLabel": "Mode d'application (Forçage)",
+    "ApplyModeUncategorized": "Uniquement les opérations non catégorisées",
+    "ApplyModeUncategorizedHelp": "Recommandé : n'écrase pas vos catégories déjà saisies manuellement.",
+    "ApplyModeForce": "Forcer sur TOUTES les opérations (Écrasement forcé)",
+    "ApplyModeForceHelp": "Réévalue l'intégralité des opérations du compte et remplace leur catégorie actuelle.",
+    "RunRules": "Exécuter les règles",
+    "BudgetMonthTooltip": "Mois budgétaire du {0} au {1}",
+    "DateRange": "{0} au {1}",
+    "ShortDayMonthFormat": "dd/MM",
+    "CurrentMonthFromDay": "(dès le {0})",
+    "AnomalyOnlyFilter": "Incohérences de flux uniquement (ex: Débit sur catégorie de revenu ou Crédit sur dépense)",
+    "EditCategoryTitle": "Modifier la catégorie de cette opération",
+    "ChangeStatusTitle": "Cliquer pour changer le statut",
+    "AnomalyTooltip": "Incohérence flux/catégorie : opération en {0} mais catégorie typée comme {1}",
+    "CategoryTypeIncome": "Revenu",
+    "CategoryTypeExpense": "Dépense",
+    "SplitTooltip": "Opération ventilée en {0} parts"
   },
   "Transactions": {
     "Title": "Journal global des opérations",
@@ -488,7 +538,26 @@
     "IsSavingsLabel": "Épargne (vignette Épargne des rapports)",
     "SavingsHelp": "Les opérations de cette catégorie alimentent la vignette Épargne des rapports : un débit compte comme un versement, un crédit comme un retrait. Ne catégorisez qu'un seul côté d'un virement interne, sinon les deux s'annulent.",
     "SaveCategory": "Enregistrer la catégorie",
-    "ParentCategoryBadge": "Grande catégorie"
+    "ParentCategoryBadge": "Grande catégorie",
+    "IconPickerTitle": "Icône visuelle de la catégorie",
+    "IconPickerChoose": "Choisir une autre icône",
+    "IconPickerSearchPlaceholder": "Rechercher par mot-clé (ex: caddie, maison, train, repas)...",
+    "IconPickerSearchLabel": "Rechercher par mot-clé",
+    "IconGroupShopping": "Achats",
+    "IconGroupFood": "Alimentation",
+    "IconGroupPets": "Animaux",
+    "IconGroupCulture": "Culture",
+    "IconGroupMiscellaneous": "Divers",
+    "IconGroupFamily": "Famille",
+    "IconGroupFinance": "Finances",
+    "IconGroupComputing": "Informatique",
+    "IconGroupHousing": "Logement",
+    "IconGroupLeisure": "Loisirs",
+    "IconGroupDailyLife": "Quotidien",
+    "IconGroupIncome": "Revenus",
+    "IconGroupHealth": "Santé",
+    "IconGroupServices": "Services",
+    "IconGroupTransport": "Transport"
   },
   "Rules": {
     "Title": "Règles automatiques de catégorisation",
@@ -608,7 +677,8 @@
     "ApplyModeForceDesc": "Réévalue l'intégralité des opérations et remplace leur catégorie actuelle si elles correspondent à la règle.",
     "ApplyRun": "Exécuter les règles",
     "MerchantCreateOption": "Créer « {0} »",
-    "MerchantNoneFound": "Aucun tiers trouvé"
+    "MerchantNoneFound": "Aucun tiers trouvé",
+    "QuickRuleNamePlaceholder": "Ex: Course Carrefour, Spotify..."
   },
   "Settings": {
     "Title": "Paramètres",
@@ -629,7 +699,62 @@
     "FontNotFound": "Police introuvable.",
     "SystemFontUndeletable": "Les polices de base fournies par l'application ne peuvent pas être supprimées.",
     "ActiveFontUndeletable": "Impossible de supprimer la police active. Activez d'abord une autre police.",
-    "InvalidFontUrl": "L'adresse URL Google Fonts est invalide."
+    "InvalidFontUrl": "L'adresse URL Google Fonts est invalide.",
+    "AppearanceBreadcrumb": "Paramètres d'affichage",
+    "AppearanceSubtitle": "Personnalisez la typographie, la taille du texte et le mode d'affichage par défaut de vos opérations bancaires.",
+    "AddFont": "Ajouter une police",
+    "FontFamilyCount": "Police d'écriture ({0} polices en base)",
+    "FontStoredInDatabase": "Stockée en base de données",
+    "FontSample": "Voix ambiguë d’un cœur qui au zéphir préfère les jasmins. 1234,56 €",
+    "DeleteCustomFont": "Supprimer cette police personnalisée",
+    "DeleteFontConfirm": "Supprimer la police « {0} » ?",
+    "TextSizeHeading": "Taille du texte",
+    "SizeCompact": "Compacte ({0})",
+    "SizeCompactDesc": "Maximise l'espace, idéal pour voir beaucoup d'opérations",
+    "SizeStandard": "Standard ({0})",
+    "SizeStandardDesc": "Recommandé, équilibre parfait lisibilité et compacité",
+    "SizeMedium": "Moyenne ({0})",
+    "SizeMediumDesc": "Lecture plus aérée et confortable",
+    "SizeLarge": "Grande ({0})",
+    "SizeLargeDesc": "Haute visibilité pour écrans haute résolution",
+    "DefaultDisplayHeading": "Affichage par défaut des opérations",
+    "ModeCompact": "Mode Compact",
+    "ModeCompactDescHtml": "Affiche le libellé épuré. Les références et descriptifs bruts sont masqués et se déplient d'un simple clic sur <em>« Détails »</em>.",
+    "ModeComfort": "Mode Confort",
+    "ModeComfortDesc": "Affiche directement toutes les informations sur chaque ligne (libellé, descriptif bancaire brut et référence).",
+    "BehaviorHeading": "Comportement & Affichage des opérations",
+    "PeriodCurrentMonthDefault": "Mois en cours (par défaut)",
+    "PeriodAllTransactions": "Toutes les opérations (sans filtre de date)",
+    "DefaultPeriodHelp": "Détermine quelle période est chargée automatiquement lorsque vous ouvrez vos comptes.",
+    "PageSizeRecommended": "{0} opérations (recommandé)",
+    "PageSizeOption": "{0} opérations",
+    "PageSizeUnlimited": "Illimité (jusqu'à {0})",
+    "PageSizeHelp": "Limite le nombre d'opérations affichées simultanément pour conserver une fluidité maximale.",
+    "ShowCentsHelpHtml": "Si désactivé, les montants des 5 vignettes sont arrondis à l'euro (ex: <code>1 428 €</code> au lieu de <code>1 428,50 €</code>), ce qui réduit la largeur nécessaire.",
+    "ToleranceDaysUnit": "jour(s) (±)",
+    "ToleranceHelpHtml": "Permet de détecter les doublons lors des imports et du nettoyage même si la date diffère de quelques jours (ex: week-ends, jours fériés, décalage interbancaire ou agrégateurs comme Linxo). Valeur par défaut : <code>5</code> jours.",
+    "SalaryMonthStartLabel": "Jour de début du mois budgétaire / salarial (ex: versement du salaire)",
+    "SalaryMonthDayPrefix": "Le",
+    "SalaryMonthDaySuffix": "du mois",
+    "SalaryMonthHelpHtml": "Si supérieur à 1 (ex: <code>25</code> si votre salaire arrive le 25), le filtre « Mois en cours » des opérations et du TCD couvrira la période du 25 au 24 du mois suivant au lieu du mois calendaire.",
+    "PreviewHeading": "Aperçu interactif en direct",
+    "PreviewPeriodNetBalance": "Solde Net Période",
+    "PreviewRecentTransactions": "Opérations récentes",
+    "PreviewToggleDetails": "Afficher/masquer les détails",
+    "PreviewCardDetails": "Services - PAIEMENT PAR CARTE X0305 08/10",
+    "PreviewSalaryLabel": "VIREMENT SALAIRE ACME CORP",
+    "PreviewStatusReconciled": "Pointée",
+    "PreviewStatusCleared": "Comptabilisée",
+    "PreviewCategoryFood": "Alimentation",
+    "AddFontModalTitle": "Ajouter une police personnalisée",
+    "FontNameLabel": "Nom de la police",
+    "FontNamePlaceholder": "Ex : Montserrat, Nunito, Lato...",
+    "FontCssLabel": "Règle CSS font-family",
+    "FontCssPlaceholder": "Ex : 'Montserrat', sans-serif",
+    "FontCssHelp": "Indiquez la police et les polices de repli système.",
+    "FontUrlLabel": "URL Google Fonts ou feuille CSS (optionnel)",
+    "FontUrlHelp": "Laissez vide s'il s'agit d'une police déjà installée sur l'ordinateur.",
+    "AddFontSubmit": "Ajouter à la base"
   },
   "Recurring": {
     "PageTitle": "Charges récurrentes & Coûts fixes",
@@ -700,7 +825,11 @@
     "CreatedSuccess": "La charge récurrente a été créée avec succès.",
     "UpdatedSuccess": "La charge récurrente a été mise à jour avec succès.",
     "DeletedSuccess": "La charge récurrente a été supprimée avec succès.",
-    "ConfirmDeletePrompt": "Voulez-vous vraiment supprimer la charge récurrente"
+    "ConfirmDeletePrompt": "Voulez-vous vraiment supprimer la charge récurrente",
+    "NotesPlaceholderDirectDebit": "ex: Engagement 12 mois, prélèvement automatique",
+    "NotesPlaceholderCancellation": "ex: Engagement 12 mois, résiliation en sept.",
+    "NamePlaceholder": "ex: Netflix, Loyer, EDF, Box Fibre",
+    "PatternPlaceholder": "ex: NETFLIX, FREE TELECOM, EDF"
   },
   "Reports": {
     "PageTitle": "Rapports & Graphiques",
@@ -865,7 +994,17 @@
     "PivotCellDetailsColAccount": "Compte",
     "PivotCellDetailsColAmount": "Montant",
     "PivotCellDetailsTotal": "Total sélectionné",
-    "PivotViewNameRequired": "Le nom de la vue est requis."
+    "PivotViewNameRequired": "Le nom de la vue est requis.",
+    "PivotAnomalyDetailed": "Flux inversé détecté (ex: remboursement ou dépense atypique)",
+    "PivotAnomaly": "Flux inversé détecté",
+    "PivotAnomalyBadge": "Flux inversé",
+    "PivotAnomalyBadgeTitle": "Flux inversé / incohérence",
+    "PivotMerchantCount": "{0} commerçant(s)",
+    "DefaultRecurringViewName": "Charges récurrentes par catégorie",
+    "DefaultAnnualViewName": "Analyse des dépenses annuelles",
+    "DashboardNamePlaceholder": "Ex: Budget Maison 2026",
+    "WidgetTitlePlaceholder": "Ex: Dépenses par catégorie",
+    "DashboardDescPlaceholder": "Description facultative..."
   },
   "Auth": {
     "LoginTitle": "Connexion à Cadran",
@@ -944,7 +1083,18 @@
     "CreatedSuccess": "Le tiers « {0} » a été enregistré.",
     "DeletedSuccess": "Le tiers « {0} » a été supprimé et détaché des opérations.",
     "MergeSelfError": "Impossible de fusionner un tiers avec lui-même.",
-    "MergedSuccess": "« {0} » a été fusionné vers « {1} » ({2} opérations réassignées)."
+    "MergedSuccess": "« {0} » a été fusionné vers « {1} » ({2} opérations réassignées).",
+    "ViewLinkedTransactions": "Voir les opérations associées",
+    "NamePlaceholder": "Ex: Lidl, TotalEnergies, Amazon, Netflix...",
+    "SearchInsensitiveHelp": "La recherche est insensible à la casse et aux espaces.",
+    "DefaultCategoryHelp": "Sera automatiquement proposée lors de l'attribution de ce tiers à une opération.",
+    "MergeSourceLabel": "Tiers source à fusionner :",
+    "MergeTargetLabel": "Fusionner vers le tiers cible :",
+    "MergeOption": "{0} ({1} opérations)",
+    "LinkedOperationsCount": "{0} opération(s) associées",
+    "DeleteModalConfirm": "Êtes-vous sûr de vouloir supprimer le tiers « {0} » ? ({1} opérations actuellement associées)",
+    "DeleteModalHelp": "Les opérations associées ne seront pas supprimées : leur référence de tiers sera simplement remise à vide.",
+    "IconNamePlaceholder": "ex : bi-shop, bi-cart"
   },
   "Landing": {
     "WelcomeTitle": "Bienvenue sur Cadran",
@@ -1041,7 +1191,16 @@
     "DeleteFailed": "Impossible de supprimer ce type de compte.",
     "DeletedSuccess": "Le type de compte a été supprimé.",
     "BuiltInUndeletable": "Les types de comptes natifs du système ne peuvent pas être supprimés.",
-    "TypeInUse": "Ce type de compte est associé à un ou plusieurs comptes bancaires. Modifiez d'abord ces comptes avant de supprimer ce type."
+    "TypeInUse": "Ce type de compte est associé à un ou plusieurs comptes bancaires. Modifiez d'abord ces comptes avant de supprimer ce type.",
+    "StandardBadgeTitle": "Type standard initialisé",
+    "AccountCount": "{0} compte(s)",
+    "DeleteConfirm": "Êtes-vous sûr de vouloir supprimer le type « {0} » ?",
+    "NewTypeBadge": "Nouveau type",
+    "NamePlaceholder": "Ex : Livret A, Compte de Dépôt...",
+    "CodeLabel": "Code court / Identifiant (optionnel)",
+    "CodePlaceholder": "Ex : Pel, Ldds, LivretA, Checking...",
+    "DescriptionLabel": "Description / Remarque",
+    "DescriptionPlaceholder": "Précisions sur les plafonds, conditions fiscales..."
   },
   "Statuses": {
     "Title": "Statuts des opérations",
@@ -1066,7 +1225,17 @@
     "DeleteFailed": "Impossible de supprimer ce statut.",
     "DeletedSuccess": "Le statut a été supprimé.",
     "BaseStatusesUndeletable": "Les statuts de base (Pointée, Comptabilisée, En attente) ne peuvent pas être supprimés.",
-    "StatusInUse": "Impossible de supprimer ce statut : il est utilisé par {0} opération(s). Réassignez d'abord ces opérations à un autre statut."
+    "StatusInUse": "Impossible de supprimer ce statut : il est utilisé par {0} opération(s). Réassignez d'abord ces opérations à un autre statut.",
+    "SetDefault": "Définir",
+    "SetDefaultTitle": "Définir ce statut comme défaut pour les imports",
+    "DeleteConfirm": "Êtes-vous sûr de vouloir supprimer le statut « {0} » ?",
+    "NamePlaceholder": "Ex : À vérifier, Pointée...",
+    "DescriptionLabel": "Description explicative",
+    "DescriptionPlaceholder": "Ex : Opération en attente de justificatif ou contestée",
+    "BadgeColor": "Couleur du badge",
+    "DefaultSwitch": "Définir comme statut par défaut lors des imports",
+    "DefaultSwitchHelp": "Les nouvelles opérations importées recevront automatiquement ce statut.",
+    "SaveStatus": "Enregistrer le statut"
   },
   "OperationsScript": {
     "Uncategorized": "Non catégorisé",
@@ -1111,6 +1280,7 @@
     "SplitPartPositive": "Toutes les parts doivent avoir un montant strictement supérieur à 0.",
     "SplitSaveError": "Erreur lors de l'enregistrement de la ventilation.",
     "SplitUndoConfirm": "Voulez-vous vraiment annuler la ventilation et rétablir l'opération en une seule ligne ?",
-    "SplitUndoError": "Erreur lors de la suppression de la ventilation."
+    "SplitUndoError": "Erreur lors de la suppression de la ventilation.",
+    "ClickToEditNote": "Cliquer pour modifier la note"
   }
 }

@@ -39,7 +39,7 @@
         <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
             <i class="bi bi-check-circle-fill fs-5"></i>
             <div>@TempData["SuccessMessage"]</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["ErrorMessage"] != null)
@@ -47,7 +47,7 @@
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
             <i class="bi bi-exclamation-octagon-fill fs-5"></i>
             <div>@TempData["ErrorMessage"]</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -440,7 +440,7 @@
                         <div class="col-12 col-md-6 col-xl-4 @(Model.PivotQuery.PeriodPreset == PivotPeriodPreset.Custom ? "" : "d-none")" id="customDatesContainer">
                             <div class="d-flex align-items-center gap-2">
                                 <input type="date" name="StartDate" id="pivotCustomStartDate" aria-label="@Localizer["Reports.PivotStartDate"]" class="form-control form-control-sm" value="@(Model.PivotQuery.StartDate?.ToString("yyyy-MM-dd"))" placeholder="@Localizer["Reports.PivotStartDate"]" />
-                                <span class="text-muted small">à</span>
+                                <span class="text-muted small">@Localizer["Accounts.To"]</span>
                                 <input type="date" name="EndDate" id="pivotCustomEndDate" aria-label="@Localizer["Reports.PivotEndDate"]" class="form-control form-control-sm" value="@(Model.PivotQuery.EndDate?.ToString("yyyy-MM-dd"))" placeholder="@Localizer["Reports.PivotEndDate"]" />
                                 <button type="submit" class="btn btn-sm btn-primary">
                                     <i class="bi bi-arrow-right"></i>
@@ -675,7 +675,7 @@
 
                                             <td class="text-end px-2 py-2 font-monospace @(count > 0 || val != 0 ? "pivot-clickable-cell" : "")"
                                                 style="@heatStyle"
-                                                title="@count op."
+                                                title="@Localizer["Common.OperationsShort", count]"
                                                 @if (count > 0 || val != 0) { <text>onclick="openCellDetailModal('@Html.Raw(HttpUtility.JavaScriptStringEncode(row.RowKey))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Key))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(row.Label))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Label))')"</text> }>
                                                 @if (count > 0 || val != 0)
                                                 {
@@ -689,7 +689,7 @@
                                                     }
                                                     @if (hasAnomaly)
                                                     {
-                                                        <i class="bi bi-arrow-left-right text-warning ms-1" title="Flux inversé détecté (ex: remboursement ou dépense atypique)"></i>
+                                                        <i class="bi bi-arrow-left-right text-warning ms-1" title="@Localizer["Reports.PivotAnomalyDetailed"]"></i>
                                                     }
                                                 }
                                                 else
@@ -766,7 +766,7 @@
                                                         </div>
                                                         @if (hasThirdRows)
                                                         {
-                                                            <span class="badge bg-white text-muted border ms-2 small" title="@sub.SubRows.Count commerçant(s)">@sub.SubRows.Count</span>
+                                                            <span class="badge bg-white text-muted border ms-2 small" title="@Localizer["Reports.PivotMerchantCount", sub.SubRows.Count]">@sub.SubRows.Count</span>
                                                         }
                                                     </div>
                                                 </td>
@@ -779,7 +779,7 @@
                                                     var subHasAnomaly = sub.CellHasAnomalies.TryGetValue(col.Key, out var sha) && sha;
 
                                                     <td class="text-end px-2 py-1 font-monospace @(subCount > 0 || subVal != 0 ? "pivot-clickable-cell" : "")"
-                                                        title="@subCount op."
+                                                        title="@Localizer["Common.OperationsShort", subCount]"
                                                         @if (subCount > 0 || subVal != 0) { <text>onclick="openCellDetailModal('@Html.Raw(HttpUtility.JavaScriptStringEncode(sub.RowKey))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Key))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(sub.Label))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Label))')"</text> }>
                                                         @if (subCount > 0 || subVal != 0)
                                                         {
@@ -793,7 +793,7 @@
                                                             }
                                                             @if (subHasAnomaly)
                                                             {
-                                                                <i class="bi bi-arrow-left-right text-warning ms-1" title="Flux inversé détecté"></i>
+                                                                <i class="bi bi-arrow-left-right text-warning ms-1" title="@Localizer["Reports.PivotAnomaly"]"></i>
                                                             }
                                                         }
                                                         else
@@ -852,7 +852,7 @@
                                                             var thirdHasAnomaly = third.CellHasAnomalies.TryGetValue(col.Key, out var tha) && tha;
 
                                                             <td class="text-end px-2 py-1 font-monospace @(thirdCount > 0 || thirdVal != 0 ? "pivot-clickable-cell" : "")"
-                                                                title="@thirdCount op."
+                                                                title="@Localizer["Common.OperationsShort", thirdCount]"
                                                                 @if (thirdCount > 0 || thirdVal != 0) { <text>onclick="openCellDetailModal('@Html.Raw(HttpUtility.JavaScriptStringEncode(third.RowKey))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Key))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(third.Label))', '@Html.Raw(HttpUtility.JavaScriptStringEncode(col.Label))')"</text> }>
                                                                 @if (thirdCount > 0 || thirdVal != 0)
                                                                 {
@@ -866,7 +866,7 @@
                                                                     }
                                                                     @if (thirdHasAnomaly)
                                                                     {
-                                                                        <i class="bi bi-arrow-left-right text-warning ms-1" title="Flux inversé détecté"></i>
+                                                                        <i class="bi bi-arrow-left-right text-warning ms-1" title="@Localizer["Reports.PivotAnomaly"]"></i>
                                                                     }
                                                                 }
                                                                 else
@@ -1042,7 +1042,7 @@
                     <h5 class="modal-title fw-bold" id="savePivotModalLabel">
                         <i class="bi bi-floppy text-primary me-2"></i>@Localizer["Reports.PivotSaveModalTitle"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body">
                     @if (Model.CurrentSavedView != null)
@@ -1073,7 +1073,7 @@
                     <div class="mb-3">
                         <label for="pivotNameInput" class="form-label small fw-bold">@Localizer["Reports.PivotViewName"] <span class="text-danger">*</span></label>
                         <input type="text" name="SavePivot.Name" id="pivotNameInput" aria-label="@Localizer["Reports.PivotViewName"]" class="form-control form-control-sm" required
-                               value="@(Model.CurrentSavedView?.Name ?? (Model.PivotQuery.FlowFilter == PivotFlowFilter.RecurringOnly ? "Charges récurrentes par catégorie" : "Analyse des dépenses annuelles"))" />
+                               value="@(Model.CurrentSavedView?.Name ?? (Model.PivotQuery.FlowFilter == PivotFlowFilter.RecurringOnly ? Localizer["Reports.DefaultRecurringViewName"].Value : Localizer["Reports.DefaultAnnualViewName"].Value))" />
                     </div>
                     <div class="mb-3">
                         <label for="pivotDescInput" class="form-label small fw-bold">@Localizer["Reports.PivotViewDesc"]</label>
@@ -1104,16 +1104,16 @@
                     <h5 class="modal-title fw-bold" id="newDashboardModalLabel">
                         <i class="bi bi-folder-plus text-primary me-2"></i>@Localizer["Reports.NewDashboard"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="dashInputName" class="form-label small fw-bold">@Localizer["Reports.DashboardNameLabel"] <span class="text-danger">*</span></label>
-                        <input type="text" asp-for="DashInput.Name" id="dashInputName" aria-label="@Localizer["Reports.DashboardNameLabel"]" class="form-control form-control-sm" placeholder="Ex: Budget Maison 2026" required />
+                        <input type="text" asp-for="DashInput.Name" id="dashInputName" aria-label="@Localizer["Reports.DashboardNameLabel"]" class="form-control form-control-sm" placeholder="@Localizer["Reports.DashboardNamePlaceholder"]" required />
                     </div>
                     <div class="mb-3">
                         <label for="dashInputDesc" class="form-label small fw-bold">@Localizer["Reports.DashboardDescLabel"]</label>
-                        <textarea asp-for="DashInput.Description" id="dashInputDesc" aria-label="@Localizer["Reports.DashboardDescLabel"]" class="form-control form-control-sm" rows="2" placeholder="Description facultative..."></textarea>
+                        <textarea asp-for="DashInput.Description" id="dashInputDesc" aria-label="@Localizer["Reports.DashboardDescLabel"]" class="form-control form-control-sm" rows="2" placeholder="@Localizer["Reports.DashboardDescPlaceholder"]"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1139,7 +1139,7 @@
                         <i class="bi bi-plus-square text-primary me-2" aria-hidden="true"></i><span id="widgetModalTitleText"
                             data-add-title="@Localizer["Reports.AddWidget"]" data-edit-title="@Localizer["Reports.EditWidget"]">@(isEditingWidget ? Localizer["Reports.EditWidget"] : Localizer["Reports.AddWidget"])</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body">
                     @if (Model.WidgetValidationErrors.Count > 0)
@@ -1156,7 +1156,7 @@
                     <div class="row g-3">
                         <div class="col-12 col-md-8">
                             <label for="widgInputTitle" class="form-label small fw-bold">@Localizer["Reports.WidgetTitleLabel"] <span class="text-danger">*</span></label>
-                            <input type="text" asp-for="WidgInput.Title" id="widgInputTitle" aria-label="@Localizer["Reports.WidgetTitleLabel"]" class="form-control form-control-sm" placeholder="Ex: Dépenses par catégorie" required />
+                            <input type="text" asp-for="WidgInput.Title" id="widgInputTitle" aria-label="@Localizer["Reports.WidgetTitleLabel"]" class="form-control form-control-sm" placeholder="@Localizer["Reports.WidgetTitlePlaceholder"]" required />
                         </div>
                         <div class="col-12 col-md-4">
                             <label for="widgInputWidth" class="form-label small fw-bold">@Localizer["Reports.WidgetWidthLabel"]</label>
@@ -1257,7 +1257,7 @@
                         <div class="text-muted small" id="pivotCellDetailSubtitle">...</div>
                     </div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
             </div>
             <div class="modal-body p-0">
                 <!-- État de chargement -->
@@ -1425,6 +1425,15 @@
                 .replace(/'/g, "&#039;");
         }
 
+        const detailTexts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["operationsShort"] = Localizer["Common.OperationsShort"].Value,
+            ["credit"] = Localizer["Transactions.Credit"].Value,
+            ["debit"] = Localizer["Transactions.Debit"].Value,
+            ["anomalyBadge"] = Localizer["Reports.PivotAnomalyBadge"].Value,
+            ["anomalyBadgeTitle"] = Localizer["Reports.PivotAnomalyBadgeTitle"].Value
+        }));
+
         function formatCurrency(amount) {
             return new Intl.NumberFormat('@uiCulture.Name', { style: 'currency', currency: 'EUR' }).format(amount);
         }
@@ -1472,12 +1481,12 @@
                 loadingEl.classList.add('d-none');
                 if (!data || !data.transactions || data.transactions.length === 0) {
                     emptyEl.classList.remove('d-none');
-                    subtitleEl.innerText = (data ? data.rowLabel : rowLabel) + ' • ' + (data ? data.columnLabel : colLabel) + ' (0 op.)';
+                    subtitleEl.innerText = (data ? data.rowLabel : rowLabel) + ' • ' + (data ? data.columnLabel : colLabel) + ' (' + detailTexts.operationsShort.replace('{0}', '0') + ')';
                     totalEl.innerText = formatCurrency(0);
                     return;
                 }
 
-                subtitleEl.innerText = (data.rowLabel || rowLabel) + ' • ' + (data.columnLabel || colLabel) + ' (' + data.count + ' op.)';
+                subtitleEl.innerText = (data.rowLabel || rowLabel) + ' • ' + (data.columnLabel || colLabel) + ' (' + detailTexts.operationsShort.replace('{0}', function () { return data.count; }) + ')';
                 totalEl.innerText = formatCurrency(data.totalAmount);
                 totalEl.className = 'fw-bold font-monospace fs-6 ' + (data.totalAmount < 0 ? 'text-danger' : 'text-success');
 
@@ -1489,10 +1498,10 @@
                     var formattedDate = tx.date ? new Date(tx.date).toLocaleDateString('@culture.Name') : '';
                     var isCredit = tx.type === 1 || tx.type === 'Credit';
                     var typeBadge = isCredit
-                        ? '<span class="badge bg-success-subtle text-success me-2">Crédit</span>'
-                        : '<span class="badge bg-danger-subtle text-danger me-2">Débit</span>';
+                        ? '<span class="badge bg-success-subtle text-success me-2">' + escapeHtml(detailTexts.credit) + '</span>'
+                        : '<span class="badge bg-danger-subtle text-danger me-2">' + escapeHtml(detailTexts.debit) + '</span>';
                     var anomalyBadge = tx.isAnomaly
-                        ? '<span class="badge bg-warning-subtle text-warning-emphasis ms-2" title="Flux inversé / incohérence"><i class="bi bi-arrow-left-right me-1"></i>Flux inversé</span>'
+                        ? '<span class="badge bg-warning-subtle text-warning-emphasis ms-2" title="' + escapeHtml(detailTexts.anomalyBadgeTitle) + '"><i class="bi bi-arrow-left-right me-1"></i>' + escapeHtml(detailTexts.anomalyBadge) + '</span>'
                         : '';
 
                     html += '<tr>' +

@@ -28,4 +28,21 @@ public sealed class MerchantsPageTests(AppWebTestFixture webFixture, PlaywrightF
         response.Status.Should().Be(StatusCodes.Status200OK);
         await Expect(page.MainHeading).ToBeVisibleAsync();
     }
+
+    [Fact]
+    public async Task MerchantsPage_WhenInterfaceIsInEnglish_ShowsMerchantFormInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FMerchants");
+        var page = new MerchantsPage(Page);
+
+        // Act
+        var nameInput = page.MerchantNameInput;
+        var targetLabel = page.MergeTargetLabel;
+
+        // Assert
+        await Expect(nameInput).ToHaveAttributeAsync("placeholder", "E.g.: Lidl, TotalEnergies, Amazon, Netflix...");
+        await Expect(targetLabel).ToContainTextAsync("Merge into the target merchant:");
+    }
 }

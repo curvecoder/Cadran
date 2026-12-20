@@ -1,7 +1,7 @@
 @page "/Accounts/Types"
 @model Ledger.Features.Accounts.Pages.TypesModel
 @{
-    ViewData["Title"] = "Types de comptes";
+    ViewData["Title"] = Localizer["Nav.AccountTypes"].Value;
     Layout = "_Layout";
 }
 
@@ -9,7 +9,7 @@
     <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <nav aria-label="breadcrumb">
+            <nav aria-label="@Localizer["Common.Breadcrumb"]">
                 <ol class="breadcrumb small mb-1">
                     <li class="breadcrumb-item"><a href="/Accounts" class="text-decoration-none">@Localizer["Nav.Accounts"]</a></li>
                     <li class="breadcrumb-item active" aria-current="page">@Localizer["AccountTypes.Title"]</li>
@@ -37,14 +37,14 @@
     {
         <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -88,7 +88,7 @@
                                 }
                                 @if (t.IsSystem)
                                 {
-                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.65rem;" title="Type standard initialisé">@Localizer["AccountTypes.StandardBadge"]</span>
+                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.65rem;" title="@Localizer["AccountTypes.StandardBadgeTitle"]">@Localizer["AccountTypes.StandardBadge"]</span>
                                 }
                             </td>
                             <td>
@@ -113,21 +113,21 @@
                             </td>
                             <td class="text-center">
                                 <span class="badge bg-light text-dark border">
-                                    @item.AccountCount compte(s)
+                                    @Localizer["AccountTypes.AccountCount", item.AccountCount]
                                 </span>
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
                                             onclick="editType('@t.Id', '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.LocalizedName)', '@(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(t.Code ?? ""))', '@(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(t.Description ?? ""))', '@((int)t.CategoryGroup)', '@t.ColorHex', '@t.IconName')"
-                                            title="Modifier">
+                                            title="@Localizer["Common.Edit"]">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     @if (!t.IsSystem)
                                     {
                                         <form method="post" asp-page-handler="Delete" asp-route-id="@t.Id" class="d-inline"
-                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le type \'@t.Name\' ?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Supprimer" @(item.AccountCount > 0 ? "disabled" : "")>
+                                              onsubmit="return confirm(@(System.Text.Json.JsonSerializer.Serialize(Localizer["AccountTypes.DeleteConfirm", t.Name].Value)))">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="@Localizer["Common.Delete"]" @(item.AccountCount > 0 ? "disabled" : "")>
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -154,16 +154,16 @@
                     <h5 class="modal-title fw-bold h6" id="typeModalLabel">
                         <i class="bi bi-wallet2 text-primary me-2"></i>@Localizer["AccountTypes.NewType"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body p-4">
                     <!-- Aperçu en direct -->
                     <div class="p-3 bg-light rounded-3 text-center mb-3 border">
-                        <div class="small text-muted mb-2">Aperçu en direct du badge :</div>
+                        <div class="small text-muted mb-2">@Localizer["Common.LivePreviewBadge"]</div>
                         <span id="previewBadge" class="badge rounded-pill border px-2 py-1 small d-inline-flex align-items-center gap-1"
                               style="background-color: #0dcaf015; color: #0dcaf0; border-color: #0dcaf040 !important; font-size: 0.8rem;">
                             <i id="previewIcon" class="bi bi-piggy-bank"></i>
-                            <span id="previewName">Nouveau type</span>
+                            <span id="previewName">@Localizer["AccountTypes.NewTypeBadge"]</span>
                         </span>
                     </div>
 
@@ -173,14 +173,14 @@
                             @Localizer["Common.Name"] <span class="text-danger">*</span>
                         </label>
                         <input type="text" class="form-control form-control-sm" id="typeNameInput" name="Input.Name" required
-                               placeholder="Ex : Livret A, Compte de Dépôt..." oninput="updateLivePreview()" />
+                               placeholder="@Localizer["AccountTypes.NamePlaceholder"]" oninput="updateLivePreview()" />
                     </div>
 
                     <!-- Code technique optionnel -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold" for="typeCodeInput">Code court / Identifiant (optionnel)</label>
+                        <label class="form-label small fw-semibold" for="typeCodeInput">@Localizer["AccountTypes.CodeLabel"]</label>
                         <input type="text" class="form-control form-control-sm" id="typeCodeInput" name="Input.Code"
-                               placeholder="Ex : Pel, Ldds, LivretA, Checking..." />
+                               placeholder="@Localizer["AccountTypes.CodePlaceholder"]" />
                     </div>
 
                     <!-- Groupe patrimonial -->
@@ -197,36 +197,36 @@
 
                     <!-- Description -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold" for="typeDescInput">Description / Remarque</label>
+                        <label class="form-label small fw-semibold" for="typeDescInput">@Localizer["AccountTypes.DescriptionLabel"]</label>
                         <textarea class="form-control form-control-sm" id="typeDescInput" name="Input.Description" rows="2"
-                                  placeholder="Précisions sur les plafonds, conditions fiscales..."></textarea>
+                                  placeholder="@Localizer["AccountTypes.DescriptionPlaceholder"]"></textarea>
                     </div>
 
                     <!-- Sélecteur de couleur -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold mb-1" for="colorHexInput">Couleur</label>
+                        <label class="form-label small fw-semibold mb-1" for="colorHexInput">@Localizer["Common.Color"]</label>
                         <div class="d-flex align-items-center gap-2">
                             <input type="color" class="form-control form-control-color border-0 p-0" id="colorPicker" value="#0dcaf0"
-                                   style="width: 36px; height: 36px;" aria-label="Couleur" title="Choisir une couleur" oninput="syncColorFromPicker(this.value)" />
+                                   style="width: 36px; height: 36px;" aria-label="@Localizer["Common.Color"]" title="@Localizer["Common.PickColor"]" oninput="syncColorFromPicker(this.value)" />
                             <input type="text" class="form-control form-control-sm font-monospace" id="colorHexInput" name="Input.ColorHex"
-                                   value="#0dcaf0" style="max-width: 100px;" aria-label="Code couleur hexadécimal" oninput="syncColorFromHex(this.value)" />
+                                   value="#0dcaf0" style="max-width: 100px;" aria-label="@Localizer["Common.HexColorCode"]" oninput="syncColorFromHex(this.value)" />
                             
                             <!-- Couleurs rapides -->
                             <div class="d-flex gap-1 ms-auto">
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #3b82f6;" onclick="setColor('#3b82f6')" title="Bleu" aria-label="Bleu"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #0dcaf0;" onclick="setColor('#0dcaf0')" title="Cyan" aria-label="Cyan"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #198754;" onclick="setColor('#198754')" title="Vert" aria-label="Vert"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #6f42c1;" onclick="setColor('#6f42c1')" title="Violet" aria-label="Violet"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #ffc107;" onclick="setColor('#ffc107')" title="Jaune" aria-label="Jaune"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #fd7e14;" onclick="setColor('#fd7e14')" title="Orange" aria-label="Orange"></button>
-                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #6c757d;" onclick="setColor('#6c757d')" title="Gris" aria-label="Gris"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #3b82f6;" onclick="setColor('#3b82f6')" title="@Localizer["Common.ColorBlue"]" aria-label="@Localizer["Common.ColorBlue"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #0dcaf0;" onclick="setColor('#0dcaf0')" title="@Localizer["Common.ColorCyan"]" aria-label="@Localizer["Common.ColorCyan"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #198754;" onclick="setColor('#198754')" title="@Localizer["Common.ColorGreen"]" aria-label="@Localizer["Common.ColorGreen"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #6f42c1;" onclick="setColor('#6f42c1')" title="@Localizer["Common.ColorViolet"]" aria-label="@Localizer["Common.ColorViolet"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #ffc107;" onclick="setColor('#ffc107')" title="@Localizer["Common.ColorYellow"]" aria-label="@Localizer["Common.ColorYellow"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #fd7e14;" onclick="setColor('#fd7e14')" title="@Localizer["Common.ColorOrange"]" aria-label="@Localizer["Common.ColorOrange"]"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border" style="width: 22px; height: 22px; background-color: #6c757d;" onclick="setColor('#6c757d')" title="@Localizer["Common.ColorGrey"]" aria-label="@Localizer["Common.ColorGrey"]"></button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Sélecteur d'icône -->
                     <div class="mb-3">
-                        <span class="form-label small fw-semibold d-block mb-1">Icône</span>
+                        <span class="form-label small fw-semibold d-block mb-1">@Localizer["Common.Icon"]</span>
                         <input type="hidden" id="iconNameInput" name="Input.IconName" value="bi-piggy-bank" />
                         <div class="d-flex flex-wrap gap-1 p-2 bg-light rounded-3 border" id="iconPalette">
                             @{
@@ -329,7 +329,7 @@
         }
 
         function updateLivePreview() {
-            var name = document.getElementById('typeNameInput').value.trim() || 'Nouveau type';
+            var name = document.getElementById('typeNameInput').value.trim() || @(System.Text.Json.JsonSerializer.Serialize(Localizer["AccountTypes.NewTypeBadge"].Value));
             var hex = document.getElementById('colorHexInput').value.trim() || '#0dcaf0';
             var icon = document.getElementById('iconNameInput').value || 'bi-piggy-bank';
 

@@ -28,7 +28,7 @@
     {
         <div class="alert alert-success alert-dismissible fade show small py-2 px-3 shadow-sm border-0 mb-3" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -36,7 +36,7 @@
     {
         <div class="alert alert-danger alert-dismissible fade show small py-2 px-3 shadow-sm border-0 mb-3" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -133,7 +133,7 @@
                                 <td class="text-center">
                                     @if (item.TransactionCount > 0)
                                     {
-                                        <a href="/Transactions?SearchTerm=@Uri.EscapeDataString(m.Name)" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-2 py-1" title="Voir les opérations associées">
+                                        <a href="/Transactions?SearchTerm=@Uri.EscapeDataString(m.Name)" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-2 py-1" title="@Localizer["Merchants.ViewLinkedTransactions"]">
                                             <i class="bi bi-receipt me-1"></i> @item.TransactionCount
                                         </a>
                                     }
@@ -178,7 +178,7 @@
                     </div>
                     <h5 class="modal-title fw-bold mb-0 text-dark" id="merchantModalTitle">@Localizer["Merchants.NewMerchant"]</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
             </div>
             <form method="post" asp-page-handler="Save">
                 <input type="hidden" id="modalMerchantId" name="Input.Id" value="" />
@@ -187,9 +187,9 @@
                         <label class="form-label small fw-semibold" for="modalMerchantName">
                             @Localizer["Merchants.MerchantName"] <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control" id="modalMerchantName" name="Input.Name" required placeholder="Ex: Lidl, TotalEnergies, Amazon, Netflix..." />
+                        <input type="text" class="form-control" id="modalMerchantName" name="Input.Name" required placeholder="@Localizer["Merchants.NamePlaceholder"]" />
                         <div class="form-text text-muted" style="font-size: 0.72rem;">
-                            La recherche est insensible à la casse et aux espaces.
+                            @Localizer["Merchants.SearchInsensitiveHelp"]
                         </div>
                     </div>
 
@@ -213,18 +213,18 @@
                             }
                         </select>
                         <div class="form-text text-muted" style="font-size: 0.72rem;">
-                            Sera automatiquement proposée lors de l'attribution de ce tiers à une opération.
+                            @Localizer["Merchants.DefaultCategoryHelp"]
                         </div>
                     </div>
 
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label small fw-semibold" for="modalColorHex">Couleur</label>
+                            <label class="form-label small fw-semibold" for="modalColorHex">@Localizer["Common.Color"]</label>
                             <input type="color" class="form-control form-control-color w-100" id="modalColorHex" name="Input.ColorHex" value="#6366f1" />
                         </div>
                         <div class="col-6">
-                            <label class="form-label small fw-semibold" for="modalIconName">Icône</label>
-                            <input type="text" class="form-control form-control-sm" id="modalIconName" name="Input.IconName" value="bi-shop" placeholder="ex: bi-shop, bi-cart" />
+                            <label class="form-label small fw-semibold" for="modalIconName">@Localizer["Common.Icon"]</label>
+                            <input type="text" class="form-control form-control-sm" id="modalIconName" name="Input.IconName" value="bi-shop" placeholder="@Localizer["Merchants.IconNamePlaceholder"]" />
                         </div>
                     </div>
                 </div>
@@ -250,7 +250,7 @@
                     </div>
                     <h5 class="modal-title fw-bold mb-0 text-dark">@Localizer["Merchants.MergeMerchant"]</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
             </div>
             <form method="post" asp-page-handler="Merge">
                 <input type="hidden" id="mergeSourceId" name="sourceId" value="" />
@@ -261,21 +261,21 @@
                     </div>
 
                     <div class="p-3 bg-light rounded-3 border mb-3">
-                        <div class="text-muted small fw-semibold text-uppercase">Tiers source à fusionner :</div>
+                        <div class="text-muted small fw-semibold text-uppercase">@Localizer["Merchants.MergeSourceLabel"]</div>
                         <div class="fw-bold fs-6 text-dark mt-1" id="mergeSourceName"></div>
                         <div class="text-muted small" id="mergeSourceCount"></div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label small fw-semibold" for="mergeTargetSelect">
-                            Fusionner vers le tiers cible : <span class="text-danger">*</span>
+                            @Localizer["Merchants.MergeTargetLabel"] <span class="text-danger">*</span>
                         </label>
                         <select class="form-select" id="mergeTargetSelect" name="targetId" required>
                             <option value="">@Localizer["Merchants.SelectMerchant"]</option>
                             @foreach (var item in Model.Merchants)
                             {
                                 <option value="@item.Merchant.Id" class="opt-merchant-@item.Merchant.Id">
-                                    @item.Merchant.Name (@item.TransactionCount opérations)
+                                    @Localizer["Merchants.MergeOption", item.Merchant.Name, item.TransactionCount]
                                 </option>
                             }
                         </select>
@@ -303,14 +303,14 @@
                     </div>
                     <h5 class="modal-title fw-bold mb-0 text-danger">@Localizer["Merchants.DeleteMerchant"]</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
             </div>
             <form method="post" asp-page-handler="Delete">
                 <input type="hidden" id="deleteMerchantId" name="id" value="" />
                 <div class="modal-body p-4">
                     <p class="mb-2" id="deleteConfirmText"></p>
                     <div class="text-muted small">
-                        Les opérations associées ne seront pas supprimées : leur référence de tiers sera simplement remise à vide.
+                        @Localizer["Merchants.DeleteModalHelp"]
                     </div>
                 </div>
                 <div class="modal-footer bg-light py-2">
@@ -326,6 +326,17 @@
 
 @section Scripts {
     <script>
+        const texts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["linkedOperationsCount"] = Localizer["Merchants.LinkedOperationsCount"].Value,
+            ["deleteConfirm"] = Localizer["Merchants.DeleteModalConfirm"].Value
+        }));
+
+        // Remplacement en une seule passe : un nom de tiers contenant « {1} » ne doit pas être réinterprété comme un paramètre.
+        function formatText(template, values) {
+            return template.replace(/\{(\d+)\}/g, function (match, index) { return String(values[Number(index)]); });
+        }
+
         var bsMerchantModal = null;
         var bsMergeModal = null;
         var bsDeleteModal = null;
@@ -359,7 +370,7 @@
         function openMergeModal(id, name, txCount) {
             document.getElementById('mergeSourceId').value = id;
             document.getElementById('mergeSourceName').textContent = name;
-            document.getElementById('mergeSourceCount').textContent = txCount + ' opération(s) associées';
+            document.getElementById('mergeSourceCount').textContent = formatText(texts.linkedOperationsCount, [txCount]);
 
             // Masquer l'option de soi-même dans le select cible
             var select = document.getElementById('mergeTargetSelect');
@@ -380,7 +391,7 @@
 
         function openDeleteModal(id, name, txCount) {
             document.getElementById('deleteMerchantId').value = id;
-            document.getElementById('deleteConfirmText').textContent = 'Êtes-vous sûr de vouloir supprimer le tiers « ' + name + ' » ? (' + txCount + ' opérations actuellement associées)';
+            document.getElementById('deleteConfirmText').textContent = formatText(texts.deleteConfirm, [name, txCount]);
 
             var el = document.getElementById('deleteModal');
             bsDeleteModal = bootstrap.Modal.getInstance(el) || new bootstrap.Modal(el);

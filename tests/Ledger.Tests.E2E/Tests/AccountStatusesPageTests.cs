@@ -28,4 +28,21 @@ public sealed class AccountStatusesPageTests(AppWebTestFixture webFixture, Playw
         response.Status.Should().Be(StatusCodes.Status200OK);
         await Expect(page.MainHeading).ToBeVisibleAsync();
     }
+
+    [Fact]
+    public async Task StatusesPage_WhenInterfaceIsInEnglish_ShowsStatusFormInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FAccounts%2FStatuses");
+        var page = new StatusesPage(Page);
+
+        // Act
+        var nameInput = page.StatusNameInput;
+        var colorLabel = page.BadgeColorLabel;
+
+        // Assert
+        await Expect(nameInput).ToHaveAttributeAsync("placeholder", "E.g.: To review, Cleared...");
+        await Expect(colorLabel).ToHaveTextAsync("Badge color");
+    }
 }

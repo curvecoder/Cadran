@@ -1,7 +1,8 @@
 {
   "App": {
     "Name": "Cadran",
-    "Tagline": "Personal Financial & Budget Management"
+    "Tagline": "Personal Financial & Budget Management",
+    "LocalDataNotice": "Data isolated & stored locally"
   },
   "Nav": {
     "Accounts": "Accounts",
@@ -62,7 +63,30 @@
     "Show": "Show",
     "General": "General",
     "MaxLength": "This field must not exceed {1} characters.",
-    "InvalidHexColor": "Invalid hexadecimal color format (e.g. #3b82f6)."
+    "InvalidHexColor": "Invalid hexadecimal color format (e.g. #3b82f6).",
+    "Home": "Home",
+    "Active": "Active",
+    "Preview": "Preview",
+    "Validate": "Validate",
+    "Icon": "Icon",
+    "Color": "Color",
+    "PickColor": "Choose a color",
+    "HexColorCode": "Hexadecimal color code",
+    "ColorGreen": "Green",
+    "ColorCyan": "Cyan",
+    "ColorBlue": "Blue",
+    "ColorIndigo": "Indigo",
+    "ColorAmber": "Amber",
+    "ColorOrange": "Orange",
+    "ColorRed": "Red",
+    "ColorViolet": "Violet",
+    "ColorGrey": "Grey",
+    "ColorMint": "Mint",
+    "ColorYellow": "Yellow",
+    "LivePreviewBadge": "Live badge preview:",
+    "ToggleRawDetails": "Show/hide the raw details",
+    "OperationsShort": "{0} tx",
+    "Breadcrumb": "Breadcrumb"
   },
   "Dashboard": {
     "Title": "Wealth & Net Worth Summary",
@@ -220,7 +244,33 @@
     "SaveChanges": "Save changes",
     "BackToAccounts": "Back to accounts",
     "BackToTransactions": "Back to transactions",
-    "BankRequired": "Select an existing bank or enter the name of a new one."
+    "BankRequired": "Select an existing bank or enter the name of a new one.",
+    "ManageTypesTitle": "Manage or create other account types",
+    "OfxIdPlaceholder": "E.g.: 01234567890, 00012345678...",
+    "ClickToEditNote": "Click to edit the note",
+    "PaginationLabel": "Transactions pagination",
+    "DisplayModeGroup": "Display mode",
+    "ModeGroup": "Mode",
+    "ApplyRulesModalTitle": "Apply rules to this account",
+    "ApplyRulesIntroBefore": "This action evaluates the transactions of the account ",
+    "ApplyRulesIntroAfter": " against the active rules of the categorization engine.",
+    "ApplyModeLabel": "Application mode (override)",
+    "ApplyModeUncategorized": "Uncategorized transactions only",
+    "ApplyModeUncategorizedHelp": "Recommended: does not overwrite the categories you already entered manually.",
+    "ApplyModeForce": "Force on ALL transactions (forced overwrite)",
+    "ApplyModeForceHelp": "Re-evaluates all the transactions of the account and replaces their current category.",
+    "RunRules": "Run the rules",
+    "BudgetMonthTooltip": "Budget month from day {0} to day {1}",
+    "DateRange": "{0} to {1}",
+    "ShortDayMonthFormat": "MM/dd",
+    "CurrentMonthFromDay": "(from day {0})",
+    "AnomalyOnlyFilter": "Flow inconsistencies only (e.g. debit on an income category or credit on an expense)",
+    "EditCategoryTitle": "Edit the category of this transaction",
+    "ChangeStatusTitle": "Click to change the status",
+    "AnomalyTooltip": "Flow/category inconsistency: the transaction is a {0} but the category is typed as {1}",
+    "CategoryTypeIncome": "Income",
+    "CategoryTypeExpense": "Expense",
+    "SplitTooltip": "Transaction split into {0} parts"
   },
   "Transactions": {
     "Title": "All Transactions Journal",
@@ -488,7 +538,26 @@
     "IsSavingsLabel": "Savings (Savings card in reports)",
     "SavingsHelp": "Transactions in this category feed the Savings card in reports: a debit counts as a deposit, a credit as a withdrawal. Categorize only one side of an internal transfer, otherwise both cancel out.",
     "SaveCategory": "Save category",
-    "ParentCategoryBadge": "Main category"
+    "ParentCategoryBadge": "Main category",
+    "IconPickerTitle": "Category icon",
+    "IconPickerChoose": "Choose another icon",
+    "IconPickerSearchPlaceholder": "Search by French keyword or icon name (e.g. caddie, maison, train, bi-cart)...",
+    "IconPickerSearchLabel": "Search by keyword",
+    "IconGroupShopping": "Shopping",
+    "IconGroupFood": "Food",
+    "IconGroupPets": "Pets",
+    "IconGroupCulture": "Culture",
+    "IconGroupMiscellaneous": "Miscellaneous",
+    "IconGroupFamily": "Family",
+    "IconGroupFinance": "Finance",
+    "IconGroupComputing": "Computing",
+    "IconGroupHousing": "Housing",
+    "IconGroupLeisure": "Leisure",
+    "IconGroupDailyLife": "Daily life",
+    "IconGroupIncome": "Income",
+    "IconGroupHealth": "Health",
+    "IconGroupServices": "Services",
+    "IconGroupTransport": "Transport"
   },
   "Rules": {
     "Title": "Automated Categorization Rules",
@@ -608,7 +677,8 @@
     "ApplyModeForceDesc": "Re-evaluates all transactions and replaces their current category if they match the rule.",
     "ApplyRun": "Run rules",
     "MerchantCreateOption": "Create \"{0}\"",
-    "MerchantNoneFound": "No merchant found"
+    "MerchantNoneFound": "No merchant found",
+    "QuickRuleNamePlaceholder": "E.g.: Carrefour groceries, Spotify..."
   },
   "Settings": {
     "Title": "Settings",
@@ -629,7 +699,62 @@
     "FontNotFound": "Font not found.",
     "SystemFontUndeletable": "The built-in fonts provided by the application cannot be deleted.",
     "ActiveFontUndeletable": "The active font cannot be deleted. Activate another font first.",
-    "InvalidFontUrl": "The Google Fonts URL is invalid."
+    "InvalidFontUrl": "The Google Fonts URL is invalid.",
+    "AppearanceBreadcrumb": "Display settings",
+    "AppearanceSubtitle": "Customize the typography, the text size and the default display mode of your bank transactions.",
+    "AddFont": "Add a font",
+    "FontFamilyCount": "Font family ({0} fonts in the database)",
+    "FontStoredInDatabase": "Stored in the database",
+    "FontSample": "The quick brown fox jumps over the lazy dog. €1,234.56",
+    "DeleteCustomFont": "Delete this custom font",
+    "DeleteFontConfirm": "Delete the font \"{0}\"?",
+    "TextSizeHeading": "Text size",
+    "SizeCompact": "Compact ({0})",
+    "SizeCompactDesc": "Maximizes space, ideal for viewing many transactions",
+    "SizeStandard": "Standard ({0})",
+    "SizeStandardDesc": "Recommended, a good balance between readability and compactness",
+    "SizeMedium": "Medium ({0})",
+    "SizeMediumDesc": "More spacious and comfortable reading",
+    "SizeLarge": "Large ({0})",
+    "SizeLargeDesc": "High visibility for high-resolution screens",
+    "DefaultDisplayHeading": "Default transaction display",
+    "ModeCompact": "Compact mode",
+    "ModeCompactDescHtml": "Shows the clean label. Raw references and descriptions are hidden and expand with a single click on <em>\"Details\"</em>.",
+    "ModeComfort": "Comfort mode",
+    "ModeComfortDesc": "Shows all the information directly on each line (label, raw bank description and reference).",
+    "BehaviorHeading": "Transaction behavior & display",
+    "PeriodCurrentMonthDefault": "Current month (default)",
+    "PeriodAllTransactions": "All transactions (no date filter)",
+    "DefaultPeriodHelp": "Determines which period is loaded automatically when you open your accounts.",
+    "PageSizeRecommended": "{0} transactions (recommended)",
+    "PageSizeOption": "{0} transactions",
+    "PageSizeUnlimited": "Unlimited (up to {0})",
+    "PageSizeHelp": "Limits the number of transactions displayed at once to keep the interface as smooth as possible.",
+    "ShowCentsHelpHtml": "When disabled, the amounts of the 5 tiles are rounded to the euro (e.g. <code>€1,428</code> instead of <code>€1,428.50</code>), which reduces the width needed.",
+    "ToleranceDaysUnit": "day(s) (±)",
+    "ToleranceHelpHtml": "Detects duplicates during imports and cleanup even when the date differs by a few days (e.g. weekends, public holidays, interbank delays or aggregators such as Linxo). Default value: <code>5</code> days.",
+    "SalaryMonthStartLabel": "Start day of the budget / salary month (e.g. salary payment date)",
+    "SalaryMonthDayPrefix": "Day",
+    "SalaryMonthDaySuffix": "of the month",
+    "SalaryMonthHelpHtml": "If greater than 1 (e.g. <code>25</code> if your salary arrives on the 25th), the \"Current month\" filter of transactions and of the pivot table covers the period from the 25th to the 24th of the following month instead of the calendar month.",
+    "PreviewHeading": "Live interactive preview",
+    "PreviewPeriodNetBalance": "Net balance for the period",
+    "PreviewRecentTransactions": "Recent transactions",
+    "PreviewToggleDetails": "Show/hide the details",
+    "PreviewCardDetails": "Services - CARD PAYMENT X0305 08/10",
+    "PreviewSalaryLabel": "SALARY TRANSFER ACME CORP",
+    "PreviewStatusReconciled": "Reconciled",
+    "PreviewStatusCleared": "Cleared",
+    "PreviewCategoryFood": "Food",
+    "AddFontModalTitle": "Add a custom font",
+    "FontNameLabel": "Font name",
+    "FontNamePlaceholder": "E.g.: Montserrat, Nunito, Lato...",
+    "FontCssLabel": "CSS font-family rule",
+    "FontCssPlaceholder": "E.g.: 'Montserrat', sans-serif",
+    "FontCssHelp": "Enter the font and the system fallback fonts.",
+    "FontUrlLabel": "Google Fonts URL or CSS stylesheet (optional)",
+    "FontUrlHelp": "Leave empty if the font is already installed on the computer.",
+    "AddFontSubmit": "Add to the database"
   },
   "Recurring": {
     "PageTitle": "Recurring Expenses & Fixed Costs",
@@ -700,7 +825,11 @@
     "CreatedSuccess": "The recurring expense was created successfully.",
     "UpdatedSuccess": "The recurring expense was updated successfully.",
     "DeletedSuccess": "The recurring expense was deleted successfully.",
-    "ConfirmDeletePrompt": "Are you sure you want to delete the recurring expense"
+    "ConfirmDeletePrompt": "Are you sure you want to delete the recurring expense",
+    "NotesPlaceholderDirectDebit": "e.g. 12-month commitment, automatic direct debit",
+    "NotesPlaceholderCancellation": "e.g. 12-month commitment, cancellation in Sept.",
+    "NamePlaceholder": "e.g. Netflix, Rent, Electricity, Internet",
+    "PatternPlaceholder": "e.g. NETFLIX, FREE TELECOM, EDF"
   },
   "Reports": {
     "PageTitle": "Reports & Analytics",
@@ -865,7 +994,17 @@
     "PivotCellDetailsColAccount": "Account",
     "PivotCellDetailsColAmount": "Amount",
     "PivotCellDetailsTotal": "Selected Total",
-    "PivotViewNameRequired": "The view name is required."
+    "PivotViewNameRequired": "The view name is required.",
+    "PivotAnomalyDetailed": "Reversed flow detected (e.g. refund or unusual expense)",
+    "PivotAnomaly": "Reversed flow detected",
+    "PivotAnomalyBadge": "Reversed flow",
+    "PivotAnomalyBadgeTitle": "Reversed flow / inconsistency",
+    "PivotMerchantCount": "{0} merchant(s)",
+    "DefaultRecurringViewName": "Recurring expenses by category",
+    "DefaultAnnualViewName": "Annual expense analysis",
+    "DashboardNamePlaceholder": "E.g.: Household Budget 2026",
+    "WidgetTitlePlaceholder": "E.g.: Expenses by category",
+    "DashboardDescPlaceholder": "Optional description..."
   },
   "Auth": {
     "LoginTitle": "Sign in to Cadran",
@@ -944,7 +1083,18 @@
     "CreatedSuccess": "The merchant \"{0}\" has been saved.",
     "DeletedSuccess": "The merchant \"{0}\" has been deleted and detached from its transactions.",
     "MergeSelfError": "A merchant cannot be merged with itself.",
-    "MergedSuccess": "\"{0}\" has been merged into \"{1}\" ({2} transactions reassigned)."
+    "MergedSuccess": "\"{0}\" has been merged into \"{1}\" ({2} transactions reassigned).",
+    "ViewLinkedTransactions": "View the linked transactions",
+    "NamePlaceholder": "E.g.: Lidl, TotalEnergies, Amazon, Netflix...",
+    "SearchInsensitiveHelp": "The search ignores case and spaces.",
+    "DefaultCategoryHelp": "Will be suggested automatically when this merchant is assigned to a transaction.",
+    "MergeSourceLabel": "Source merchant to merge:",
+    "MergeTargetLabel": "Merge into the target merchant:",
+    "MergeOption": "{0} ({1} transactions)",
+    "LinkedOperationsCount": "{0} linked transaction(s)",
+    "DeleteModalConfirm": "Are you sure you want to delete the merchant \"{0}\"? ({1} transactions currently linked)",
+    "DeleteModalHelp": "The linked transactions will not be deleted: their merchant reference will simply be cleared.",
+    "IconNamePlaceholder": "e.g. bi-shop, bi-cart"
   },
   "Landing": {
     "WelcomeTitle": "Welcome to Cadran",
@@ -1041,7 +1191,16 @@
     "DeleteFailed": "This account type cannot be deleted.",
     "DeletedSuccess": "The account type has been deleted.",
     "BuiltInUndeletable": "The built-in account types cannot be deleted.",
-    "TypeInUse": "This account type is used by one or more bank accounts. Change these accounts before deleting this type."
+    "TypeInUse": "This account type is used by one or more bank accounts. Change these accounts before deleting this type.",
+    "StandardBadgeTitle": "Standard type created at setup",
+    "AccountCount": "{0} account(s)",
+    "DeleteConfirm": "Are you sure you want to delete the type \"{0}\"?",
+    "NewTypeBadge": "New type",
+    "NamePlaceholder": "E.g.: Savings account, Checking account...",
+    "CodeLabel": "Short code / Identifier (optional)",
+    "CodePlaceholder": "E.g.: Savings, Checking, Brokerage...",
+    "DescriptionLabel": "Description / Note",
+    "DescriptionPlaceholder": "Details on limits, tax conditions..."
   },
   "Statuses": {
     "Title": "Transaction Statuses",
@@ -1066,7 +1225,17 @@
     "DeleteFailed": "This status cannot be deleted.",
     "DeletedSuccess": "The status has been deleted.",
     "BaseStatusesUndeletable": "The base statuses (Reconciled, Cleared, Pending) cannot be deleted.",
-    "StatusInUse": "This status cannot be deleted: {0} transaction(s) use it. Assign these transactions to another status first."
+    "StatusInUse": "This status cannot be deleted: {0} transaction(s) use it. Assign these transactions to another status first.",
+    "SetDefault": "Set",
+    "SetDefaultTitle": "Set this status as the default for imports",
+    "DeleteConfirm": "Are you sure you want to delete the status \"{0}\"?",
+    "NamePlaceholder": "E.g.: To review, Cleared...",
+    "DescriptionLabel": "Explanatory description",
+    "DescriptionPlaceholder": "E.g.: Transaction awaiting a receipt or disputed",
+    "BadgeColor": "Badge color",
+    "DefaultSwitch": "Set as the default status for imports",
+    "DefaultSwitchHelp": "Newly imported transactions will automatically receive this status.",
+    "SaveStatus": "Save status"
   },
   "OperationsScript": {
     "Uncategorized": "Uncategorized",
@@ -1111,6 +1280,7 @@
     "SplitPartPositive": "Every part must have an amount greater than 0.",
     "SplitSaveError": "The split could not be saved.",
     "SplitUndoConfirm": "Undo the split and restore the operation as a single line?",
-    "SplitUndoError": "The split could not be removed."
+    "SplitUndoError": "The split could not be removed.",
+    "ClickToEditNote": "Click to edit the note"
   }
 }

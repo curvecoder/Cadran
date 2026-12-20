@@ -12,6 +12,12 @@ public sealed class AppearancePage(IPage page) : BasePage(page)
     /// </summary>
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
+    /// <summary>Titre de la carte du choix de la taille du texte.</summary>
+    public ILocator TextSizeHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 2, Name = "Text size" });
+
+    /// <summary>Bouton d'enregistrement des préférences d'affichage.</summary>
+    public ILocator SavePreferencesButton => Page.GetByRole(AriaRole.Button, new() { Name = "Save preferences" });
+
     /// <summary>
     /// Navigue vers la page et renvoie la réponse HTTP du serveur.
     /// </summary>

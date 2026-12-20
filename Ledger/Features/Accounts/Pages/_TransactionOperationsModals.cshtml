@@ -275,7 +275,7 @@
                             <label class="form-label small fw-semibold" for="qrRuleName">
                                 @Localizer["Rules.RuleName"] <span class="text-danger">*</span>
                             </label>
-                            <input type="text" class="form-control form-control-sm" id="qrRuleName" required placeholder="Ex: Course Carrefour, Spotify..." />
+                            <input type="text" class="form-control form-control-sm" id="qrRuleName" required placeholder="@Localizer["Rules.QuickRuleNamePlaceholder"]" />
                         </div>
                         <div class="col-md-5">
                             <label class="form-label small fw-semibold" for="qrPriority">
@@ -439,14 +439,14 @@
                         <label class="form-label small fw-semibold mb-1" for="qrecName">
                             @Localizer["Recurring.NameLabel"] <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control" id="qrecName" required placeholder="ex: Netflix, Loyer, Box Fibre, EDF" />
+                        <input type="text" class="form-control" id="qrecName" required placeholder="@Localizer["Recurring.NamePlaceholder"]" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label small fw-semibold mb-1" for="qrecPattern">
                             @Localizer["Recurring.PatternLabel"] <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control" id="qrecPattern" required placeholder="ex: NETFLIX, FREE TELECOM, EDF" />
+                        <input type="text" class="form-control" id="qrecPattern" required placeholder="@Localizer["Recurring.PatternPlaceholder"]" />
                         <div class="form-text small" style="font-size: 0.75rem;">@Localizer["Recurring.PatternHelp"]</div>
                     </div>
 
@@ -529,7 +529,7 @@
                         <label class="form-label small fw-semibold mb-1" for="qrecNotes">
                             @Localizer["Recurring.Notes"]
                         </label>
-                        <input type="text" class="form-control" id="qrecNotes" placeholder="ex: Engagement 12 mois, prélèvement automatique" />
+                        <input type="text" class="form-control" id="qrecNotes" placeholder="@Localizer["Recurring.NotesPlaceholderDirectDebit"]" />
                     </div>
                 </div>
                 <div class="modal-footer bg-light py-2">

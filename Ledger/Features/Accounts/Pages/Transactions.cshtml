@@ -67,14 +67,14 @@
                             <span><i class="bi bi-calendar3 me-1"></i>@Localizer["Accounts.Period"]</span>
                             @if (Model.StartDate.HasValue && Model.EndDate.HasValue && Model.Period == "current-month" && Model.SalaryMonthStartDay > 1)
                             {
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-normal" style="font-size: 0.7rem;" title="Mois budgétaire du @Model.SalaryMonthStartDay au @(Model.SalaryMonthStartDay - 1)">
-                                    <i class="bi bi-wallet2 me-1"></i>@Model.StartDate.Value.ToString("dd/MM") au @Model.EndDate.Value.ToString("dd/MM")
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-normal" style="font-size: 0.7rem;" title="@Localizer["Accounts.BudgetMonthTooltip", Model.SalaryMonthStartDay, Model.SalaryMonthStartDay - 1]">
+                                    <i class="bi bi-wallet2 me-1"></i>@Localizer["Accounts.DateRange", Model.StartDate.Value.ToString(Localizer["Accounts.ShortDayMonthFormat"].Value), Model.EndDate.Value.ToString(Localizer["Accounts.ShortDayMonthFormat"].Value)]
                                 </span>
                             }
                         </label>
                         <select name="Period" id="periodSelect" class="form-select form-select-sm">
                             <option value="current-month" selected="@(Model.Period == "current-month" ? "selected" : null)">
-                                @Localizer["Accounts.CurrentMonth"] @(Model.SalaryMonthStartDay > 1 ? $"(dès le {Model.SalaryMonthStartDay})" : "")
+                                @Localizer["Accounts.CurrentMonth"] @(Model.SalaryMonthStartDay > 1 ? Localizer["Accounts.CurrentMonthFromDay", Model.SalaryMonthStartDay].Value : "")
                             </option>
                             <option value="two-weeks" selected="@(Model.Period == "two-weeks" ? "selected" : null)">@Localizer["Accounts.TwoWeeks"]</option>
                             <option value="last-month" selected="@(Model.Period == "last-month" ? "selected" : null)">@Localizer["Accounts.LastMonth"]</option>
@@ -265,7 +265,7 @@
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" id="anomalyOnlySwitch" name="AnomalyOnly" value="true" @(Model.AnomalyOnly ? "checked" : "") />
                                 <label class="form-check-label small fw-semibold text-dark" for="anomalyOnlySwitch">
-                                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Incohérences de flux uniquement (ex: Débit sur catégorie de revenu ou Crédit sur dépense)
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>@Localizer["Accounts.AnomalyOnlyFilter"]
                                 </label>
                             </div>
                         </div>
@@ -371,7 +371,7 @@
                         <!-- Rempli dynamiquement par table-columns.js -->
                     </ul>
                 </div>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Mode">
+                <div class="btn-group btn-group-sm" role="group" aria-label="@Localizer["Accounts.ModeGroup"]">
                     <button type="button" class="btn btn-outline-secondary btn-display-mode" id="btnModeCompact" onclick="setDisplayMode('compact')" title="@Localizer["Accounts.CompactMode"]">
                         <i class="bi bi-list-task me-1"></i> @Localizer["Accounts.CompactMode"]
                     </button>
@@ -510,7 +510,7 @@
                                         @if (hasExtraDetails)
                                         {
                                             <button type="button" class="tx-detail-btn" id="btn-toggle-@t.Id"
-                                                    onclick="toggleTxDetails('@t.Id')" title="Afficher/masquer les détails bruts">
+                                                    onclick="toggleTxDetails('@t.Id')" title="@Localizer["Common.ToggleRawDetails"]">
                                                 <i class="bi bi-caret-down-fill tx-detail-icon-@t.Id"></i>
                                             </button>
                                         }
@@ -537,7 +537,7 @@
                                             <div class="small text-dark bg-warning-subtle border border-warning-subtle rounded px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer" 
                                                  role="button" tabindex="0"
                                                  onclick="openCategoryModal('@t.Id')"
-                                                 title="Cliquer pour modifier la note" style="font-size: 0.78rem;">
+                                                 title="@Localizer["Accounts.ClickToEditNote"]" style="font-size: 0.78rem;">
                                                 <i class="bi bi-sticky-fill text-warning"></i>
                                                 <span class="note-text">@t.Notes</span>
                                             </div>
@@ -553,7 +553,7 @@
                                         <button type="button" 
                                                 class="btn btn-sm p-0 border-0 bg-transparent text-start"
                                                 onclick="openCategoryModal('@t.Id')"
-                                                title="Modifier la catégorie de cette opération">
+                                                title="@Localizer["Accounts.EditCategoryTitle"]">
                                             @if (t.Category != null)
                                             {
                                                 var catName = Model.CategoryTranslations.TryGetValue(t.Category.Id, out var cTr) && !string.IsNullOrWhiteSpace(cTr) ? cTr : t.Category.Name;
@@ -572,12 +572,12 @@
                                         </button>
                                         @if (isAnomaly)
                                         {
-                                            <i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="Incohérence flux/catégorie : opération en @(t.Type == TransactionType.Debit ? "Débit" : "Crédit") mais catégorie typée comme @(t.Category?.IsIncome == true ? "Revenu" : "Dépense")"></i>
+                                            <i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="@Localizer["Accounts.AnomalyTooltip", t.Type == TransactionType.Debit ? Localizer["Transactions.Debit"].Value : Localizer["Transactions.Credit"].Value, t.Category?.IsIncome == true ? Localizer["Accounts.CategoryTypeIncome"].Value : Localizer["Accounts.CategoryTypeExpense"].Value]"></i>
                                         }
                                         @if (t.IsSplit)
                                         {
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" title="Opération ventilée en @t.Splits.Count parts">
-                                                <i class="bi bi-diagram-2-fill me-1"></i>@t.Splits.Count parts
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" title="@Localizer["Accounts.SplitTooltip", t.Splits.Count]">
+                                                <i class="bi bi-diagram-2-fill me-1"></i>@Localizer["Transactions.ActionSplitParts", t.Splits.Count]
                                             </span>
                                         }
                                     </div>
@@ -594,7 +594,7 @@
                                         <button class="status-pill-badge status-btn-@t.Id" data-testid="status-open-@t.Id" 
                                                 type="button" data-bs-toggle="dropdown" aria-expanded="false" 
                                                 style="background-color: @(t.GetStatusColorHex())15; color: @t.GetStatusColorHex(); border-color: @(t.GetStatusColorHex())40 !important;"
-                                                title="Cliquer pour changer le statut">
+                                                title="@Localizer["Accounts.ChangeStatusTitle"]">
                                             <i class="bi @t.GetStatusIconClass() status-icon-@t.Id"></i>
                                             <span class="status-label-@t.Id">@statusLabel</span>
                                         </button>
@@ -626,7 +626,7 @@
                                         <td></td>
                                         <td colspan="2" class="ps-4">
                                             <i class="bi bi-arrow-return-right me-1 text-primary"></i>
-                                            <span class="fw-semibold text-dark">Part ventilée :</span>
+                                            <span class="fw-semibold text-dark">@Localizer["Transactions.SplitPartPrefix"]</span>
                                             @if (!string.IsNullOrWhiteSpace(s.Notes))
                                             {
                                                 <span class="text-secondary ms-1">(@s.Notes)</span>
@@ -661,17 +661,17 @@
                 <div class="small text-muted">
                     @string.Format(Localizer["Accounts.PaginationSummary"].Value, Model.StartItemIndex, Model.EndItemIndex, Model.TotalCount)
                 </div>
-                <nav aria-label="Pagination des opérations">
+                <nav aria-label="@Localizer["Accounts.PaginationLabel"]">
                     <ul class="pagination pagination-sm mb-0">
                         <!-- Première page -->
                         <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
-                            <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(1) : "#")" title="@Localizer["Accounts.FirstPage"]" aria-label="Première page">
+                            <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(1) : "#")" title="@Localizer["Accounts.FirstPage"]" aria-label="@Localizer["Accounts.FirstPage"]">
                                 <i class="bi bi-chevron-double-left"></i>
                             </a>
                         </li>
                         <!-- Page précédente -->
                         <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
-                            <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(Model.PageNumber - 1) : "#")" title="@Localizer["Accounts.PreviousPage"]" aria-label="Page précédente">
+                            <a class="page-link" href="@(Model.HasPreviousPage ? Model.GetPageUrl(Model.PageNumber - 1) : "#")" title="@Localizer["Accounts.PreviousPage"]" aria-label="@Localizer["Accounts.PreviousPage"]">
                                 <i class="bi bi-chevron-left"></i>
                             </a>
                         </li>
@@ -718,13 +718,13 @@
 
                         <!-- Page suivante -->
                         <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
-                            <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.PageNumber + 1) : "#")" title="@Localizer["Accounts.NextPage"]" aria-label="Page suivante">
+                            <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.PageNumber + 1) : "#")" title="@Localizer["Accounts.NextPage"]" aria-label="@Localizer["Accounts.NextPage"]">
                                 <i class="bi bi-chevron-right"></i>
                             </a>
                         </li>
                         <!-- Dernière page -->
                         <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
-                            <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.TotalPages) : "#")" title="@Localizer["Accounts.LastPage"]" aria-label="Dernière page">
+                            <a class="page-link" href="@(Model.HasNextPage ? Model.GetPageUrl(Model.TotalPages) : "#")" title="@Localizer["Accounts.LastPage"]" aria-label="@Localizer["Accounts.LastPage"]">
                                 <i class="bi bi-chevron-double-right"></i>
                             </a>
                         </li>

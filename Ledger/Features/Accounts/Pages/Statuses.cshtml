@@ -1,7 +1,7 @@
 @page "/Accounts/Statuses"
 @model Ledger.Features.Accounts.Pages.StatusesModel
 @{
-    ViewData["Title"] = "Statuts des opérations";
+    ViewData["Title"] = Localizer["Statuses.Title"].Value;
     Layout = "_Layout";
 }
 
@@ -9,7 +9,7 @@
     <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <nav aria-label="breadcrumb">
+            <nav aria-label="@Localizer["Common.Breadcrumb"]">
                 <ol class="breadcrumb small mb-1">
                     <li class="breadcrumb-item"><a href="/Accounts" class="text-decoration-none">@Localizer["Nav.Accounts"]</a></li>
                     <li class="breadcrumb-item"><a href="/Transactions" class="text-decoration-none">@Localizer["Nav.Transactions"]</a></li>
@@ -38,14 +38,14 @@
     {
         <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -91,29 +91,29 @@
                                 else
                                 {
                                     <form method="post" asp-page-handler="SetDefault" asp-route-id="@s.Id" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-link text-muted p-0 text-decoration-none small" title="Définir ce statut comme défaut pour les imports">
-                                            <i class="bi bi-star"></i> Définir
+                                        <button type="submit" class="btn btn-sm btn-link text-muted p-0 text-decoration-none small" title="@Localizer["Statuses.SetDefaultTitle"]">
+                                            <i class="bi bi-star"></i> @Localizer["Statuses.SetDefault"]
                                         </button>
                                     </form>
                                 }
                             </td>
                             <td class="text-center">
                                 <span class="badge bg-light text-dark border">
-                                    @item.TransactionCount op.
+                                    @Localizer["Common.OperationsShort", item.TransactionCount]
                                 </span>
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
                                              onclick="editStatus('@s.Id', '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.LocalizedName)', '@(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(s.Description ?? ""))', '@s.ColorHex', '@s.IconName', @(s.IsDefault ? "true" : "false"))"
-                                             title="Modifier">
+                                             title="@Localizer["Common.Edit"]">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     @if (!s.IsSystem)
                                     {
                                         <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" class="d-inline"
-                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le statut \'@s.Name\' ?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Supprimer" @(item.TransactionCount > 0 ? "disabled" : "")>
+                                              onsubmit="return confirm(@(System.Text.Json.JsonSerializer.Serialize(Localizer["Statuses.DeleteConfirm", s.Name].Value)))">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="@Localizer["Common.Delete"]" @(item.TransactionCount > 0 ? "disabled" : "")>
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -138,18 +138,18 @@
 
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold h6" id="statusModalLabel">
-                        <i class="bi bi-tag-fill text-primary me-2"></i>Nouveau statut
+                        <i class="bi bi-tag-fill text-primary me-2"></i>@Localizer["Statuses.NewStatus"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body p-4">
                     <!-- Aperçu en direct -->
                     <div class="p-3 bg-light rounded-3 text-center mb-3 border">
-                        <div class="small text-muted mb-2">Aperçu en direct du badge :</div>
+                        <div class="small text-muted mb-2">@Localizer["Common.LivePreviewBadge"]</div>
                         <span id="previewBadge" class="badge rounded-pill border px-2 py-1 small d-inline-flex align-items-center gap-1"
                               style="background-color: #3b82f615; color: #3b82f6; border-color: #3b82f640 !important; font-size: 0.75rem;">
                             <i id="previewIcon" class="bi bi-check-circle"></i>
-                            <span id="previewName">Nouveau statut</span>
+                            <span id="previewName">@Localizer["Statuses.NewStatus"]</span>
                         </span>
                     </div>
 
@@ -159,43 +159,43 @@
                             @Localizer["Common.Name"] <span class="text-danger">*</span>
                         </label>
                         <input type="text" class="form-control form-control-sm" id="statusNameInput" name="Input.Name" required
-                               placeholder="Ex : À vérifier, Pointée..." oninput="updateLivePreview()" />
+                               placeholder="@Localizer["Statuses.NamePlaceholder"]" oninput="updateLivePreview()" />
                     </div>
 
                     <!-- Description -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold" for="statusDescInput">Description explicative</label>
+                        <label class="form-label small fw-semibold" for="statusDescInput">@Localizer["Statuses.DescriptionLabel"]</label>
                         <input type="text" class="form-control form-control-sm" id="statusDescInput" name="Input.Description"
-                               placeholder="Ex : Opération en attente de justificatif ou contestée" />
+                               placeholder="@Localizer["Statuses.DescriptionPlaceholder"]" />
                     </div>
 
                     <!-- Choix de la couleur -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold" for="statusColorHex">Couleur du badge</label>
+                        <label class="form-label small fw-semibold" for="statusColorHex">@Localizer["Statuses.BadgeColor"]</label>
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <input type="color" class="form-control form-control-color" id="statusColorPicker" value="#3b82f6"
-                                   title="Choisir une couleur" aria-label="Choisir une couleur" onchange="setColor(this.value)" />
+                                   title="@Localizer["Common.PickColor"]" aria-label="@Localizer["Common.PickColor"]" onchange="setColor(this.value)" />
                             <input type="text" class="form-control form-control-sm font-monospace" id="statusColorHex" name="Input.ColorHex"
-                                   value="#3b82f6" style="width: 100px;" aria-label="Code couleur hexadécimal" oninput="setColor(this.value)" />
+                                   value="#3b82f6" style="width: 100px;" aria-label="@Localizer["Common.HexColorCode"]" oninput="setColor(this.value)" />
                         </div>
                         <!-- Palette rapide -->
                         <div class="d-flex gap-2 flex-wrap">
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #198754; width: 24px; height: 24px;" onclick="setColor('#198754')" title="Vert" aria-label="Vert"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #0dcaf0; width: 24px; height: 24px;" onclick="setColor('#0dcaf0')" title="Cyan" aria-label="Cyan"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #3b82f6; width: 24px; height: 24px;" onclick="setColor('#3b82f6')" title="Bleu" aria-label="Bleu"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6366f1; width: 24px; height: 24px;" onclick="setColor('#6366f1')" title="Indigo" aria-label="Indigo"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #ffc107; width: 24px; height: 24px;" onclick="setColor('#ffc107')" title="Ambre" aria-label="Ambre"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #fd7e14; width: 24px; height: 24px;" onclick="setColor('#fd7e14')" title="Orange" aria-label="Orange"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #dc3545; width: 24px; height: 24px;" onclick="setColor('#dc3545')" title="Rouge" aria-label="Rouge"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6f42c1; width: 24px; height: 24px;" onclick="setColor('#6f42c1')" title="Violet" aria-label="Violet"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6c757d; width: 24px; height: 24px;" onclick="setColor('#6c757d')" title="Gris" aria-label="Gris"></button>
-                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #20c997; width: 24px; height: 24px;" onclick="setColor('#20c997')" title="Menthe" aria-label="Menthe"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #198754; width: 24px; height: 24px;" onclick="setColor('#198754')" title="@Localizer["Common.ColorGreen"]" aria-label="@Localizer["Common.ColorGreen"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #0dcaf0; width: 24px; height: 24px;" onclick="setColor('#0dcaf0')" title="@Localizer["Common.ColorCyan"]" aria-label="@Localizer["Common.ColorCyan"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #3b82f6; width: 24px; height: 24px;" onclick="setColor('#3b82f6')" title="@Localizer["Common.ColorBlue"]" aria-label="@Localizer["Common.ColorBlue"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6366f1; width: 24px; height: 24px;" onclick="setColor('#6366f1')" title="@Localizer["Common.ColorIndigo"]" aria-label="@Localizer["Common.ColorIndigo"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #ffc107; width: 24px; height: 24px;" onclick="setColor('#ffc107')" title="@Localizer["Common.ColorAmber"]" aria-label="@Localizer["Common.ColorAmber"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #fd7e14; width: 24px; height: 24px;" onclick="setColor('#fd7e14')" title="@Localizer["Common.ColorOrange"]" aria-label="@Localizer["Common.ColorOrange"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #dc3545; width: 24px; height: 24px;" onclick="setColor('#dc3545')" title="@Localizer["Common.ColorRed"]" aria-label="@Localizer["Common.ColorRed"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6f42c1; width: 24px; height: 24px;" onclick="setColor('#6f42c1')" title="@Localizer["Common.ColorViolet"]" aria-label="@Localizer["Common.ColorViolet"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #6c757d; width: 24px; height: 24px;" onclick="setColor('#6c757d')" title="@Localizer["Common.ColorGrey"]" aria-label="@Localizer["Common.ColorGrey"]"></button>
+                            <button type="button" class="btn btn-sm p-2 rounded-circle border" style="background-color: #20c997; width: 24px; height: 24px;" onclick="setColor('#20c997')" title="@Localizer["Common.ColorMint"]" aria-label="@Localizer["Common.ColorMint"]"></button>
                         </div>
                     </div>
 
                     <!-- Choix de l'icône -->
                     <div class="mb-3">
-                        <span class="form-label small fw-semibold d-block mb-1">Icône</span>
+                        <span class="form-label small fw-semibold d-block mb-1">@Localizer["Common.Icon"]</span>
                         <input type="hidden" id="statusIconInput" name="Input.IconName" value="bi-check-circle" />
                         <div class="d-flex gap-2 flex-wrap p-2 border rounded-3 bg-light" style="max-height: 120px; overflow-y: auto;" id="iconPickerContainer">
                             @foreach (var icon in new[] {
@@ -217,15 +217,15 @@
                     <div class="form-check form-switch p-2 bg-light rounded-2 border">
                         <input class="form-check-input ms-0 me-2" type="checkbox" id="statusDefaultSwitch" name="Input.IsDefault" value="true">
                         <label class="form-check-label small fw-semibold" for="statusDefaultSwitch">
-                            Définir comme statut par défaut lors des imports
+                            @Localizer["Statuses.DefaultSwitch"]
                         </label>
-                        <div class="small text-muted ms-4">Les nouvelles opérations importées recevront automatiquement ce statut.</div>
+                        <div class="small text-muted ms-4">@Localizer["Statuses.DefaultSwitchHelp"]</div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light py-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
                     <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="bi bi-check-lg me-1"></i> Enregistrer le statut
+                        <i class="bi bi-check-lg me-1"></i> @Localizer["Statuses.SaveStatus"]
                     </button>
                 </div>
             </form>
@@ -238,7 +238,7 @@
         var bsStatusModal = null;
 
         function updateLivePreview() {
-            var name = document.getElementById('statusNameInput').value.trim() || 'Nouveau statut';
+            var name = document.getElementById('statusNameInput').value.trim() || @(System.Text.Json.JsonSerializer.Serialize(Localizer["Statuses.NewStatus"].Value));
             var color = document.getElementById('statusColorHex').value || '#3b82f6';
             var icon = document.getElementById('statusIconInput').value || 'bi-check-circle';
 
