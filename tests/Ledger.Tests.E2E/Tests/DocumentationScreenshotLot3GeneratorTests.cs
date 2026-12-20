@@ -321,7 +321,7 @@ public sealed class DocumentationScreenshotLot3GeneratorTests(AppWebTestFixture 
                 { targetSelector: ""#btnToggleAdvancedFilters"", number: '3', actionColor: '#475569' },
                 { targetSelector: ""#transactionsTable tbody tr:nth-child(2) td[data-col-key='category'] button"", number: '4', actionColor: '#16a34a' },
                 { targetSelector: ""#transactionsTable tbody tr:nth-child(2) td[data-col-key='status'] button"", number: '5', actionColor: '#0d9488' },
-                { targetSelector: ""#transactionsTable tbody tr:nth-child(3) button.btn-split-tx"", number: '6', actionColor: '#ca8a04' }
+                { targetSelector: ""#transactionsTable tbody tr:nth-child(3) td[data-col-key='actions'] button"", number: '6', actionColor: '#ca8a04' }
             ];
 
             const container = document.createElement('div');

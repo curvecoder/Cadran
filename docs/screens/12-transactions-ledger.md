@@ -23,7 +23,7 @@ The **Unified Transaction Ledger** gives you a consolidated view of all debits, 
 | <kbd>3</kbd> | **Advanced Filters Toggle** | **CLICK HERE** | Expand the multi-criteria filtering panel to isolate specific accounts, amount ranges, or categories. |
 | <kbd>4</kbd> | **Category Assignment Badge** | **CLICK HERE** | Click directly on a transaction's category cell to open the category assignment and detail editor. |
 | <kbd>5</kbd> | **Status Cycle Button** | **CLICK HERE** | Click on the status badge to cycle the operation between *Pending*, *Cleared*, and *Reconciled*. |
-| <kbd>6</kbd> | **Split Receipt Badge** | **CLICK HERE** | Click on the split icon on multi-category transactions to open the split breakdown manager. |
+| <kbd>6</kbd> | **Operation actions menu (⋯)** | **CLICK HERE** | Opens the actions of the operation: edit, automatic rule, recurring expense, split and delete. The rule and recurring expense entries name the ones that already match; the split entry shows the number of parts. |
 
 ---
 
@@ -42,4 +42,4 @@ Transactions move through three standard reconciliation states:
 1. **Locate an operation**: Type in the search box (<kbd>1</kbd>) or select a time period (<kbd>2</kbd>).
 2. **Assign or update category**: Click the category badge (<kbd>4</kbd>) to adjust the categorization.
 3. **Reconcile with statement**: Click the status indicator (<kbd>5</kbd>) once the charge is validated on your bank statement.
-4. **Inspect multi-category breakdown**: If an expense spans multiple budgets (like supermarket groceries and home care), click the split badge (<kbd>6</kbd>) to view the individual parts.
+4. **Inspect multi-category breakdown**: If an expense spans multiple budgets (like supermarket groceries and home care), open the actions menu (<kbd>6</kbd>) and choose **Split** to view the individual parts.

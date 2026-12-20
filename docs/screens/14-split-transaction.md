@@ -38,7 +38,7 @@ Cadran enforces strict accounting integrity:
 
 ## 4. Step-by-Step Instructions
 
-1. **Open the split manager**: Click the split icon on the transaction row or select *Split* from the transaction options.
+1. **Open the split manager**: Open the actions menu (⋯) of the transaction row and choose **Split**.
 2. **Set amount for first line**: Enter the amount for the first item (<kbd>3</kbd>) and select its category (<kbd>4</kbd>).
 3. **Add additional parts**: Click **Add Split Line** (<kbd>5</kbd>) to insert another line item.
 4. **Balance the remainder**: Verify that the **Remaining Balance** indicator (<kbd>2</kbd>) displays `0.00 €` with a green indicator.

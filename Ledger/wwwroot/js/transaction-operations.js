@@ -406,6 +406,105 @@ function markActiveStatus(menu, row) {
     });
 }
 
+// Menu « ⋯ » d'une ligne : recopié depuis le modèle partagé à la première ouverture, état relu sur la ligne à chaque ouverture.
+var rowActionHandlers = {
+    edit: function (txId) { openCategoryModal(txId); },
+    rule: function (txId) { openQuickRuleModal(txId); },
+    recurring: function (txId) { openQuickRecurringModal(txId); },
+    split: function (txId) { openSplitModal(txId); },
+    delete: function (txId) { deleteSingleTransaction(txId); }
+};
+
+document.addEventListener('show.bs.dropdown', function (event) {
+    var dropdown = event.target.closest('.dropdown');
+    var menu = dropdown ? dropdown.querySelector('[data-row-actions-menu]') : null;
+    var row = dropdown ? dropdown.closest('tr[data-tx-id]') : null;
+    var template = document.getElementById('rowActionsMenuTemplate');
+    if (!menu || !row || !template) return;
+
+    if (!menu.childElementCount) {
+        menu.appendChild(template.content.cloneNode(true));
+        menu.addEventListener('click', function (clickEvent) {
+            var item = clickEvent.target.closest('[data-row-action]');
+            var handler = item ? rowActionHandlers[item.dataset.rowAction] : null;
+            if (handler) {
+                handler(row.dataset.txId);
+            }
+        });
+    }
+    showRowActionStates(menu, row);
+});
+
+// Les noms arrivent en liste JSON : un nom de règle ou de charge peut contenir une virgule.
+function readNames(value) {
+    try {
+        var names = JSON.parse(value || '[]');
+        return Array.isArray(names) ? names : [];
+    } catch (e) {
+        console.error(e);
+        return [];
+    }
+}
+
+// Remplacement par fonction : avec une chaîne, « $& » ou « $' » dans un libellé seraient interprétés par replace().
+function formatText(template, values) {
+    return values.reduce(function (text, value, index) {
+        return text.replace('{' + index + '}', function () { return String(value); });
+    }, template);
+}
+
+function setRowActionState(menu, action, names) {
+    var item = menu.querySelector('[data-row-action="' + action + '"]');
+    if (!item) return;
+    var strings = transactionOperationsConfig.strings;
+    var state = item.querySelector('[data-action-state]');
+    var icon = item.querySelector('[data-action-icon]');
+    var text = strings.actionNoMatch;
+    if (names.length === 1) {
+        text = names[0];
+    } else if (names.length > 1) {
+        text = formatText(strings.actionMatchMany, [names.length, names.join(', ')]);
+    }
+    state.textContent = text;
+    icon.classList.toggle('text-success', names.length === 1);
+    icon.classList.toggle('text-warning', names.length > 1);
+    icon.classList.toggle('text-muted', names.length === 0);
+}
+
+function showRowActionStates(menu, row) {
+    setRowActionState(menu, 'rule', readNames(row.dataset.ruleNames));
+    setRowActionState(menu, 'recurring', readNames(row.dataset.recNames));
+
+    var splitItem = menu.querySelector('[data-row-action="split"]');
+    var splitCount = Number.parseInt(row.dataset.splitCount || '0', 10);
+    if (splitItem) {
+        splitItem.querySelector('[data-action-state]').textContent = splitCount > 0
+            ? formatText(transactionOperationsConfig.strings.actionSplitParts, [splitCount])
+            : '';
+        splitItem.querySelector('[data-action-icon]').classList.toggle('text-primary', splitCount > 0);
+    }
+}
+
+// Envoi d'un vrai formulaire : le serveur supprime puis redirige vers la page d'origine, filtres compris, avec soldes et totaux à jour.
+function deleteSingleTransaction(txId) {
+    var row = document.getElementById('tx-row-' + txId);
+    var label = row ? row.dataset.label : '';
+    if (!confirm(formatText(transactionOperationsConfig.strings.actionDeleteConfirm, [label]))) return;
+
+    var form = document.createElement('form');
+    form.method = 'post';
+    form.action = window.location.pathname + '?handler=DeleteTransaction';
+    [['transactionId', txId], ['__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '']].forEach(function (field) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = field[0];
+        input.value = field[1];
+        form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+}
+
 document.addEventListener('show.bs.dropdown', function (event) {
     var dropdown = event.target.closest('.dropdown');
     var menu = dropdown ? dropdown.querySelector('[data-status-menu]') : null;
@@ -1206,8 +1305,7 @@ function openQuickRecurringModal(txId) {
     bsQuickRecurringModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
     bsQuickRecurringModalInstance.show();
 
-    var recBtn = document.getElementById('btn-recurring-tx-' + txId);
-    if (!recBtn || Number.parseInt(recBtn.getAttribute('data-rec-count') || '0', 10) === 0) return;
+    if (Number.parseInt(row.dataset.recCount || '0', 10) === 0) return;
 
     fetch(window.location.pathname + '?handler=MatchingRecurring&transactionId=' + encodeURIComponent(txId), {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -1335,35 +1433,17 @@ function formatSuggestedNameJs(pattern) {
     return parts.join(' ');
 }
 
-function updateRecurringButtonAppearance(txId, newExpenseName) {
-    var btn = document.getElementById('btn-recurring-tx-' + txId);
-    if (!btn) return;
+// Ajoute la charge enregistrée aux correspondances de la ligne ; le menu « ⋯ » l'affiche à sa prochaine ouverture.
+function recordRecurringMatchOnRow(txId, newExpenseName) {
+    var row = document.getElementById('tx-row-' + txId);
+    if (!row) return;
 
-    var currentCount = Number.parseInt(btn.getAttribute('data-rec-count') || '0', 10);
-    var currentAll = btn.getAttribute('data-rec-all') || '';
-    var allList = currentAll ? currentAll.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
-
-    if (!allList.includes(newExpenseName)) {
-        allList.push(newExpenseName);
+    var names = readNames(row.dataset.recNames);
+    if (!names.includes(newExpenseName)) {
+        names.push(newExpenseName);
     }
-    var newCount = allList.length;
-
-    btn.setAttribute('data-rec-count', newCount);
-    btn.setAttribute('data-rec-first', allList[0] || newExpenseName);
-    btn.setAttribute('data-rec-all', allList.join(', '));
-
-    // Retirer les anciennes classes de couleur
-    btn.classList.remove('text-secondary', 'opacity-50', 'hover-opacity-100', 'text-success', 'text-warning', 'fw-bold');
-
-    if (newCount === 1) {
-        btn.classList.add('text-success', 'fw-bold');
-        btn.title = "1 charge récurrente correspond : '" + allList[0] + "'. Cliquer pour voir ou modifier.";
-    } else if (newCount > 1) {
-        btn.classList.add('text-warning', 'fw-bold');
-        btn.title = newCount + " charges récurrentes correspondent (" + allList.join(', ') + "). Cliquer pour voir ou modifier.";
-    } else {
-        btn.classList.add('text-secondary', 'opacity-50', 'hover-opacity-100');
-    }
+    row.dataset.recCount = names.length;
+    row.dataset.recNames = JSON.stringify(names);
 }
 
 function submitQuickRecurring(event) {
@@ -1433,7 +1513,7 @@ function submitQuickRecurring(event) {
             if (bsQuickRecurringModalInstance) bsQuickRecurringModalInstance.hide();
 
             if (expenseId) {
-                // Une charge modifiée peut cesser de correspondre à l'opération : la page est rechargée pour recalculer le bouton.
+                // Une charge modifiée peut cesser de correspondre à l'opération : la page est rechargée pour recalculer les correspondances de la ligne.
                 alert('La charge récurrente « ' + data.expenseName + ' » a été modifiée avec succès.');
                 window.location.reload();
                 return;
@@ -1441,7 +1521,7 @@ function submitQuickRecurring(event) {
 
             // Mise à jour visuelle immédiate du bouton de l'opération
             if (currentQuickRecurringTxId) {
-                updateRecurringButtonAppearance(currentQuickRecurringTxId, data.expenseName);
+                recordRecurringMatchOnRow(currentQuickRecurringTxId, data.expenseName);
             }
 
             alert('La charge récurrente « ' + data.expenseName + ' » a été enregistrée avec succès !\nVous pouvez la retrouver dans l\'onglet Charges récurrentes.');

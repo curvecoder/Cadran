@@ -431,7 +431,7 @@
                             <th scope="col" data-col-key="category" data-col-label="@Localizer["Common.Category"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Category"]</th>
                             <th scope="col" style="width: 125px;" data-col-key="status" data-col-label="@Localizer["Common.Status"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Status"]</th>
                             <th scope="col" class="text-end" style="width: 140px;" data-col-key="amount" data-col-label="@Localizer["Common.Amount"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Amount"]</th>
-                            <th scope="col" class="text-center" style="width: 125px; min-width: 125px;" data-col-key="actions" data-col-label="@Localizer["Common.Actions"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Actions"]</th>
+                            <th scope="col" class="text-center" style="width: 56px;" data-col-key="actions" data-col-label="@Localizer["Common.Actions"]" data-col-reorderable="true" data-col-hideable="true">@Localizer["Common.Actions"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -455,6 +455,7 @@
                                 var rCount = rMatchInfo?.MatchCount ?? 0;
                                 var rFirstRule = rMatchInfo?.FirstRuleName ?? "";
                                 var rAllRules = string.Join(" | ", rMatchInfo?.MatchingRuleNames ?? new List<string>());
+                                Model.RecurringMatches.TryGetValue(t.Id, out var recMatch);
                                 <tr id="tx-row-@t.Id"
                                     data-tx-id="@t.Id"
                                     data-account-id="@t.BankAccountId"
@@ -474,7 +475,11 @@
                                     data-merchant-name="@(t.Merchant?.Name ?? "")"
                                     data-rule-count="@rCount"
                                     data-rule-first="@rFirstRule"
-                                    data-rule-all="@rAllRules">
+                                    data-rule-all="@rAllRules"
+                                    data-rule-names="@System.Text.Json.JsonSerializer.Serialize(rMatchInfo?.MatchingRuleNames ?? new List<string>())"
+                                    data-rec-count="@(recMatch?.MatchCount ?? 0)"
+                                    data-rec-names="@System.Text.Json.JsonSerializer.Serialize(recMatch?.MatchingExpenseNames ?? new List<string>())"
+                                    data-split-count="@(t.IsSplit ? t.Splits.Count : 0)">
                                     <td class="text-center" data-col-key="select">
                                         <input type="checkbox" class="form-check-input tx-select-check" id="tx-select-@t.Id" value="@t.Id" onchange="onTransactionSelectChange()" aria-label="@t.Label" />
                                     </td>
@@ -573,102 +578,9 @@
                                         @(t.Type == Ledger.Features.Accounts.Entities.TransactionType.Credit ? "+" : "-")@t.Amount.ToCurrency(currency)
                                     </td>
                                     <td class="text-center" data-col-key="actions">
-                                        <div class="d-flex align-items-center justify-content-center gap-1">
-                                            <button type="button" class="btn btn-sm btn-link text-muted p-1 opacity-75 hover-opacity-100"
-                                                    data-testid="edit-operation-@t.Id" onclick="openCategoryModal('@t.Id')"
-                                                    title="Modifier l'opération (note, catégorie, budget, statut)">
-                                                <i class="bi bi-pencil-square" style="font-size: 0.95rem;"></i>
-                                            </button>
-                                            @{
-                                                Model.RuleMatches.TryGetValue(t.Id, out var rMatch);
-                                                var mCount = rMatch?.MatchCount ?? 0;
-                                                string ruleBtnClass;
-                                                string ruleBtnIcon;
-                                                string ruleBtnTitle;
-
-                                                if (mCount == 0 || rMatch == null)
-                                                {
-                                                    ruleBtnClass = "text-secondary opacity-50 hover-opacity-100";
-                                                    ruleBtnIcon = "bi-lightning-charge";
-                                                    ruleBtnTitle = "Aucune règle ne correspond à cette opération. Cliquer pour en créer une.";
-                                                }
-                                                else if (mCount == 1)
-                                                {
-                                                    ruleBtnClass = "text-success fw-bold";
-                                                    ruleBtnIcon = "bi-lightning-charge-fill";
-                                                    ruleBtnTitle = $"1 règle correspond déjà : '{rMatch.FirstRuleName}' (Catégorie : {rMatch.FirstCategoryName ?? "Non spécifiée"}). Cliquer pour voir ou créer une autre règle.";
-                                                }
-                                                else
-                                                {
-                                                    ruleBtnClass = "text-warning fw-bold";
-                                                    ruleBtnIcon = "bi-lightning-charge-fill";
-                                                    var rulesListStr = string.Join(", ", rMatch.MatchingRuleNames);
-                                                    ruleBtnTitle = $"{mCount} règles correspondent ({rulesListStr}) ! Règle prioritaire : '{rMatch.FirstRuleName}'. Cliquer pour voir ou créer une règle.";
-                                                }
-                                            }
-                                            <button type="button" class="btn btn-sm btn-link @ruleBtnClass p-1"
-                                                    onclick="openQuickRuleModal('@t.Id')" data-testid="quick-rule-open-@t.Id"
-                                                    title="@ruleBtnTitle">
-                                                <i class="bi @ruleBtnIcon" style="font-size: 0.95rem;"></i>
-                                            </button>
-                                            @{
-                                                Model.RecurringMatches.TryGetValue(t.Id, out var recMatch);
-                                                var recCount = recMatch?.MatchCount ?? 0;
-                                                string recBtnClass;
-                                                string recBtnTitle;
-
-                                                if (recCount == 0 || recMatch == null)
-                                                {
-                                                    recBtnClass = "text-secondary opacity-50 hover-opacity-100";
-                                                    recBtnTitle = Localizer["Transactions.CreateRecurringTitle"].Value;
-                                                }
-                                                else if (recCount == 1)
-                                                {
-                                                    recBtnClass = "text-success fw-bold";
-                                                    recBtnTitle = string.Format(Localizer["Transactions.RecurringMatchSingle"].Value, recMatch.FirstExpenseName);
-                                                }
-                                                else
-                                                {
-                                                    recBtnClass = "text-warning fw-bold";
-                                                    var recNamesList = string.Join(", ", recMatch.MatchingExpenseNames);
-                                                    recBtnTitle = string.Format(Localizer["Transactions.RecurringMatchMultiple"].Value, recCount, recNamesList);
-                                                }
-                                            }
-                                            <button type="button" class="btn btn-sm btn-link @recBtnClass p-1 btn-recurring-tx btn-recurring-tx-@t.Id"
-                                                    id="btn-recurring-tx-@t.Id" data-testid="quick-recurring-open-@t.Id"
-                                                    onclick="openQuickRecurringModal('@t.Id')"
-                                                    title="@recBtnTitle"
-                                                    data-rec-count="@recCount"
-                                                    data-rec-first="@(recMatch?.FirstExpenseName ?? "")"
-                                                    data-rec-all="@(string.Join(", ", recMatch?.MatchingExpenseNames ?? new List<string>()))">
-                                                <i class="bi bi-arrow-repeat" style="font-size: 0.95rem;"></i>
-                                            </button>
-
-                                            <!-- Bouton Ventilation / Split -->
-                                            @if (t.IsSplit)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-link text-primary p-1 position-relative btn-split-tx"
-                                                        onclick="openSplitModal('@t.Id')"
-                                                        title="@string.Format(Localizer["Transactions.SplitHoverTitle"].Value, t.Splits.Count)">
-                                                    <i class="bi bi-diagram-2-fill" style="font-size: 0.95rem;"></i>
-                                                    <span class="badge bg-primary text-white position-absolute top-0 start-100 translate-middle p-1 rounded-circle" style="font-size: 0.55rem; width: 14px; height: 14px; line-height: 7px;">@t.Splits.Count</span>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="btn btn-sm btn-link text-secondary p-1 btn-split-tx"
-                                                        onclick="openSplitModal('@t.Id')"
-                                                        title="@Localizer["Transactions.SplitActionTitle"]">
-                                                    <i class="bi bi-diagram-2" style="font-size: 0.95rem;"></i>
-                                                </button>
-                                            }
-
-                                            <button type="button" class="btn btn-sm btn-link text-danger p-1 opacity-75 hover-opacity-100"
-                                                    data-tx-label="@t.Label"
-                                                    onclick="deleteSingleTransaction('@t.Id', this.dataset.txLabel)"
-                                                    title="Supprimer cette opération">
-                                                <i class="bi bi-trash" style="font-size: 0.95rem;"></i>
-                                            </button>
+                                        <div class="dropdown" data-testid="row-actions-@t.Id">
+                                            <button type="button" class="btn btn-sm btn-link text-muted p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localizer["Transactions.RowActions"]" title="@Localizer["Transactions.RowActions"]"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-1" style="font-size: 0.8rem; z-index: 1050;" data-row-actions-menu></ul>
                                         </div>
                                     </td>
                                 </tr>

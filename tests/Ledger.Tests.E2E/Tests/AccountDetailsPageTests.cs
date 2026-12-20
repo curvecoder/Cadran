@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Categories.Entities;
@@ -75,6 +76,49 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
         // Assert
         var rules = await QueryDatabaseAsync(db => db.CategorizationRules.IgnoreQueryFilters().Where(r => r.Id == ruleId || r.Name.StartsWith("Boulangerie")).ToListAsync());
         rules.Should().ContainSingle().Which.Name.Should().Be("Boulangerie du quartier E2E");
+    }
+
+    [Fact]
+    public async Task RowActionsMenu_WhenOperationMatchesRuleAndExpense_ShowsTheirNames()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = await SeedMatchedTransactionAsync(email, accountId, (db, userId, categoryId) =>
+        {
+            db.CategorizationRules.Add(new CategorizationRule { Id = Guid.NewGuid(), UserId = userId, Name = "Port E2E", Pattern = "(?i)DU PORT", TargetCategoryId = categoryId, Priority = 10, IsActive = true });
+            db.RecurringExpenses.Add(new RecurringExpense { Id = Guid.NewGuid(), UserId = userId, Name = "Port, hebdo E2E", Pattern = "DU PORT", ExpectedAmount = 12.50m, AmountTolerancePercentage = 0.10m, IsActive = true });
+        });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.OpenRowActionsAsync(transactionId);
+
+        // Assert
+        await Expect(page.RowAction(transactionId, "rule")).ToContainTextAsync("Port E2E");
+        await Expect(page.RowAction(transactionId, "recurring")).ToHaveTextAsync(new Regex(@"^\s*Charge récurrente\s*Port, hebdo E2E\s*$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Expect(page.RowAction(transactionId, "split")).ToBeVisibleAsync();
+        await Expect(page.RowAction(transactionId, "delete")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task DeleteAction_WhenConfirmed_RemovesOperationFromAccount()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = await SeedMatchedTransactionAsync(email, accountId, (_, _, _) => { });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.DeleteOperationAsync(transactionId);
+
+        // Assert
+        await Expect(page.RowActionsButton(transactionId)).ToHaveCountAsync(0);
+        var remaining = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters().CountAsync(t => t.Id == transactionId));
+        remaining.Should().Be(0);
     }
 
     [Fact]

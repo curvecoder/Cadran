@@ -452,21 +452,25 @@ public sealed class TransactionsSplitTests : IDisposable
         File.Exists(transactionsViewPath).Should().BeTrue("Transactions.cshtml must exist");
 
         var detailsContent = File.ReadAllText(detailsViewPath);
+        // Le bouton de ventilation est une entrée du menu « ⋯ » partagé : modèle dans la partielle des modales, appel dans le script.
+        var modalsContent = File.ReadAllText(Path.Combine(solutionDir, "Ledger", "Features", "Accounts", "Pages", "_TransactionOperationsModals.cshtml"));
+        var scriptContent = File.ReadAllText(Path.Combine(solutionDir, "Ledger", "wwwroot", "js", "transaction-operations.js"));
         var transactionsContent = File.ReadAllText(transactionsViewPath);
 
         // Assert Details.cshtml
-        detailsContent.Should().Contain("btn-split-tx", "Details.cshtml must contain split button with class btn-split-tx");
-        detailsContent.Should().Contain("openSplitModal", "Details.cshtml must have openSplitModal handler");
-        detailsContent.Should().Contain("bi-diagram-2", "Details.cshtml must render split diagram icon");
+        detailsContent.Should().Contain("data-row-actions-menu", "Details.cshtml must offer the row actions menu holding the split action");
+        detailsContent.Should().Contain("data-split-count", "Details.cshtml must expose the split part count to the menu");
+        modalsContent.Should().Contain("data-row-action=\"split\"", "the shared row actions menu must contain the split action");
+        modalsContent.Should().Contain("bi-diagram-2", "the split action must render the split diagram icon");
+        scriptContent.Should().Contain("split: function (txId) { openSplitModal(txId); }", "the split action must open the split modal");
         detailsContent.Should().Contain("id=\"splitTransactionModal\"", "Details.cshtml must have splitTransactionModal");
         detailsContent.Should().Contain("SaveTransactionSplits", "Details.cshtml must call SaveTransactionSplits");
         detailsContent.Should().Contain("RemoveTransactionSplits", "Details.cshtml must call RemoveTransactionSplits");
         detailsContent.Should().Contain("Transactions.SplitPartPrefix", "Details.cshtml must render split part prefix");
 
         // Assert Transactions.cshtml
-        transactionsContent.Should().Contain("btn-split-tx", "Transactions.cshtml must contain split button with class btn-split-tx");
-        transactionsContent.Should().Contain("openSplitModal", "Transactions.cshtml must have openSplitModal handler");
-        transactionsContent.Should().Contain("bi-diagram-2", "Transactions.cshtml must render split diagram icon");
+        transactionsContent.Should().Contain("data-row-actions-menu", "Transactions.cshtml must offer the row actions menu holding the split action");
+        transactionsContent.Should().Contain("data-split-count", "Transactions.cshtml must expose the split part count to the menu");
         transactionsContent.Should().Contain("id=\"splitTransactionModal\"", "Transactions.cshtml must have splitTransactionModal");
         transactionsContent.Should().Contain("SaveTransactionSplits", "Transactions.cshtml must call SaveTransactionSplits");
         transactionsContent.Should().Contain("RemoveTransactionSplits", "Transactions.cshtml must call RemoveTransactionSplits");

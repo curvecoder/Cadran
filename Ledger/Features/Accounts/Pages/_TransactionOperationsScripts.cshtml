@@ -111,7 +111,11 @@
                 noMerchant: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Merchants.NoMerchant"].Value)),
                 splitRemove: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitRemove"].Value)),
                 splitMinPartsError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitMinPartsError"].Value)),
-                splitBalanceError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitBalanceError"].Value))
+                splitBalanceError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.SplitBalanceError"].Value)),
+                actionNoMatch: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.ActionNoMatch"].Value)),
+                actionMatchMany: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.ActionMatchMany"].Value)),
+                actionSplitParts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.ActionSplitParts"].Value)),
+                actionDeleteConfirm: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer["Transactions.ActionDeleteConfirm"].Value))
             }
         };
     </script>

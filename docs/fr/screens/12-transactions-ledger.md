@@ -23,7 +23,7 @@ Le **Livre de Comptes Unifié** regroupe dans une vue consolidée l'ensemble des
 | <kbd>3</kbd> | **Filtres avancés** | **CLIQUER ICI** | Dépliez le panneau multi-critères pour isoler des comptes précis, des fourchettes de montants ou des catégories. |
 | <kbd>4</kbd> | **Badge de catégorie** | **CLIQUER ICI** | Cliquez sur la cellule de catégorie d'une ligne pour ouvrir la fenêtre de modification et d'affectation. |
 | <kbd>5</kbd> | **Bouton de pointage de statut** | **CLIQUER ICI** | Cliquez sur le badge de statut pour faire basculer l'opération (*En attente*, *Pointée*, *Rapprochée*). |
-| <kbd>6</kbd> | **Badge de ventilation de dépense** | **CLIQUER ICI** | Cliquez sur l'icône de ventilation des opérations multi-catégories pour ouvrir le détail du ticket de caisse. |
+| <kbd>6</kbd> | **Menu des actions de l'opération (⋯)** | **CLIQUER ICI** | Ouvre les actions de l'opération : modifier, règle automatique, charge récurrente, ventiler et supprimer. Les entrées règle et charge nomment celles qui correspondent déjà ; l'entrée ventiler indique le nombre de parts. |
 
 ---
 
@@ -42,4 +42,4 @@ Une opération bancaire suit un cycle de vie en trois étapes claires :
 1. **Localiser une opération** : Saisissez un mot-clé (<kbd>1</kbd>) ou sélectionnez un mois précis (<kbd>2</kbd>).
 2. **Assigner ou modifier la catégorie** : Cliquez sur le badge (<kbd>4</kbd>) pour changer la classification.
 3. **Pointer l'écriture** : Cliquez sur l'indicateur (<kbd>5</kbd>) pour rapprocher l'opération avec votre relevé bancaire.
-4. **Consulter la ventilation** : Si un achat regroupe plusieurs postes (ex. courses et bricolage), cliquez sur le badge (<kbd>6</kbd>).
+4. **Consulter la ventilation** : Si un achat regroupe plusieurs postes (ex. courses et bricolage), ouvrez le menu des actions (<kbd>6</kbd>) et choisissez **Ventiler**.

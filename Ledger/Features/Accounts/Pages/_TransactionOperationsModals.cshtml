@@ -20,6 +20,41 @@
     </li>
 </template>
 
+@* Menu « ⋯ » partagé par toutes les lignes : une seule copie dans la page, recopiée dans la ligne à la première ouverture.
+   Cinq boutons par ligne représentaient environ 40 % de la mise en page du tableau. L'état (règle, charge, parts) est lu
+   sur la ligne à chaque ouverture. *@
+<template id="rowActionsMenuTemplate">
+    <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1" data-row-action="edit" data-testid="row-action-edit">
+            <i class="bi bi-pencil-square text-muted"></i> @Localizer["Transactions.ActionEdit"]
+        </button>
+    </li>
+    <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1" data-row-action="rule" data-testid="row-action-rule">
+            <i class="bi bi-lightning-charge" data-action-icon></i>
+            <span>@Localizer["Transactions.ActionRule"]<small class="d-block text-muted" data-action-state></small></span>
+        </button>
+    </li>
+    <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1" data-row-action="recurring" data-testid="row-action-recurring">
+            <i class="bi bi-arrow-repeat" data-action-icon></i>
+            <span>@Localizer["Transactions.ActionRecurring"]<small class="d-block text-muted" data-action-state></small></span>
+        </button>
+    </li>
+    <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1" data-row-action="split" data-testid="row-action-split">
+            <i class="bi bi-diagram-2" data-action-icon></i>
+            <span>@Localizer["Transactions.ActionSplit"]<small class="d-block text-muted" data-action-state></small></span>
+        </button>
+    </li>
+    <li><hr class="dropdown-divider my-1"></li>
+    <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1 text-danger" data-row-action="delete" data-testid="row-action-delete">
+            <i class="bi bi-trash"></i> @Localizer["Transactions.ActionDelete"]
+        </button>
+    </li>
+</template>
+
 <!-- Modal de modification d'opération -->
 <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

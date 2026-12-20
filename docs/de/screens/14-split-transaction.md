@@ -38,7 +38,7 @@ Cadran erzwingt eine strenge buchhalterische Integrität:
 
 ## 4. Schritt-für-Schritt-Anleitung
 
-1. **Split-Manager öffnen**: Klicken Sie auf das Split-Symbol in der Buchungszeile oder wählen Sie *Aufteilen* in den Buchungsoptionen.
+1. **Split-Manager öffnen**: Öffnen Sie das Aktionsmenü (⋯) der Buchungszeile und wählen Sie **Aufteilen**.
 2. **Betrag der ersten Zeile festlegen**: Geben Sie den Betrag des ersten Postens ein (<kbd>3</kbd>) und wählen Sie seine Kategorie (<kbd>4</kbd>).
 3. **Weitere Teile hinzufügen**: Klicken Sie auf **Teilzeile hinzufügen** (<kbd>5</kbd>), um einen weiteren Posten einzufügen.
 4. **Rest ausgleichen**: Prüfen Sie, dass der Indikator **Restbetrag** (<kbd>2</kbd>) `0,00 €` in Grün anzeigt.

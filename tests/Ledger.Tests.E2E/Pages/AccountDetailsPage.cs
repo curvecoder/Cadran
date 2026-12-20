@@ -69,7 +69,42 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public ILocator CategoryAnomalyAlert => Page.GetByTestId("category-anomaly-alert");
 
-    public Task OpenOperationAsync(Guid transactionId) => Page.GetByTestId($"edit-operation-{transactionId}").ClickAsync();
+    public Task OpenOperationAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "edit");
+
+    /// <summary>Entrée du menu « ⋯ » d'une ligne, avec l'état affiché (règle ou charge correspondante, parts).</summary>
+    public ILocator RowAction(Guid transactionId, string action) => Page.GetByTestId($"row-actions-{transactionId}").GetByTestId($"row-action-{action}");
+
+    /// <summary>Ouvre le menu « ⋯ » de la ligne.</summary>
+    public Task OpenRowActionsAsync(Guid transactionId) => RowActionsButton(transactionId).ClickAsync();
+
+    public ILocator RowActionsButton(Guid transactionId) =>
+        Page.GetByTestId($"row-actions-{transactionId}").GetByRole(AriaRole.Button, new() { Name = "Actions de l'opération" });
+
+    /// <summary>Supprime l'opération par le menu « ⋯ » en acceptant la confirmation, puis attend le rechargement de la page.</summary>
+    public async Task DeleteOperationAsync(Guid transactionId)
+    {
+        Page.Dialog += AcceptDialog;
+        try
+        {
+            await OpenRowActionsAsync(transactionId);
+            await Page.RunAndWaitForResponseAsync(
+                () => RowAction(transactionId, "delete").ClickAsync(),
+                r => r.Url.Contains("handler=DeleteTransaction", StringComparison.Ordinal));
+            await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        }
+        finally
+        {
+            Page.Dialog -= AcceptDialog;
+        }
+    }
+
+    private static void AcceptDialog(object? sender, IDialog dialog) => _ = dialog.AcceptAsync();
+
+    private async Task ChooseRowActionAsync(Guid transactionId, string action)
+    {
+        await OpenRowActionsAsync(transactionId);
+        await RowAction(transactionId, action).ClickAsync();
+    }
 
     /// <summary>Ouvre la modale d'une opération, cherche une catégorie dans l'arbre, la choisit et enregistre.</summary>
     public async Task ChangeCategoryAsync(Guid transactionId, string searchTerm, string categoryName)
@@ -82,9 +117,9 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
             response => response.Url.Contains("handler=UpdateCategory", StringComparison.Ordinal));
     }
 
-    public Task OpenQuickRuleAsync(Guid transactionId) => Page.GetByTestId($"quick-rule-open-{transactionId}").ClickAsync();
+    public Task OpenQuickRuleAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "rule");
 
-    public Task OpenQuickRecurringAsync(Guid transactionId) => Page.GetByTestId($"quick-recurring-open-{transactionId}").ClickAsync();
+    public Task OpenQuickRecurringAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "recurring");
 
     /// <summary>Enregistre la règle, ferme l'alerte de confirmation et attend le rechargement de la page.</summary>
     public Task SubmitQuickRuleAndWaitForReloadAsync() => SubmitAndWaitForReloadAsync("quick-rule-submit");

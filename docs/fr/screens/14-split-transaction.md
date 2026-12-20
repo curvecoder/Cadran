@@ -38,7 +38,7 @@ Cadran garantit une rigueur comptable absolue :
 
 ## 4. Instructions Pas à Pas
 
-1. **Ouvrir le module de ventilation** : Cliquez sur l'icône de séparation de la transaction.
+1. **Ouvrir le module de ventilation** : Ouvrez le menu des actions (⋯) de l'opération et choisissez **Ventiler**.
 2. **Définir la première part** : Indiquez le montant (<kbd>3</kbd>) et la catégorie correspondante (<kbd>4</kbd>).
 3. **Ajouter les postes suivants** : Cliquez sur **Ajouter une ligne** (<kbd>5</kbd>) pour renseigner les autres articles.
 4. **Vérifier l'équilibre** : Assurez-vous que l'indicateur (<kbd>2</kbd>) indique bien `0,00 €` sur fond vert.

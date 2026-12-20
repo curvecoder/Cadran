@@ -23,7 +23,7 @@ Das **Einheitliche Buchungsjournal** bietet eine zusammengeführte Ansicht aller
 | <kbd>3</kbd> | **Schalter für erweiterte Filter** | **HIER KLICKEN** | Blenden Sie das Panel mit mehreren Kriterien ein, um bestimmte Konten, Betragsbereiche oder Kategorien einzugrenzen. |
 | <kbd>4</kbd> | **Kategorie-Badge** | **HIER KLICKEN** | Klicken Sie direkt auf die Kategoriezelle einer Buchung, um den Editor für Kategorie und Details zu öffnen. |
 | <kbd>5</kbd> | **Statuswechsel-Schaltfläche** | **HIER KLICKEN** | Klicken Sie auf das Status-Badge, um die Buchung zwischen *Ausstehend*, *Verbucht* und *Abgestimmt* umzuschalten. |
-| <kbd>6</kbd> | **Split-Badge** | **HIER KLICKEN** | Klicken Sie bei Buchungen mit mehreren Kategorien auf das Split-Symbol, um die Aufteilung zu öffnen. |
+| <kbd>6</kbd> | **Aktionsmenü der Buchung (⋯)** | **HIER KLICKEN** | Öffnet die Aktionen der Buchung: bearbeiten, automatische Regel, wiederkehrende Ausgabe, aufteilen und löschen. Die Einträge für Regel und wiederkehrende Ausgabe nennen die bereits passenden; der Eintrag Aufteilen zeigt die Anzahl der Teile. |
 
 ---
 
@@ -42,4 +42,4 @@ Buchungen durchlaufen drei Standardstatus der Abstimmung:
 1. **Buchung finden**: Geben Sie einen Suchbegriff ein (<kbd>1</kbd>) oder wählen Sie einen Zeitraum (<kbd>2</kbd>).
 2. **Kategorie zuweisen oder ändern**: Klicken Sie auf das Kategorie-Badge (<kbd>4</kbd>), um die Einordnung anzupassen.
 3. **Mit dem Kontoauszug abstimmen**: Klicken Sie auf den Statusindikator (<kbd>5</kbd>), sobald die Belastung auf Ihrem Bankauszug bestätigt ist.
-4. **Aufteilung auf mehrere Kategorien prüfen**: Verteilt sich eine Ausgabe auf mehrere Budgets (etwa Lebensmittel und Haushaltspflege), klicken Sie auf das Split-Badge (<kbd>6</kbd>), um die einzelnen Teile anzuzeigen.
+4. **Aufteilung auf mehrere Kategorien prüfen**: Verteilt sich eine Ausgabe auf mehrere Budgets (etwa Lebensmittel und Haushaltspflege), öffnen Sie das Aktionsmenü (<kbd>6</kbd>) und wählen Sie **Aufteilen**, um die einzelnen Teile anzuzeigen.
