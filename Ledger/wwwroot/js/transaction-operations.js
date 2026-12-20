@@ -740,7 +740,7 @@ if (updateCatForm) {
                     badge.style.backgroundColor = data.categoryColor + '20';
                     badge.style.color = data.categoryColor;
                     badge.style.borderColor = data.categoryColor + '40';
-                    badge.innerHTML = '<i class="bi ' + data.categoryIcon + ' me-1"></i> ' + data.categoryName + ' <i class="bi bi-pencil-fill ms-1 opacity-50" style="font-size: 0.7em;"></i>';
+                    badge.innerHTML = '<i class="bi ' + escapeHtml(data.categoryIcon) + ' me-1"></i> ' + escapeHtml(data.categoryName) + ' <i class="bi bi-pencil-fill ms-1 opacity-50" style="font-size: 0.7em;"></i>';
                 } else {
                     badge.className = 'badge bg-light text-muted border category-pill-' + txId;
                     badge.style = 'cursor: pointer;';

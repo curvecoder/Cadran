@@ -488,7 +488,7 @@
                                         <div id="budget-badge-@t.Id">
                                             @if (t.BudgetDate.HasValue && (t.BudgetDate.Value.Year != t.Date.Year || t.BudgetDate.Value.Month != t.Date.Month))
                                             {
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="@Localizer["OperationsScript.BudgetShiftedTitle", t.BudgetDate.Value.ToString("MMMM yyyy")]">
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="@Localizer["OperationsScript.BudgetShiftedTitle", t.BudgetDate.Value.ToString("Y", System.Globalization.CultureInfo.CurrentCulture)]">
                                                     <i class="bi bi-calendar-event me-1"></i> @Localizer["OperationsScript.BudgetBadge", t.BudgetDate.Value.ToString("MM/yyyy")]
                                                 </span>
                                             }

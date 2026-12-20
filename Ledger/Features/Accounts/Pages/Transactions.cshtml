@@ -237,12 +237,12 @@
                                     </select>
                                 </div>
                                 <div class="col">
-                                    <input type="number" step="0.01" name="AmountValue" id="amountValueInput" aria-label="@Localizer["Common.Amount"] (€)" value="@(Model.AmountValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control form-control-sm" placeholder="@Localizer["Common.Amount"] (€)" />
+                                    <input type="number" step="0.01" name="AmountValue" id="amountValueInput" aria-label="@Localizer["Common.Amount"]" value="@(Model.AmountValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control form-control-sm" placeholder="@Localizer["Common.Amount"]" />
                                 </div>
                                 <div class="col @(Model.AmountOperator == "between" ? "" : "d-none")" id="amountMaxCol">
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-light">@Localizer["Accounts.And"]</span>
-                                        <input type="number" step="0.01" name="AmountMaxValue" id="amountMaxValueInput" aria-label="Max (€)" value="@(Model.AmountMaxValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="Max (€)" />
+                                        <input type="number" step="0.01" name="AmountMaxValue" id="amountMaxValueInput" aria-label="@Localizer["Accounts.AmountMax"]" value="@(Model.AmountMaxValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="@Localizer["Accounts.AmountMax"]" />
                                     </div>
                                 </div>
                             </div>
@@ -478,7 +478,7 @@
                                     <div id="budget-badge-@t.Id">
                                         @if (t.BudgetDate.HasValue && (t.BudgetDate.Value.Year != t.Date.Year || t.BudgetDate.Value.Month != t.Date.Month))
                                         {
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="@Localizer["OperationsScript.BudgetShiftedTitle", t.BudgetDate.Value.ToString("MMMM yyyy")]">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="@Localizer["OperationsScript.BudgetShiftedTitle", t.BudgetDate.Value.ToString("Y", System.Globalization.CultureInfo.CurrentCulture)]">
                                                 <i class="bi bi-calendar-event me-1"></i> @Localizer["OperationsScript.BudgetBadge", t.BudgetDate.Value.ToString("MM/yyyy")]
                                             </span>
                                         }

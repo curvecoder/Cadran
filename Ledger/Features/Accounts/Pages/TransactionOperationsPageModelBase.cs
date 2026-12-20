@@ -432,7 +432,8 @@ public abstract partial class TransactionOperationsPageModelBase(
         if (IsJsonRequest())
         {
             return new JsonResult(CategoryUpdateResponseFactory.Create(
-                transaction, targetCategoryId, updatedCategory, targetMerchantId, updatedMerchant));
+                transaction, targetCategoryId, updatedCategory, targetMerchantId, updatedMerchant,
+                Localizer["Accounts.Uncategorized"].Value));
         }
 
         return RedirectToRefererOrDefault(transaction);

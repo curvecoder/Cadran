@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Cadran.Tests.Shared;
+using Ledger.Features.Categories.Services;
 using Xunit;
 
 namespace Ledger.Tests.Localization;
@@ -49,6 +50,25 @@ public partial class LocalizationParityAndIntegrityTests
     }
 
     private static readonly string[] RequiredLanguages = ["fr", "en", "es", "de"];
+
+    [Fact]
+    public void CategoryIconCatalog_WhenComparedToLocales_EveryIconHasKeywordsAndGroupInAllSupportedLanguages()
+    {
+        // Arrange
+        var localesDir = Path.Combine(_projectDir, "Resources", "Locales");
+        var locales = RequiredLanguages.ToDictionary(lang => lang, lang => LoadFlattenedLocale(Path.Combine(localesDir, $"{lang}.json")), StringComparer.Ordinal);
+
+        // Act
+        var missing = (
+            from icon in CategoryIconCatalog.All
+            from key in new[] { icon.KeywordsKey, icon.GroupLabelKey }
+            from lang in RequiredLanguages
+            where !locales[lang].TryGetValue(key, out var value) || string.IsNullOrWhiteSpace(value)
+            select $"{lang}:{key}").ToList();
+
+        // Assert
+        missing.Should().BeEmpty("chaque icône du sélecteur doit être cherchable dans chaque langue");
+    }
 
     [Fact]
     public void SupportedLocaleFiles_WhenCompared_ShouldHaveExactKeyParityAndNonEmptyValues()

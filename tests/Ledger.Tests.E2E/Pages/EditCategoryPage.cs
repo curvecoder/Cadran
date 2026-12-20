@@ -9,6 +9,22 @@ public sealed class EditCategoryPage(IPage page) : BasePage(page)
 {
     private ILocator SavingsSwitch => Page.GetByTestId("category-is-savings");
     private ILocator SaveButton => Page.Locator("#categoryForm button[type='submit']");
+    private ILocator IconPickerToggle => Page.GetByTestId("icon-picker-toggle");
+    private ILocator IconSearch => Page.GetByTestId("icon-picker-search");
+
+    public ILocator IconTile(string iconClassName) => Page.Locator($"#icon-grid-container button[data-icon='{iconClassName}']");
+
+    public Task<IResponse?> NavigateToCreateAsync(string baseUrl)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
+        return Page.GotoAsync(new Uri(new Uri(baseUrl), "/Categories/CreateOrEdit").ToString());
+    }
+
+    public async Task SearchIconsAsync(string term)
+    {
+        await IconPickerToggle.ClickAsync();
+        await IconSearch.FillAsync(term);
+    }
 
     /// <summary>
     /// Navigue vers la page d'édition de la catégorie indiquée.

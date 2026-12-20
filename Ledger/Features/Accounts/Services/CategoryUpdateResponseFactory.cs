@@ -11,9 +11,20 @@ namespace Ledger.Features.Accounts.Services;
 /// </summary>
 public static class CategoryUpdateResponseFactory
 {
-    public static object Create(Transaction transaction, Guid? categoryId, Category? category, Guid? merchantId, Merchant? merchant)
+    /// <summary>Construit la réponse décrivant la ligne mise à jour.</summary>
+    /// <param name="transaction">Opération modifiée.</param>
+    /// <param name="categoryId">Identifiant de la catégorie retenue, ou <see langword="null"/> si l'opération n'en a plus.</param>
+    /// <param name="category">Catégorie retenue, ou <see langword="null"/>.</param>
+    /// <param name="merchantId">Identifiant du tiers retenu, ou <see langword="null"/>.</param>
+    /// <param name="merchant">Tiers retenu, ou <see langword="null"/>.</param>
+    /// <param name="uncategorizedLabel">Libellé affiché, dans la langue de l'interface, quand l'opération n'a pas de catégorie.</param>
+    /// <returns>Objet sérialisé en JSON pour le script des opérations.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="transaction"/> est nul.</exception>
+    /// <exception cref="ArgumentException"><paramref name="uncategorizedLabel"/> est vide.</exception>
+    public static object Create(Transaction transaction, Guid? categoryId, Category? category, Guid? merchantId, Merchant? merchant, string uncategorizedLabel)
     {
         ArgumentNullException.ThrowIfNull(transaction);
+        ArgumentException.ThrowIfNullOrWhiteSpace(uncategorizedLabel);
 
         var budgetDate = transaction.BudgetDate;
         var isShifted = budgetDate.HasValue &&
@@ -23,7 +34,7 @@ public static class CategoryUpdateResponseFactory
         {
             success = true,
             categoryId,
-            categoryName = category?.Name ?? "Non catégorisé",
+            categoryName = category?.Name ?? uncategorizedLabel,
             categoryIcon = category?.IconName ?? "bi-tag",
             categoryColor = category?.ColorHex ?? "#6c757d",
             merchantId,

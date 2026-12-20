@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Ledger.Tests.E2E.Infrastructure;
 using Ledger.Tests.E2E.Pages;
+using static Microsoft.Playwright.Assertions;
 
 namespace Ledger.Tests.E2E.Tests;
 
@@ -9,7 +10,7 @@ namespace Ledger.Tests.E2E.Tests;
 /// </summary>
 [Collection(E2ETestCollection.Name)]
 public sealed class CategoriesPageTests(AppWebTestFixture webFixture, PlaywrightFixture playwrightFixture)
-    : E2ETestBase(webFixture, playwrightFixture)
+    : AuthenticatedE2ETestBase(webFixture, playwrightFixture)
 {
     [Fact]
     public async Task CategoriesPage_WhenLoadedByAuthenticatedUser_DisplaysTitleAndActionButtons()
@@ -55,5 +56,24 @@ public sealed class CategoriesPageTests(AppWebTestFixture webFixture, Playwright
 
         // Assert
         Page.Url.Should().Contain("/Categories/CreateOrEdit");
+    }
+
+    [Theory]
+    [InlineData("en", "savings")]
+    [InlineData("fr", "epargne")]
+    public async Task IconSearch_WhenKeywordIsTypedInInterfaceLanguage_ShowsMatchingIconOnly(string culture, string term)
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture={culture}&returnUrl=%2F");
+        var page = new EditCategoryPage(Page);
+        await page.NavigateToCreateAsync(BaseUrl);
+
+        // Act
+        await page.SearchIconsAsync(term);
+
+        // Assert
+        await Expect(page.IconTile("bi-piggy-bank")).ToBeVisibleAsync();
+        await Expect(page.IconTile("bi-cart3")).ToBeHiddenAsync();
     }
 }

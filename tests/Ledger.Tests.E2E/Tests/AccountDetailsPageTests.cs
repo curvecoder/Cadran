@@ -510,6 +510,44 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task CategoryModal_WhenInterfaceIsInSpanishAndBudgetMonthIsShifted_KeepsBadgeTooltipOfPageLoadAfterSave()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var transactionId = Guid.NewGuid();
+        var budgetMonth = DateTime.Today.AddDays(1 - DateTime.Today.Day).AddMonths(1);
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            db.Categories.Add(new Category { Id = Guid.NewGuid(), UserId = userId, Name = "Courses budget E2E" });
+            db.Transactions.Add(new Transaction
+            {
+                Id = transactionId,
+                UserId = userId,
+                BankAccountId = accountId,
+                Label = "CB BOULANGERIE DU PORT",
+                Amount = 12.50m,
+                Type = TransactionType.Debit,
+                Date = DateTime.Today,
+                BudgetDate = budgetMonth
+            });
+            await db.SaveChangesAsync();
+        });
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=es&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateWithAllDatesAsync(BaseUrl, accountId);
+        var titleOnLoad = await page.BudgetBadge(transactionId).GetAttributeAsync("title");
+
+        // Act
+        await page.ChangeCategoryAsync(transactionId, "Courses budget", "Courses budget E2E");
+
+        // Assert
+        titleOnLoad.Should().NotBeNullOrEmpty();
+        titleOnLoad.Should().EndWith(budgetMonth.ToString("Y", System.Globalization.CultureInfo.GetCultureInfo("es")));
+        await Expect(page.BudgetBadge(transactionId)).ToHaveAttributeAsync("title", titleOnLoad ?? string.Empty);
+    }
+
+    [Fact]
     public async Task CategoryModal_WhenInterfaceIsInEnglishAndTransactionHasNote_ShowsNoteTooltipInEnglishAfterSave()
     {
         // Arrange
