@@ -19,7 +19,7 @@ public sealed class UiSettingsServiceDefaultsTests : IDisposable
     public UiSettingsServiceDefaultsTests()
     {
         (_context, _connection) = TestDbContextFactory.Create();
-        _service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, TimeProvider.System);
+        _service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, TimeProvider.System, AppLocales.Localizer);
     }
 
     [Fact]

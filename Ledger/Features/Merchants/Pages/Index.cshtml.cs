@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Merchants.Pages;
 
@@ -14,7 +15,8 @@ namespace Ledger.Features.Merchants.Pages;
 public class IndexModel(
     IMerchantService merchantService,
     AppDbContext dbContext,
-    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService) : PageModel
+    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
+    IStringLocalizer localizer) : PageModel
 {
     public List<MerchantItemViewModel> Merchants { get; set; } = new();
     public List<Category> ParentCategories { get; set; } = new();
@@ -36,8 +38,8 @@ public class IndexModel(
     {
         public Guid? Id { get; set; }
 
-        [Required(ErrorMessage = "Le nom du tiers est obligatoire.")]
-        [StringLength(150, ErrorMessage = "Le nom ne doit pas dépasser 150 caractères.")]
+        [Required(ErrorMessage = "Common.Required")]
+        [StringLength(150, ErrorMessage = "Common.MaxLength")]
         public string Name { get; set; } = string.Empty;
 
         public Guid? DefaultCategoryId { get; set; }
@@ -100,7 +102,7 @@ public class IndexModel(
                 Input.IconName,
                 Input.ColorHex,
                 cancellationToken);
-            TempData["SuccessMessage"] = $"Le tiers « {Input.Name} » a été mis à jour avec succès.";
+            TempData["SuccessMessage"] = localizer["Merchants.UpdatedSuccess", Input.Name].Value;
         }
         else
         {
@@ -109,7 +111,7 @@ public class IndexModel(
             {
                 await merchantService.UpdateAsync(merchant.Id, merchant.Name, Input.DefaultCategoryId, Input.IconName, Input.ColorHex, cancellationToken);
             }
-            TempData["SuccessMessage"] = $"Le tiers « {Input.Name} » a été enregistré.";
+            TempData["SuccessMessage"] = localizer["Merchants.CreatedSuccess", Input.Name].Value;
         }
 
         return RedirectToPage(new { SearchTerm });
@@ -125,7 +127,7 @@ public class IndexModel(
 
         var name = merchant.Name;
         await merchantService.DeleteAsync(id, cancellationToken);
-        TempData["SuccessMessage"] = $"Le tiers « {name} » a été supprimé et détaché des opérations.";
+        TempData["SuccessMessage"] = localizer["Merchants.DeletedSuccess", name].Value;
 
         return RedirectToPage(new { SearchTerm });
     }
@@ -134,7 +136,7 @@ public class IndexModel(
     {
         if (sourceId == targetId)
         {
-            TempData["ErrorMessage"] = "Impossible de fusionner un tiers avec lui-même.";
+            TempData["ErrorMessage"] = localizer["Merchants.MergeSelfError"].Value;
             return RedirectToPage(new { SearchTerm });
         }
 
@@ -150,7 +152,7 @@ public class IndexModel(
         var targetName = target.Name;
         var count = await merchantService.MergeMerchantsAsync(sourceId, targetId, cancellationToken);
 
-        TempData["SuccessMessage"] = $"« {sourceName} » a été fusionné vers « {targetName} » ({count} opérations réassignées).";
+        TempData["SuccessMessage"] = localizer["Merchants.MergedSuccess", sourceName, targetName, count].Value;
         return RedirectToPage(new { SearchTerm });
     }
 }

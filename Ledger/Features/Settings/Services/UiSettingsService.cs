@@ -2,6 +2,7 @@ using System.Globalization;
 using Ledger.Infrastructure.Configuration;
 using Ledger.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace Ledger.Features.Settings.Services;
@@ -13,6 +14,7 @@ public sealed class UiSettingsService(
     AppDbContext dbContext,
     ILogger<UiSettingsService> logger,
     TimeProvider timeProvider,
+    IStringLocalizer localizer,
     Ledger.Features.Security.Context.IDatabaseKeyHolder? keyHolder = null) : IUiSettingsService
 {
     private const string FontSizeKey = "Ui.FontSize";
@@ -232,17 +234,17 @@ public sealed class UiSettingsService(
         var font = await dbContext.UiFonts.FirstOrDefaultAsync(f => f.Id == fontId, cancellationToken).ConfigureAwait(false);
         if (font == null)
         {
-            return (false, "Police introuvable.");
+            return (false, localizer["Settings.FontNotFound"].Value);
         }
 
         if (font.IsSystem)
         {
-            return (false, "Les polices de base fournies par l'application ne peuvent pas être supprimées.");
+            return (false, localizer["Settings.SystemFontUndeletable"].Value);
         }
 
         if (font.IsActive)
         {
-            return (false, "Impossible de supprimer la police active. Veuillez activer une autre police au préalable.");
+            return (false, localizer["Settings.ActiveFontUndeletable"].Value);
         }
 
         dbContext.UiFonts.Remove(font);

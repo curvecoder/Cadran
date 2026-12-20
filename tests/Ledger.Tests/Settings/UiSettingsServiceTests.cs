@@ -17,7 +17,7 @@ public sealed class UiSettingsServiceTests : IDisposable
     public UiSettingsServiceTests()
     {
         (_context, _connection) = TestDbContextFactory.Create();
-        _service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, TimeProvider.System);
+        _service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, TimeProvider.System, AppLocales.Localizer);
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public sealed class UiSettingsServiceTests : IDisposable
     {
         var fixedUtc = new DateTimeOffset(2025, 3, 15, 16, 45, 0, TimeSpan.Zero);
         var fakeTime = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(fixedUtc);
-        var service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, fakeTime);
+        var service = new UiSettingsService(_context, NullLogger<UiSettingsService>.Instance, fakeTime, AppLocales.Localizer);
 
         await service.SetFontSizeAsync("16px");
 

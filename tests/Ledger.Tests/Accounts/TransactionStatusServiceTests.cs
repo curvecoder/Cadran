@@ -26,7 +26,7 @@ public sealed class TransactionStatusServiceTests : IDisposable
         (_context, _connection) = TestDbContextFactory.Create();
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(u => u.UserId).Returns(UserId);
-        _service = new TransactionStatusService(_context, currentUser.Object, NullLogger<TransactionStatusService>.Instance);
+        _service = new TransactionStatusService(_context, currentUser.Object, NullLogger<TransactionStatusService>.Instance, AppLocales.Localizer);
     }
 
     [Fact]

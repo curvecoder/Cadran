@@ -262,6 +262,7 @@ public sealed class DatabaseEncryptionServiceTests : IDisposable
         });
         services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(Ledger.Tests.Fixtures.AppLocales.Localizer);
         services.AddScoped<Ledger.Features.Settings.Services.IUiSettingsService, Ledger.Features.Settings.Services.UiSettingsService>();
         services.AddSingleton<Ledger.Infrastructure.Configuration.ICurrencyService, Ledger.Infrastructure.Configuration.CurrencyService>();
 

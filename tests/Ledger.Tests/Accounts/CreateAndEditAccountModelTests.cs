@@ -92,7 +92,7 @@ public sealed class CreateAndEditAccountModelTests : IDisposable
     public async Task CreateAccountModel_OnGetAsync_ShouldPopulateAvailableCollectionsAndDefaultType()
     {
         var (pageContext, tempData, _) = CreateContext();
-        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object)
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData
@@ -110,7 +110,7 @@ public sealed class CreateAndEditAccountModelTests : IDisposable
     public async Task OnPostCreateAsync_WithInvalidModelState_ReturnsPage()
     {
         var (pageContext, tempData, _) = CreateContext();
-        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object)
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData
@@ -127,7 +127,7 @@ public sealed class CreateAndEditAccountModelTests : IDisposable
     public async Task OnPostCreateAsync_WithoutBank_AddsErrorAndReturnsPage()
     {
         var (pageContext, tempData, _) = CreateContext();
-        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object)
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData,
@@ -146,10 +146,32 @@ public sealed class CreateAndEditAccountModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OnPostCreateAsync_WithoutBankInEnglish_ExplainsErrorInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var (pageContext, tempData, _) = CreateContext();
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
+        {
+            PageContext = pageContext,
+            TempData = tempData,
+            Input = new CreateAccountModel.InputModel { AccountName = "Livret A", ExistingBankId = null, NewBankName = null }
+        };
+
+        // Act
+        await model.OnPostAsync();
+
+        // Assert
+        model.ModelState.Should().ContainKey("Input.ExistingBankId");
+        model.ModelState["Input.ExistingBankId"]!.Errors.Should().ContainSingle()
+            .Which.ErrorMessage.Should().Be("Select an existing bank or enter the name of a new one.");
+    }
+
+    [Fact]
     public async Task OnPostCreateAsync_WithExistingBank_CreatesAccountAndRedirects()
     {
         var (pageContext, tempData, _) = CreateContext();
-        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object)
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData,
@@ -179,7 +201,7 @@ public sealed class CreateAndEditAccountModelTests : IDisposable
     public async Task OnPostCreateAsync_WithNewBankName_CreatesBankAndAccount()
     {
         var (pageContext, tempData, _) = CreateContext();
-        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object)
+        var model = new CreateAccountModel(_context, _mockAccountTypeService.Object, _mockCurrencyService.Object, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData,

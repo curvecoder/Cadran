@@ -32,7 +32,7 @@ public class CreateOrEditModel(
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Le nom de la catégorie est obligatoire.")]
+        [Required(ErrorMessage = "Common.Required")]
         [StringLength(80)]
         [Display(Name = "Nom de la catégorie")]
         public string Name { get; set; } = string.Empty;

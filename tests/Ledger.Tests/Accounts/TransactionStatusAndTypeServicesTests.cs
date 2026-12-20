@@ -35,12 +35,12 @@ public sealed class TransactionStatusAndTypeServicesTests : IDisposable
         _statusService = new TransactionStatusService(
             _context,
             _mockCurrentUserService.Object,
-            NullLogger<TransactionStatusService>.Instance);
+            NullLogger<TransactionStatusService>.Instance, AppLocales.Localizer);
 
         _accountTypeService = new AccountTypeService(
             _context,
             _mockCurrentUserService.Object,
-            NullLogger<AccountTypeService>.Instance);
+            NullLogger<AccountTypeService>.Instance, AppLocales.Localizer);
     }
 
     public void Dispose()
@@ -181,6 +181,36 @@ public sealed class TransactionStatusAndTypeServicesTests : IDisposable
 
         var count = await _statusService.GetTransactionCountForStatusAsync(custom.Id);
         count.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenSystemStatusInEnglish_ExplainsRefusalInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var statuses = await _statusService.GetAllStatusesAsync();
+        var cleared = statuses.First(s => string.Equals(s.Code, "Cleared", StringComparison.Ordinal));
+
+        // Act
+        var (_, error) = await _statusService.DeleteAsync(cleared.Id);
+
+        // Assert
+        error.Should().Be("The base statuses (Reconciled, Cleared, Pending) cannot be deleted.");
+    }
+
+    [Fact]
+    public async Task DeleteTypeAsync_WhenSystemTypeInEnglish_ExplainsRefusalInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var types = await _accountTypeService.GetAllAccountTypesAsync();
+        var system = types.First(t => t.IsSystem);
+
+        // Act
+        var (_, error) = await _accountTypeService.DeleteAsync(system.Id);
+
+        // Assert
+        error.Should().Be("The built-in account types cannot be deleted.");
     }
 
     [Fact]

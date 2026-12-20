@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -15,7 +16,8 @@ public class CreateAccountModel(
     AppDbContext dbContext,
     IAccountTypeService accountTypeService,
     ICurrencyService currencyService,
-    ILocalizedEntityService localizedEntityService) : PageModel
+    ILocalizedEntityService localizedEntityService,
+    IStringLocalizer localizer) : PageModel
 {
     private readonly AccountFormOptionsLoader _formOptions = new(dbContext, accountTypeService, currencyService, localizedEntityService);
 
@@ -35,7 +37,7 @@ public class CreateAccountModel(
         [Display(Name = "Ou créer une nouvelle banque")]
         public string? NewBankName { get; set; }
 
-        [Required(ErrorMessage = "Le nom du compte est requis.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Nom du compte")]
         public string AccountName { get; set; } = string.Empty;
 
@@ -98,7 +100,7 @@ public class CreateAccountModel(
         }
         else
         {
-            ModelState.AddModelError("Input.ExistingBankId", "Veuillez sélectionner une banque existante ou saisir le nom d'une nouvelle.");
+            ModelState.AddModelError("Input.ExistingBankId", localizer["Accounts.BankRequired"].Value);
             await LoadFormOptionsAsync(cancellationToken, includeTypeNames: false);
             return Page();
         }

@@ -60,7 +60,9 @@
     "Optional": "optionnel",
     "Hide": "Masquer",
     "Show": "Afficher",
-    "General": "Général"
+    "General": "Général",
+    "MaxLength": "Ce champ ne doit pas dépasser {1} caractères.",
+    "InvalidHexColor": "Format de couleur hexadécimal invalide (ex. #3b82f6)."
   },
   "Dashboard": {
     "Title": "Synthèse de votre patrimoine",
@@ -217,7 +219,8 @@
     "ArchiveAccount": "Archiver ce compte (masqué du tableau de bord)",
     "SaveChanges": "Enregistrer les modifications",
     "BackToAccounts": "Retour aux comptes",
-    "BackToTransactions": "Retour aux opérations"
+    "BackToTransactions": "Retour aux opérations",
+    "BankRequired": "Sélectionnez une banque existante ou saisissez le nom d'une nouvelle."
   },
   "Transactions": {
     "Title": "Journal global des opérations",
@@ -405,7 +408,8 @@
     "NoTransactionsSelectedForDeletion": "Aucune opération n'a été sélectionnée pour la suppression.",
     "DeletedDuplicatesSuccess": "{0} opération(s) en doublon ont été supprimées avec succès.",
     "DeletedBatchSuccess": "Le lot d'importation et toutes ses opérations associées ont été supprimés avec succès.",
-    "BatchNotFound": "Lot d'importation introuvable."
+    "BatchNotFound": "Lot d'importation introuvable.",
+    "FileRequired": "Sélectionnez un fichier bancaire."
   },
   "CsvProfiles": {
     "Title": "Configuration des profils de mapping CSV",
@@ -542,7 +546,16 @@
     "PageSize": "Nombre maximum d'opérations par page",
     "ShowCents": "Afficher les centimes sur les vignettes de synthèse (KPI)",
     "ToleranceDays": "Tolérance d'écart de date pour la détection des doublons (jours)",
-    "SavePreferences": "Enregistrer les préférences"
+    "SavePreferences": "Enregistrer les préférences",
+    "PreferencesSavedSuccess": "Les paramètres d'affichage, de comportement et de tolérance d'import ont été enregistrés.",
+    "FontFormInvalid": "Vérifiez les champs du formulaire d'ajout de police.",
+    "FontAddedSuccess": "La police « {0} » a été ajoutée.",
+    "FontDeleteFailed": "Impossible de supprimer cette police.",
+    "FontDeletedSuccess": "La police personnalisée a été supprimée.",
+    "FontNotFound": "Police introuvable.",
+    "SystemFontUndeletable": "Les polices de base fournies par l'application ne peuvent pas être supprimées.",
+    "ActiveFontUndeletable": "Impossible de supprimer la police active. Activez d'abord une autre police.",
+    "InvalidFontUrl": "L'adresse URL Google Fonts est invalide."
   },
   "Recurring": {
     "PageTitle": "Charges récurrentes & Coûts fixes",
@@ -777,7 +790,8 @@
     "PivotCellDetailsColCategory": "Catégorie",
     "PivotCellDetailsColAccount": "Compte",
     "PivotCellDetailsColAmount": "Montant",
-    "PivotCellDetailsTotal": "Total sélectionné"
+    "PivotCellDetailsTotal": "Total sélectionné",
+    "PivotViewNameRequired": "Le nom de la vue est requis."
   },
   "Auth": {
     "LoginTitle": "Connexion à Cadran",
@@ -851,7 +865,12 @@
     "Merchant": "Marchand / Tiers",
     "CreateOption": "+ Créer « {0} »",
     "ManageMerchants": "Gérer les marchands",
-    "SearchOrAdd": "Rechercher ou saisir un nouveau marchand..."
+    "SearchOrAdd": "Rechercher ou saisir un nouveau marchand...",
+    "UpdatedSuccess": "Le tiers « {0} » a été mis à jour.",
+    "CreatedSuccess": "Le tiers « {0} » a été enregistré.",
+    "DeletedSuccess": "Le tiers « {0} » a été supprimé et détaché des opérations.",
+    "MergeSelfError": "Impossible de fusionner un tiers avec lui-même.",
+    "MergedSuccess": "« {0} » a été fusionné vers « {1} » ({2} opérations réassignées)."
   },
   "Landing": {
     "WelcomeTitle": "Bienvenue sur Cadran",
@@ -941,7 +960,14 @@
     "GroupDebt": "Passif & Dettes (Crédits, emprunts, cartes différées)",
     "CategoryGroupHelp": "Définit dans quel indicateur (KPI) du tableau de bord le solde du compte s'additionne.",
     "EditType": "Modifier le type",
-    "DeleteType": "Supprimer le type"
+    "DeleteType": "Supprimer le type",
+    "NotFound": "Type de compte introuvable.",
+    "UpdatedSuccess": "Le type de compte « {0} » a été mis à jour.",
+    "CreatedSuccess": "Le type de compte « {0} » a été créé.",
+    "DeleteFailed": "Impossible de supprimer ce type de compte.",
+    "DeletedSuccess": "Le type de compte a été supprimé.",
+    "BuiltInUndeletable": "Les types de comptes natifs du système ne peuvent pas être supprimés.",
+    "TypeInUse": "Ce type de compte est associé à un ou plusieurs comptes bancaires. Modifiez d'abord ces comptes avant de supprimer ce type."
   },
   "Statuses": {
     "Title": "Statuts des opérations",
@@ -958,7 +984,15 @@
     "DefaultBadge": "Par défaut",
     "NoDescription": "Aucune description",
     "EditStatus": "Modifier le statut",
-    "DeleteStatus": "Supprimer le statut"
+    "DeleteStatus": "Supprimer le statut",
+    "NotFound": "Statut introuvable.",
+    "UpdatedSuccess": "Le statut « {0} » a été mis à jour.",
+    "CreatedSuccess": "Le statut « {0} » a été créé.",
+    "DefaultSetSuccess": "Le statut « {0} » est désormais le statut par défaut.",
+    "DeleteFailed": "Impossible de supprimer ce statut.",
+    "DeletedSuccess": "Le statut a été supprimé.",
+    "BaseStatusesUndeletable": "Les statuts de base (Pointée, Comptabilisée, En attente) ne peuvent pas être supprimés.",
+    "StatusInUse": "Impossible de supprimer ce statut : il est utilisé par {0} opération(s). Réassignez d'abord ces opérations à un autre statut."
   },
   "OperationsScript": {
     "Uncategorized": "Non catégorisé",

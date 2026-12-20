@@ -31,7 +31,7 @@ public sealed class AccountTypeServiceTests : IDisposable
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(u => u.UserId).Returns(UserId);
-        _service = new AccountTypeService(_context, currentUser.Object, NullLogger<AccountTypeService>.Instance);
+        _service = new AccountTypeService(_context, currentUser.Object, NullLogger<AccountTypeService>.Instance, AppLocales.Localizer);
     }
 
     [Fact]

@@ -257,7 +257,7 @@ public class IndexModel(
     {
         if (string.IsNullOrWhiteSpace(SavePivot.Name))
         {
-            TempData["ErrorMessage"] = "Le nom de la vue est requis.";
+            TempData["ErrorMessage"] = localizer["Reports.PivotViewNameRequired"].Value;
             return RedirectToPage(new { tab = "pivot" });
         }
 

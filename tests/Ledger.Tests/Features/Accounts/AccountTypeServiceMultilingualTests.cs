@@ -33,7 +33,7 @@ public sealed class AccountTypeServiceMultilingualTests : IDisposable
         var mockUserService = new Mock<ICurrentUserService>();
         mockUserService.Setup(u => u.UserId).Returns(_userId);
 
-        _service = new AccountTypeService(_context, mockUserService.Object, NullLogger<AccountTypeService>.Instance);
+        _service = new AccountTypeService(_context, mockUserService.Object, NullLogger<AccountTypeService>.Instance, AppLocales.Localizer);
     }
 
     public void Dispose()
@@ -135,7 +135,7 @@ public sealed class AccountTypeServiceMultilingualTests : IDisposable
             var pageContext = new PageContext(new ActionContext(httpContext, new Microsoft.AspNetCore.Routing.RouteData(), new PageActionDescriptor(), new ModelStateDictionary()));
             var tempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>());
 
-            var model = new TypesModel(mockTypeService.Object, _context, mockLocalizer.Object)
+            var model = new TypesModel(mockTypeService.Object, _context, mockLocalizer.Object, AppLocales.Localizer)
             {
                 PageContext = pageContext,
                 TempData = tempData

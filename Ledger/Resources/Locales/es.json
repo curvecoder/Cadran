@@ -60,7 +60,9 @@
     "Optional": "opcional",
     "Hide": "Ocultar",
     "Show": "Mostrar",
-    "General": "General"
+    "General": "General",
+    "MaxLength": "Este campo no debe superar los {1} caracteres.",
+    "InvalidHexColor": "Formato de color hexadecimal no válido (p. ej. #3b82f6)."
   },
   "Dashboard": {
     "Title": "Resumen Patrimonial y Financiero",
@@ -217,7 +219,8 @@
     "ArchiveAccount": "Archivar esta cuenta (oculta en el panel principal)",
     "SaveChanges": "Guardar cambios",
     "BackToAccounts": "Volver a cuentas",
-    "BackToTransactions": "Volver a operaciones"
+    "BackToTransactions": "Volver a operaciones",
+    "BankRequired": "Seleccione un banco existente o introduzca el nombre de uno nuevo."
   },
   "Transactions": {
     "Title": "Diario de Operaciones",
@@ -405,7 +408,8 @@
     "NoTransactionsSelectedForDeletion": "No se seleccionaron operaciones para eliminar.",
     "DeletedDuplicatesSuccess": "{0} operación(es) duplicada(s) eliminada(s) con éxito.",
     "DeletedBatchSuccess": "El lote de importación y todas sus operaciones asociadas fueron eliminados con éxito.",
-    "BatchNotFound": "Lote de importación no encontrado."
+    "BatchNotFound": "Lote de importación no encontrado.",
+    "FileRequired": "Seleccione un archivo bancario."
   },
   "CsvProfiles": {
     "Title": "Configuración de Perfiles de Asignación CSV",
@@ -542,7 +546,16 @@
     "PageSize": "Máximo de operaciones por página",
     "ShowCents": "Mostrar céntimos en los paneles KPI del panel principal",
     "ToleranceDays": "Margen de tolerancia para detección de duplicados (días)",
-    "SavePreferences": "Guardar preferencias"
+    "SavePreferences": "Guardar preferencias",
+    "PreferencesSavedSuccess": "Se han guardado los ajustes de visualización, comportamiento y tolerancia de importación.",
+    "FontFormInvalid": "Revise los campos del formulario para añadir una fuente.",
+    "FontAddedSuccess": "Se ha añadido la fuente «{0}».",
+    "FontDeleteFailed": "No se puede eliminar esta fuente.",
+    "FontDeletedSuccess": "Se ha eliminado la fuente personalizada.",
+    "FontNotFound": "Fuente no encontrada.",
+    "SystemFontUndeletable": "Las fuentes integradas de la aplicación no se pueden eliminar.",
+    "ActiveFontUndeletable": "No se puede eliminar la fuente activa. Active primero otra fuente.",
+    "InvalidFontUrl": "La URL de Google Fonts no es válida."
   },
   "Recurring": {
     "PageTitle": "Gastos Recurrentes y Costes Fijos",
@@ -777,7 +790,8 @@
     "PivotCellDetailsColCategory": "Categoría",
     "PivotCellDetailsColAccount": "Cuenta",
     "PivotCellDetailsColAmount": "Importe",
-    "PivotCellDetailsTotal": "Total Seleccionado"
+    "PivotCellDetailsTotal": "Total Seleccionado",
+    "PivotViewNameRequired": "El nombre de la vista es obligatorio."
   },
   "Auth": {
     "LoginTitle": "Iniciar sesión en Cadran",
@@ -851,7 +865,12 @@
     "Merchant": "Comercio / Tercero",
     "CreateOption": "+ Crear « {0} »",
     "ManageMerchants": "Gestionar comercios",
-    "SearchOrAdd": "Buscar o escribir un nuevo comercio..."
+    "SearchOrAdd": "Buscar o escribir un nuevo comercio...",
+    "UpdatedSuccess": "Se ha actualizado el comercio «{0}».",
+    "CreatedSuccess": "Se ha guardado el comercio «{0}».",
+    "DeletedSuccess": "Se ha eliminado el comercio «{0}» y se ha desvinculado de sus operaciones.",
+    "MergeSelfError": "Un comercio no se puede fusionar consigo mismo.",
+    "MergedSuccess": "«{0}» se ha fusionado con «{1}» ({2} operaciones reasignadas)."
   },
   "Landing": {
     "WelcomeTitle": "Bienvenido a Cadran",
@@ -941,7 +960,14 @@
     "GroupDebt": "Pasivos y Deudas (préstamos, créditos, tarjetas diferidas)",
     "CategoryGroupHelp": "Define en qué indicador (KPI) del panel se suma el saldo de la cuenta.",
     "EditType": "Modificar tipo",
-    "DeleteType": "Eliminar tipo"
+    "DeleteType": "Eliminar tipo",
+    "NotFound": "Tipo de cuenta no encontrado.",
+    "UpdatedSuccess": "Se ha actualizado el tipo de cuenta «{0}».",
+    "CreatedSuccess": "Se ha creado el tipo de cuenta «{0}».",
+    "DeleteFailed": "No se puede eliminar este tipo de cuenta.",
+    "DeletedSuccess": "Se ha eliminado el tipo de cuenta.",
+    "BuiltInUndeletable": "Los tipos de cuenta integrados no se pueden eliminar.",
+    "TypeInUse": "Este tipo de cuenta está asociado a una o varias cuentas bancarias. Modifique primero esas cuentas antes de eliminar este tipo."
   },
   "Statuses": {
     "Title": "Estados de las Operaciones",
@@ -958,7 +984,15 @@
     "DefaultBadge": "Por defecto",
     "NoDescription": "Sin descripción",
     "EditStatus": "Modificar estado",
-    "DeleteStatus": "Eliminar estado"
+    "DeleteStatus": "Eliminar estado",
+    "NotFound": "Estado no encontrado.",
+    "UpdatedSuccess": "Se ha actualizado el estado «{0}».",
+    "CreatedSuccess": "Se ha creado el estado «{0}».",
+    "DefaultSetSuccess": "El estado «{0}» es ahora el estado predeterminado.",
+    "DeleteFailed": "No se puede eliminar este estado.",
+    "DeletedSuccess": "Se ha eliminado el estado.",
+    "BaseStatusesUndeletable": "Los estados básicos (Conciliada, Contabilizada, Pendiente) no se pueden eliminar.",
+    "StatusInUse": "No se puede eliminar este estado: lo usan {0} operación(es). Asigne primero estas operaciones a otro estado."
   },
   "OperationsScript": {
     "Uncategorized": "Sin categoría",

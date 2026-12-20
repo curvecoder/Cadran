@@ -62,7 +62,7 @@ public class IndexModel(
         [Display(Name = "Compte bancaire de destination")]
         public Guid? BankAccountId { get; set; }
 
-        [Required(ErrorMessage = "Veuillez sélectionner un fichier bancaire.")]
+        [Required(ErrorMessage = "Imports.FileRequired")]
         [Display(Name = "Fichier bancaire (CSV ou OFX)")]
         public IFormFile? File { get; set; }
 

@@ -3,6 +3,7 @@ using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Security.Context;
 using Ledger.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace Ledger.Features.Accounts.Services;
@@ -13,7 +14,8 @@ namespace Ledger.Features.Accounts.Services;
 public sealed class AccountTypeService(
     AppDbContext dbContext,
     ICurrentUserService currentUserService,
-    ILogger<AccountTypeService> logger) : IAccountTypeService
+    ILogger<AccountTypeService> logger,
+    IStringLocalizer localizer) : IAccountTypeService
 {
     public async Task<List<CustomAccountType>> GetAllAccountTypesAsync(CancellationToken cancellationToken = default)
     {
@@ -79,13 +81,13 @@ public sealed class AccountTypeService(
 
         if (item.IsSystem)
         {
-            return (false, "Les types de comptes natifs du système ne peuvent pas être supprimés.");
+            return (false, localizer["AccountTypes.BuiltInUndeletable"].Value);
         }
 
         var usedInAccounts = await dbContext.BankAccounts.AnyAsync(a => a.CustomAccountTypeId == id, cancellationToken).ConfigureAwait(false);
         if (usedInAccounts)
         {
-            return (false, "Ce type de compte est actuellement associé à un ou plusieurs comptes bancaires. Modifiez d'abord ces comptes avant de supprimer ce type.");
+            return (false, localizer["AccountTypes.TypeInUse"].Value);
         }
 
         dbContext.CustomAccountTypes.Remove(item);

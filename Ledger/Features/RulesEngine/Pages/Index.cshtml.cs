@@ -43,15 +43,15 @@ public class IndexModel(
     {
         public Guid? Id { get; set; }
 
-        [Required(ErrorMessage = "Le nom de la règle est requis.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Nom de la règle")]
         public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "L'expression régulière ou le motif est obligatoire.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Motif Regex")]
         public string Pattern { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "La catégorie cible est obligatoire.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Catégorie assignée")]
         public Guid TargetCategoryId { get; set; }
 

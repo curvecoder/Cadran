@@ -122,6 +122,32 @@ public partial class LocalizationParityAndIntegrityTests
         missingUsages.Should().BeEmpty("chaque clé Localizer[\"...*\"] utilisée dans le code ou les vues doit exister dans toutes les langues");
     }
 
-    [GeneratedRegex(@"(?:_localizer|Localizer)\[""(?<key>[^""{}$]+)""\]", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
+    [Fact]
+    public void ValidationAttributes_WhenScanned_UseKeysPresentInAllSupportedLanguages()
+    {
+        // Arrange
+        var localesDir = Path.Combine(_projectDir, "Resources", "Locales");
+        var localeDicts = RequiredLanguages.ToDictionary(
+            lang => lang,
+            lang => LoadFlattenedLocale(Path.Combine(localesDir, $"{lang}.json")),
+            StringComparer.OrdinalIgnoreCase);
+        var properties = typeof(Program).Assembly.GetTypes()
+            .SelectMany(type => type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly));
+
+        // Act
+        var unknownMessages = properties
+            .SelectMany(property => property.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.ValidationAttribute), inherit: true)
+                .Cast<System.ComponentModel.DataAnnotations.ValidationAttribute>()
+                .Where(attribute => attribute.ErrorMessage is not null)
+                .Select(attribute => (Property: $"{property.DeclaringType?.Name}.{property.Name}", Message: attribute.ErrorMessage ?? string.Empty)))
+            .Where(item => RequiredLanguages.Any(lang => !localeDicts[lang].ContainsKey(item.Message)))
+            .Select(item => $"{item.Property} : « {item.Message} »")
+            .ToList();
+
+        // Assert
+        unknownMessages.Should().BeEmpty("les ErrorMessage des attributs de validation sont des clés traduites par AddDataAnnotationsLocalization ; un texte en dur s'afficherait tel quel dans toutes les langues");
+    }
+
+    [GeneratedRegex(@"(?:_localizer|Localizer|\blocalizer)\[""(?<key>[^""{}$]+)""\s*[\],]", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
     private static partial Regex LocalizerKeyUsageRegex();
 }

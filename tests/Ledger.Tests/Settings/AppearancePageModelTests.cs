@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Ledger.Features.Settings.Pages;
 using Ledger.Features.Settings.Services;
 using Ledger.Infrastructure.Configuration;
+using Ledger.Tests.Fixtures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -25,7 +26,7 @@ public class AppearancePageModelTests
         _tempData = new TempDataDictionary(httpContext, new Mock<ITempDataProvider>().Object);
 
         var actionContext = new ActionContext(httpContext, new Microsoft.AspNetCore.Routing.RouteData(), new PageActionDescriptor(), new ModelStateDictionary());
-        _pageModel = new AppearanceModel(_mockService.Object)
+        _pageModel = new AppearanceModel(_mockService.Object, AppLocales.Localizer)
         {
             PageContext = new PageContext(actionContext),
             TempData = _tempData
@@ -127,6 +128,21 @@ public class AppearancePageModelTests
         result.Should().BeOfType<RedirectToPageResult>();
         _tempData["SuccessMessage"].Should().NotBeNull();
         _tempData["ErrorMessage"].Should().BeNull();
+    }
+
+    [Fact]
+    public async Task OnPostDeleteFontAsync_WhenDeletedInEnglish_ConfirmsInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var fontId = Guid.NewGuid();
+        _mockService.Setup(s => s.DeleteFontAsync(fontId)).ReturnsAsync((true, null));
+
+        // Act
+        await _pageModel.OnPostDeleteFontAsync(fontId);
+
+        // Assert
+        _tempData["SuccessMessage"].Should().Be("The custom font has been deleted.");
     }
 
     [Fact]

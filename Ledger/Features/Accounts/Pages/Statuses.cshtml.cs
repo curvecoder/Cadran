@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -13,7 +14,8 @@ namespace Ledger.Features.Accounts.Pages;
 public class StatusesModel(
     ITransactionStatusService statusService,
     AppDbContext dbContext,
-    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService) : PageModel
+    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
+    IStringLocalizer localizer) : PageModel
 {
     public List<StatusItemViewModel> Statuses { get; set; } = new();
 
@@ -31,18 +33,18 @@ public class StatusesModel(
     {
         public Guid? Id { get; set; }
 
-        [Required(ErrorMessage = "Le nom du statut est obligatoire.")]
-        [StringLength(80, ErrorMessage = "Le nom ne doit pas dépasser 80 caractères.")]
+        [Required(ErrorMessage = "Common.Required")]
+        [StringLength(80, ErrorMessage = "Common.MaxLength")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(250, ErrorMessage = "La description ne doit pas dépasser 250 caractères.")]
+        [StringLength(250, ErrorMessage = "Common.MaxLength")]
         public string? Description { get; set; }
 
-        [Required(ErrorMessage = "La couleur est obligatoire.")]
-        [RegularExpression("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$", ErrorMessage = "Format hexadécimal invalide (ex: #3b82f6).")]
+        [Required(ErrorMessage = "Common.Required")]
+        [RegularExpression("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$", ErrorMessage = "Common.InvalidHexColor")]
         public string ColorHex { get; set; } = "#3b82f6";
 
-        [Required(ErrorMessage = "L'icône est obligatoire.")]
+        [Required(ErrorMessage = "Common.Required")]
         public string IconName { get; set; } = "bi-check-circle";
 
         public bool IsDefault { get; set; } = false;
@@ -91,7 +93,7 @@ public class StatusesModel(
             var existing = await statusService.GetByIdAsync(Input.Id.Value, cancellationToken);
             if (existing == null)
             {
-                TempData["ErrorMessage"] = "Statut introuvable.";
+                TempData["ErrorMessage"] = localizer["Statuses.NotFound"].Value;
                 return RedirectToPage();
             }
 
@@ -106,7 +108,7 @@ public class StatusesModel(
 
             await statusService.UpdateAsync(existing, cancellationToken);
             targetId = existing.Id;
-            TempData["SuccessMessage"] = $"Le statut '{Input.Name.Trim()}' a été mis à jour avec succès.";
+            TempData["SuccessMessage"] = localizer["Statuses.UpdatedSuccess", Input.Name.Trim()].Value;
         }
         else
         {
@@ -123,7 +125,7 @@ public class StatusesModel(
 
             await statusService.CreateAsync(newStatus, cancellationToken);
             targetId = newStatus.Id;
-            TempData["SuccessMessage"] = $"Le statut '{newStatus.Name}' a été créé avec succès.";
+            TempData["SuccessMessage"] = localizer["Statuses.CreatedSuccess", newStatus.Name].Value;
         }
 
         // Sauvegarder la traduction pour la langue active
@@ -143,13 +145,13 @@ public class StatusesModel(
         var status = await statusService.GetByIdAsync(id, cancellationToken);
         if (status == null)
         {
-            TempData["ErrorMessage"] = "Statut introuvable.";
+            TempData["ErrorMessage"] = localizer["Statuses.NotFound"].Value;
             return RedirectToPage();
         }
 
         status.IsDefault = true;
         await statusService.UpdateAsync(status, cancellationToken);
-        TempData["SuccessMessage"] = $"Le statut '{status.Name}' est désormais le statut par défaut.";
+        TempData["SuccessMessage"] = localizer["Statuses.DefaultSetSuccess", status.Name].Value;
         return RedirectToPage();
     }
 
@@ -158,11 +160,11 @@ public class StatusesModel(
         var (success, errorMessage) = await statusService.DeleteAsync(id, cancellationToken);
         if (!success)
         {
-            TempData["ErrorMessage"] = errorMessage ?? "Impossible de supprimer ce statut.";
+            TempData["ErrorMessage"] = errorMessage ?? localizer["Statuses.DeleteFailed"].Value;
         }
         else
         {
-            TempData["SuccessMessage"] = "Le statut a été supprimé avec succès.";
+            TempData["SuccessMessage"] = localizer["Statuses.DeletedSuccess"].Value;
         }
 
         return RedirectToPage();

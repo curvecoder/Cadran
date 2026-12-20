@@ -3,6 +3,7 @@ using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Security.Context;
 using Ledger.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace Ledger.Features.Accounts.Services;
@@ -13,7 +14,8 @@ namespace Ledger.Features.Accounts.Services;
 public sealed class TransactionStatusService(
     AppDbContext dbContext,
     ICurrentUserService currentUserService,
-    ILogger<TransactionStatusService> logger) : ITransactionStatusService
+    ILogger<TransactionStatusService> logger,
+    IStringLocalizer localizer) : ITransactionStatusService
 {
     public async Task<List<TransactionCustomStatus>> GetAllStatusesAsync(CancellationToken cancellationToken = default)
     {
@@ -118,13 +120,13 @@ public sealed class TransactionStatusService(
 
         if (status.IsSystem)
         {
-            return (false, "Les statuts de base (Pointée, Comptabilisée, En attente) ne peuvent pas être supprimés.");
+            return (false, localizer["Statuses.BaseStatusesUndeletable"].Value);
         }
 
         var usedCount = await dbContext.Transactions.CountAsync(t => t.CustomStatusId == id, cancellationToken).ConfigureAwait(false);
         if (usedCount > 0)
         {
-            return (false, $"Impossible de supprimer ce statut car il est actuellement utilisé par {usedCount} opération(s). Veuillez réassigner ces opérations à un autre statut au préalable.");
+            return (false, localizer["Statuses.StatusInUse", usedCount].Value);
         }
 
         dbContext.TransactionStatuses.Remove(status);

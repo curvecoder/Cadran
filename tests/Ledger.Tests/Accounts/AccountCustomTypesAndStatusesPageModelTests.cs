@@ -71,7 +71,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var type1 = new CustomAccountType { Id = Guid.NewGuid(), Name = "Livret A", CategoryGroup = AccountCategoryGroup.Savings, ColorHex = "#000", IconName = "bi-bank", UserId = "u1" };
         _mockTypeService.Setup(s => s.GetAllAccountTypesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<CustomAccountType> { type1 });
 
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData
@@ -86,7 +86,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     [Fact]
     public async Task OnPostSaveTypeAsync_WhenModelIsInvalid_ReturnsPage()
     {
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData
@@ -101,7 +101,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     [Fact]
     public async Task OnPostSaveTypeAsync_WhenNewType_CreatesAndRedirects()
     {
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -127,7 +127,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var existing = new CustomAccountType { Id = id, Name = "Old Name", ColorHex = "#111", IconName = "bi-piggy", UserId = "u1" };
         _mockTypeService.Setup(s => s.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(existing);
 
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -155,7 +155,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         _mockTypeService.Setup(s => s.DeleteAsync(id1, It.IsAny<CancellationToken>())).ReturnsAsync((true, null));
         _mockTypeService.Setup(s => s.DeleteAsync(id2, It.IsAny<CancellationToken>())).ReturnsAsync((false, "Type système non supprimable"));
 
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData
@@ -171,12 +171,32 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OnPostDeleteTypeAsync_WhenDeletedInEnglish_ConfirmsInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var id = Guid.NewGuid();
+        _mockTypeService.Setup(s => s.DeleteAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((true, null));
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
+        {
+            PageContext = CreatePageContext(),
+            TempData = _tempData
+        };
+
+        // Act
+        await model.OnPostDeleteAsync(id);
+
+        // Assert
+        _tempData["SuccessMessage"].Should().Be("The account type has been deleted.");
+    }
+
+    [Fact]
     public async Task OnPostSaveTypeAsync_WhenExistingTypeNotFound_ReturnsRedirect()
     {
         var id = Guid.NewGuid();
         _mockTypeService.Setup(s => s.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((CustomAccountType?)null);
 
-        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new TypesModel(_mockTypeService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -199,7 +219,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var s1 = new TransactionCustomStatus { Id = Guid.NewGuid(), Name = "En attente", ColorHex = "#ff0", IconName = "bi-clock", UserId = "u1" };
         _mockStatusService.Setup(s => s.GetAllStatusesAsync()).ReturnsAsync(new List<TransactionCustomStatus> { s1 });
 
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData
@@ -214,7 +234,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     [Fact]
     public async Task OnPostSaveStatusAsync_WhenNewStatus_CreatesAndRedirects()
     {
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -234,6 +254,25 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     }
 
     [Fact]
+    public async Task OnPostSaveStatusAsync_WhenNewStatusInEnglish_ConfirmsCreationInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
+        {
+            PageContext = CreatePageContext(),
+            TempData = _tempData,
+            Input = new StatusesModel.StatusInputModel { Name = "Checked", ColorHex = "#00ff00", IconName = "bi-check" }
+        };
+
+        // Act
+        await model.OnPostSaveAsync();
+
+        // Assert
+        _tempData["SuccessMessage"].Should().Be("The status \"Checked\" has been created.");
+    }
+
+    [Fact]
     public async Task OnPostDeleteStatusAsync_WhenInvoked_HandlesSuccessAndFailure()
     {
         var id1 = Guid.NewGuid();
@@ -241,7 +280,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         _mockStatusService.Setup(s => s.DeleteAsync(id1)).ReturnsAsync((true, null));
         _mockStatusService.Setup(s => s.DeleteAsync(id2)).ReturnsAsync((false, "Statut rattaché à des opérations"));
 
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData
@@ -262,7 +301,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var existing = new TransactionCustomStatus { Id = id, UserId = "u1", Name = "Initial" };
         _mockStatusService.Setup(s => s.GetByIdAsync(id)).ReturnsAsync(existing);
 
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -290,7 +329,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var id = Guid.NewGuid();
         _mockStatusService.Setup(s => s.GetByIdAsync(id)).ReturnsAsync((TransactionCustomStatus?)null);
 
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData,
@@ -310,7 +349,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var status = new TransactionCustomStatus { Id = id, UserId = "u1", Name = "Mon Statut", IsDefault = false };
         _mockStatusService.Setup(s => s.GetByIdAsync(id)).ReturnsAsync(status);
 
-        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object)
+        var model = new StatusesModel(_mockStatusService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = _tempData

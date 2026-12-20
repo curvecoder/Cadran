@@ -60,7 +60,9 @@
     "Optional": "optional",
     "Hide": "Ausblenden",
     "Show": "Einblenden",
-    "General": "Allgemein"
+    "General": "Allgemein",
+    "MaxLength": "Dieses Feld darf höchstens {1} Zeichen enthalten.",
+    "InvalidHexColor": "Ungültiges hexadezimales Farbformat (z. B. #3b82f6)."
   },
   "Dashboard": {
     "Title": "Vermögens- & Finanzübersicht",
@@ -217,7 +219,8 @@
     "ArchiveAccount": "Dieses Konto archivieren (in der Übersicht ausgeblendet)",
     "SaveChanges": "Änderungen speichern",
     "BackToAccounts": "Zurück zu Konten",
-    "BackToTransactions": "Zurück zu Buchungen"
+    "BackToTransactions": "Zurück zu Buchungen",
+    "BankRequired": "Wählen Sie eine vorhandene Bank aus oder geben Sie den Namen einer neuen ein."
   },
   "Transactions": {
     "Title": "Buchungsjournal",
@@ -405,7 +408,8 @@
     "NoTransactionsSelectedForDeletion": "Es wurden keine Buchungen zum Löschen ausgewählt.",
     "DeletedDuplicatesSuccess": "{0} doppelte Buchung(en) wurden erfolgreich gelöscht.",
     "DeletedBatchSuccess": "Der Import-Stapel und alle zugehörigen Buchungen wurden erfolgreich gelöscht.",
-    "BatchNotFound": "Import-Stapel nicht gefunden."
+    "BatchNotFound": "Import-Stapel nicht gefunden.",
+    "FileRequired": "Wählen Sie eine Bankdatei aus."
   },
   "CsvProfiles": {
     "Title": "Konfiguration der CSV-Zuweisungsprofile",
@@ -542,7 +546,16 @@
     "PageSize": "Maximale Buchungen pro Seite",
     "ShowCents": "Cent-Beträge auf den Kachel-KPIs der Übersicht anzeigen",
     "ToleranceDays": "Toleranzabstand für Duplikaterkennung (Tage)",
-    "SavePreferences": "Einstellungen speichern"
+    "SavePreferences": "Einstellungen speichern",
+    "PreferencesSavedSuccess": "Die Einstellungen für Anzeige, Verhalten und Importtoleranz wurden gespeichert.",
+    "FontFormInvalid": "Überprüfen Sie die Felder des Formulars zum Hinzufügen einer Schriftart.",
+    "FontAddedSuccess": "Die Schriftart „{0}“ wurde hinzugefügt.",
+    "FontDeleteFailed": "Diese Schriftart kann nicht gelöscht werden.",
+    "FontDeletedSuccess": "Die benutzerdefinierte Schriftart wurde gelöscht.",
+    "FontNotFound": "Schriftart nicht gefunden.",
+    "SystemFontUndeletable": "Die integrierten Schriftarten der Anwendung können nicht gelöscht werden.",
+    "ActiveFontUndeletable": "Die aktive Schriftart kann nicht gelöscht werden. Aktivieren Sie zuerst eine andere Schriftart.",
+    "InvalidFontUrl": "Die Google-Fonts-URL ist ungültig."
   },
   "Recurring": {
     "PageTitle": "Wiederkehrende Ausgaben & Fixkosten",
@@ -777,7 +790,8 @@
     "PivotCellDetailsColCategory": "Kategorie",
     "PivotCellDetailsColAccount": "Konto",
     "PivotCellDetailsColAmount": "Betrag",
-    "PivotCellDetailsTotal": "Ausgewählte Summe"
+    "PivotCellDetailsTotal": "Ausgewählte Summe",
+    "PivotViewNameRequired": "Der Name der Ansicht ist erforderlich."
   },
   "Auth": {
     "LoginTitle": "Bei Cadran anmelden",
@@ -851,7 +865,12 @@
     "Merchant": "Händler / Empfänger",
     "CreateOption": "+ « {0} » erstellen",
     "ManageMerchants": "Händler verwalten",
-    "SearchOrAdd": "Suchen oder neuen Händler eingeben..."
+    "SearchOrAdd": "Suchen oder neuen Händler eingeben...",
+    "UpdatedSuccess": "Der Händler „{0}“ wurde aktualisiert.",
+    "CreatedSuccess": "Der Händler „{0}“ wurde gespeichert.",
+    "DeletedSuccess": "Der Händler „{0}“ wurde gelöscht und von seinen Buchungen gelöst.",
+    "MergeSelfError": "Ein Händler kann nicht mit sich selbst zusammengeführt werden.",
+    "MergedSuccess": "„{0}“ wurde mit „{1}“ zusammengeführt ({2} Buchungen neu zugeordnet)."
   },
   "Landing": {
     "WelcomeTitle": "Willkommen bei Cadran",
@@ -941,7 +960,14 @@
     "GroupDebt": "Verbindlichkeiten & Schulden (Kredite, Darlehen)",
     "CategoryGroupHelp": "Bestimmt, zu welcher Dashboard-Kennzahl (KPI) der Kontostand beiträgt.",
     "EditType": "Typ bearbeiten",
-    "DeleteType": "Typ löschen"
+    "DeleteType": "Typ löschen",
+    "NotFound": "Kontotyp nicht gefunden.",
+    "UpdatedSuccess": "Der Kontotyp „{0}“ wurde aktualisiert.",
+    "CreatedSuccess": "Der Kontotyp „{0}“ wurde erstellt.",
+    "DeleteFailed": "Dieser Kontotyp kann nicht gelöscht werden.",
+    "DeletedSuccess": "Der Kontotyp wurde gelöscht.",
+    "BuiltInUndeletable": "Die integrierten Kontotypen können nicht gelöscht werden.",
+    "TypeInUse": "Dieser Kontotyp ist einem oder mehreren Bankkonten zugeordnet. Ändern Sie zuerst diese Konten, bevor Sie den Typ löschen."
   },
   "Statuses": {
     "Title": "Buchungsstatus",
@@ -958,7 +984,15 @@
     "DefaultBadge": "Standard",
     "NoDescription": "Keine Beschreibung",
     "EditStatus": "Status bearbeiten",
-    "DeleteStatus": "Status löschen"
+    "DeleteStatus": "Status löschen",
+    "NotFound": "Status nicht gefunden.",
+    "UpdatedSuccess": "Der Status „{0}“ wurde aktualisiert.",
+    "CreatedSuccess": "Der Status „{0}“ wurde erstellt.",
+    "DefaultSetSuccess": "Der Status „{0}“ ist jetzt der Standardstatus.",
+    "DeleteFailed": "Dieser Status kann nicht gelöscht werden.",
+    "DeletedSuccess": "Der Status wurde gelöscht.",
+    "BaseStatusesUndeletable": "Die Basisstatus (Abgeglichen, Gebucht, Ausstehend) können nicht gelöscht werden.",
+    "StatusInUse": "Dieser Status kann nicht gelöscht werden: {0} Buchung(en) verwenden ihn. Weisen Sie diese Buchungen zuerst einem anderen Status zu."
   },
   "OperationsScript": {
     "Uncategorized": "Ohne Kategorie",

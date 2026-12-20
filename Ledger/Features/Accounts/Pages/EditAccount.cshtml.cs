@@ -40,7 +40,7 @@ public class EditAccountModel(
         [Display(Name = "Ou nouvelle banque")]
         public string? NewBankName { get; set; }
 
-        [Required(ErrorMessage = "Le nom du compte est requis.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Nom du compte")]
         public string AccountName { get; set; } = string.Empty;
 

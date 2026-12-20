@@ -4,11 +4,12 @@ using Ledger.Infrastructure.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Settings.Pages;
 
 [Authorize]
-public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
+public class AppearanceModel(IUiSettingsService uiSettingsService, IStringLocalizer localizer) : PageModel
 {
     public List<UiFont> Fonts { get; set; } = new();
     public UiFont ActiveFont { get; set; } = new() { Name = string.Empty, FontFamilyCss = string.Empty };
@@ -25,16 +26,16 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
 
     public class CustomFontInputModel
     {
-        [Required(ErrorMessage = "Le nom de la police est obligatoire.")]
-        [StringLength(80, ErrorMessage = "Le nom ne doit pas dépasser 80 caractères.")]
+        [Required(ErrorMessage = "Common.Required")]
+        [StringLength(80, ErrorMessage = "Common.MaxLength")]
         public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "La règle CSS font-family est obligatoire.")]
-        [StringLength(200, ErrorMessage = "La règle CSS ne doit pas dépasser 200 caractères.")]
+        [Required(ErrorMessage = "Common.Required")]
+        [StringLength(200, ErrorMessage = "Common.MaxLength")]
         public string FontFamilyCss { get; set; } = string.Empty;
 
-        [Url(ErrorMessage = "L'adresse URL Google Fonts est invalide.")]
-        [StringLength(500, ErrorMessage = "L'URL ne doit pas dépasser 500 caractères.")]
+        [Url(ErrorMessage = "Settings.InvalidFontUrl")]
+        [StringLength(500, ErrorMessage = "Common.MaxLength")]
         public string? GoogleFontUrl { get; set; }
     }
 
@@ -74,7 +75,7 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
         await uiSettingsService.SetDuplicateToleranceDaysAsync(duplicateToleranceDays, cancellationToken);
         await uiSettingsService.SetSalaryMonthStartDayAsync(salaryMonthStartDay, cancellationToken);
 
-        TempData["SuccessMessage"] = "Les paramètres d'affichage, de comportement et de tolérance d'import ont été enregistrés avec succès.";
+        TempData["SuccessMessage"] = localizer["Settings.PreferencesSavedSuccess"].Value;
         return RedirectToPage();
     }
 
@@ -83,7 +84,7 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
         if (!ModelState.IsValid)
         {
             await LoadDataAsync(cancellationToken);
-            TempData["ErrorMessage"] = "Veuillez vérifier les champs du formulaire d'ajout de police.";
+            TempData["ErrorMessage"] = localizer["Settings.FontFormInvalid"].Value;
             return Page();
         }
 
@@ -93,7 +94,7 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
             CustomFontInput.GoogleFontUrl,
             cancellationToken);
 
-        TempData["SuccessMessage"] = $"La police '{CustomFontInput.Name}' a été ajoutée avec succès en base de données.";
+        TempData["SuccessMessage"] = localizer["Settings.FontAddedSuccess", CustomFontInput.Name].Value;
         return RedirectToPage();
     }
 
@@ -102,11 +103,11 @@ public class AppearanceModel(IUiSettingsService uiSettingsService) : PageModel
         var (success, errorMessage) = await uiSettingsService.DeleteFontAsync(id, cancellationToken);
         if (!success)
         {
-            TempData["ErrorMessage"] = errorMessage ?? "Impossible de supprimer cette police.";
+            TempData["ErrorMessage"] = errorMessage ?? localizer["Settings.FontDeleteFailed"].Value;
         }
         else
         {
-            TempData["SuccessMessage"] = "La police personnalisée a été supprimée avec succès.";
+            TempData["SuccessMessage"] = localizer["Settings.FontDeletedSuccess"].Value;
         }
 
         return RedirectToPage();

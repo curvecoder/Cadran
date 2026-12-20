@@ -19,7 +19,7 @@ public class CsvProfilesModel(AppDbContext dbContext, IStringLocalizer localizer
 
     public class ProfileInput
     {
-        [Required(ErrorMessage = "Le nom du profil est requis.")]
+        [Required(ErrorMessage = "Common.Required")]
         [Display(Name = "Nom du profil (ex: BoursoBank CSV standard)")]
         public string Name { get; set; } = string.Empty;
 

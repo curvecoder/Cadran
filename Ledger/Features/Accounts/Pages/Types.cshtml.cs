@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -13,7 +14,8 @@ namespace Ledger.Features.Accounts.Pages;
 public class TypesModel(
     IAccountTypeService accountTypeService,
     AppDbContext dbContext,
-    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService) : PageModel
+    Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
+    IStringLocalizer localizer) : PageModel
 {
     public List<TypeItemViewModel> AccountTypes { get; set; } = new();
 
@@ -31,23 +33,23 @@ public class TypesModel(
     {
         public Guid? Id { get; set; }
 
-        [Required(ErrorMessage = "Le nom du type de compte est obligatoire.")]
-        [StringLength(100, ErrorMessage = "Le nom ne doit pas dépasser 100 caractères.")]
+        [Required(ErrorMessage = "Common.Required")]
+        [StringLength(100, ErrorMessage = "Common.MaxLength")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(50, ErrorMessage = "Le code ne doit pas dépasser 50 caractères.")]
+        [StringLength(50, ErrorMessage = "Common.MaxLength")]
         public string? Code { get; set; }
 
-        [StringLength(250, ErrorMessage = "La description ne doit pas dépasser 250 caractères.")]
+        [StringLength(250, ErrorMessage = "Common.MaxLength")]
         public string? Description { get; set; }
 
         public AccountCategoryGroup CategoryGroup { get; set; } = AccountCategoryGroup.Savings;
 
-        [Required(ErrorMessage = "La couleur est obligatoire.")]
-        [RegularExpression("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$", ErrorMessage = "Format hexadécimal invalide (ex: #0dcaf0).")]
+        [Required(ErrorMessage = "Common.Required")]
+        [RegularExpression("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$", ErrorMessage = "Common.InvalidHexColor")]
         public string ColorHex { get; set; } = "#0dcaf0";
 
-        [Required(ErrorMessage = "L'icône est obligatoire.")]
+        [Required(ErrorMessage = "Common.Required")]
         public string IconName { get; set; } = "bi-piggy-bank";
     }
 
@@ -93,7 +95,7 @@ public class TypesModel(
             var existing = await accountTypeService.GetByIdAsync(Input.Id.Value, cancellationToken);
             if (existing == null)
             {
-                TempData["ErrorMessage"] = "Type de compte introuvable.";
+                TempData["ErrorMessage"] = localizer["AccountTypes.NotFound"].Value;
                 return RedirectToPage();
             }
 
@@ -109,7 +111,7 @@ public class TypesModel(
 
             await accountTypeService.UpdateAsync(existing, cancellationToken);
             targetId = existing.Id;
-            TempData["SuccessMessage"] = $"Le type de compte '{Input.Name.Trim()}' a été mis à jour avec succès.";
+            TempData["SuccessMessage"] = localizer["AccountTypes.UpdatedSuccess", Input.Name.Trim()].Value;
         }
         else
         {
@@ -127,7 +129,7 @@ public class TypesModel(
 
             await accountTypeService.CreateAsync(newType, cancellationToken);
             targetId = newType.Id;
-            TempData["SuccessMessage"] = $"Le type de compte '{newType.Name}' a été créé avec succès.";
+            TempData["SuccessMessage"] = localizer["AccountTypes.CreatedSuccess", newType.Name].Value;
         }
 
         // Sauvegarde de la traduction pour la langue courante
@@ -141,11 +143,11 @@ public class TypesModel(
         var (success, errorMessage) = await accountTypeService.DeleteAsync(id, cancellationToken);
         if (!success)
         {
-            TempData["ErrorMessage"] = errorMessage ?? "Impossible de supprimer ce type de compte.";
+            TempData["ErrorMessage"] = errorMessage ?? localizer["AccountTypes.DeleteFailed"].Value;
         }
         else
         {
-            TempData["SuccessMessage"] = "Le type de compte a été supprimé avec succès.";
+            TempData["SuccessMessage"] = localizer["AccountTypes.DeletedSuccess"].Value;
         }
 
         return RedirectToPage();

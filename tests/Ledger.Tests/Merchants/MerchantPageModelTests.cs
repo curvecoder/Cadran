@@ -47,7 +47,7 @@ public sealed class MerchantPageModelTests : IDisposable
         _tempData = new TempDataDictionary(httpContext, new Mock<ITempDataProvider>().Object);
         var actionContext = new ActionContext(httpContext, new Microsoft.AspNetCore.Routing.RouteData(), new PageActionDescriptor(), new ModelStateDictionary());
 
-        _pageModel = new IndexModel(_mockMerchantService.Object, _context, _mockLocalizedEntityService.Object)
+        _pageModel = new IndexModel(_mockMerchantService.Object, _context, _mockLocalizedEntityService.Object, AppLocales.Localizer)
         {
             PageContext = new PageContext(actionContext),
             TempData = _tempData
@@ -166,6 +166,20 @@ public sealed class MerchantPageModelTests : IDisposable
 
         result.Should().BeOfType<RedirectToPageResult>();
         _tempData["ErrorMessage"].Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task OnPostMergeAsync_WhenSameIdInEnglish_ExplainsRefusalInEnglish()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        var id = Guid.NewGuid();
+
+        // Act
+        await _pageModel.OnPostMergeAsync(id, id);
+
+        // Assert
+        _tempData["ErrorMessage"].Should().Be("A merchant cannot be merged with itself.");
     }
 
     [Fact]

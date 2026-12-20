@@ -67,6 +67,7 @@ public sealed class CompleteDatabaseInitializationTests : IDisposable
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<AppDbContext>();
 
+        services.AddSingleton(AppLocales.Localizer);
         services.AddScoped<IUiSettingsService, UiSettingsService>();
         services.AddScoped<ICategorySeedService, CategorySeedService>();
         services.AddScoped<IAccountTypeService, AccountTypeService>();

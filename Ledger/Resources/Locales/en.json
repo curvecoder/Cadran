@@ -60,7 +60,9 @@
     "Optional": "optional",
     "Hide": "Hide",
     "Show": "Show",
-    "General": "General"
+    "General": "General",
+    "MaxLength": "This field must not exceed {1} characters.",
+    "InvalidHexColor": "Invalid hexadecimal color format (e.g. #3b82f6)."
   },
   "Dashboard": {
     "Title": "Wealth & Net Worth Summary",
@@ -217,7 +219,8 @@
     "ArchiveAccount": "Archive this account (hidden from dashboard)",
     "SaveChanges": "Save changes",
     "BackToAccounts": "Back to accounts",
-    "BackToTransactions": "Back to transactions"
+    "BackToTransactions": "Back to transactions",
+    "BankRequired": "Select an existing bank or enter the name of a new one."
   },
   "Transactions": {
     "Title": "All Transactions Journal",
@@ -405,7 +408,8 @@
     "NoTransactionsSelectedForDeletion": "No transactions were selected for deletion.",
     "DeletedDuplicatesSuccess": "{0} duplicate transaction(s) were successfully deleted.",
     "DeletedBatchSuccess": "The import batch and all its associated transactions were successfully deleted.",
-    "BatchNotFound": "Import batch not found."
+    "BatchNotFound": "Import batch not found.",
+    "FileRequired": "Select a bank file."
   },
   "CsvProfiles": {
     "Title": "CSV Mapping Profiles Configuration",
@@ -542,7 +546,16 @@
     "PageSize": "Maximum transactions per page",
     "ShowCents": "Display cents on dashboard KPI tiles",
     "ToleranceDays": "Date gap tolerance for duplicate detection (days)",
-    "SavePreferences": "Save preferences"
+    "SavePreferences": "Save preferences",
+    "PreferencesSavedSuccess": "The display, behaviour and import tolerance settings have been saved.",
+    "FontFormInvalid": "Check the fields of the add font form.",
+    "FontAddedSuccess": "The font \"{0}\" has been added.",
+    "FontDeleteFailed": "This font cannot be deleted.",
+    "FontDeletedSuccess": "The custom font has been deleted.",
+    "FontNotFound": "Font not found.",
+    "SystemFontUndeletable": "The built-in fonts provided by the application cannot be deleted.",
+    "ActiveFontUndeletable": "The active font cannot be deleted. Activate another font first.",
+    "InvalidFontUrl": "The Google Fonts URL is invalid."
   },
   "Recurring": {
     "PageTitle": "Recurring Expenses & Fixed Costs",
@@ -777,7 +790,8 @@
     "PivotCellDetailsColCategory": "Category",
     "PivotCellDetailsColAccount": "Account",
     "PivotCellDetailsColAmount": "Amount",
-    "PivotCellDetailsTotal": "Selected Total"
+    "PivotCellDetailsTotal": "Selected Total",
+    "PivotViewNameRequired": "The view name is required."
   },
   "Auth": {
     "LoginTitle": "Sign in to Cadran",
@@ -851,7 +865,12 @@
     "Merchant": "Merchant / Payee",
     "CreateOption": "+ Create « {0} »",
     "ManageMerchants": "Manage merchants",
-    "SearchOrAdd": "Search or type a new merchant..."
+    "SearchOrAdd": "Search or type a new merchant...",
+    "UpdatedSuccess": "The merchant \"{0}\" has been updated.",
+    "CreatedSuccess": "The merchant \"{0}\" has been saved.",
+    "DeletedSuccess": "The merchant \"{0}\" has been deleted and detached from its transactions.",
+    "MergeSelfError": "A merchant cannot be merged with itself.",
+    "MergedSuccess": "\"{0}\" has been merged into \"{1}\" ({2} transactions reassigned)."
   },
   "Landing": {
     "WelcomeTitle": "Welcome to Cadran",
@@ -941,7 +960,14 @@
     "GroupDebt": "Liabilities & Debts (loans, credit lines, deferred cards)",
     "CategoryGroupHelp": "Defines which dashboard KPI metric the account balance contributes to.",
     "EditType": "Edit type",
-    "DeleteType": "Delete type"
+    "DeleteType": "Delete type",
+    "NotFound": "Account type not found.",
+    "UpdatedSuccess": "The account type \"{0}\" has been updated.",
+    "CreatedSuccess": "The account type \"{0}\" has been created.",
+    "DeleteFailed": "This account type cannot be deleted.",
+    "DeletedSuccess": "The account type has been deleted.",
+    "BuiltInUndeletable": "The built-in account types cannot be deleted.",
+    "TypeInUse": "This account type is used by one or more bank accounts. Change these accounts before deleting this type."
   },
   "Statuses": {
     "Title": "Transaction Statuses",
@@ -958,7 +984,15 @@
     "DefaultBadge": "Default",
     "NoDescription": "No description",
     "EditStatus": "Edit status",
-    "DeleteStatus": "Delete status"
+    "DeleteStatus": "Delete status",
+    "NotFound": "Status not found.",
+    "UpdatedSuccess": "The status \"{0}\" has been updated.",
+    "CreatedSuccess": "The status \"{0}\" has been created.",
+    "DefaultSetSuccess": "The status \"{0}\" is now the default status.",
+    "DeleteFailed": "This status cannot be deleted.",
+    "DeletedSuccess": "The status has been deleted.",
+    "BaseStatusesUndeletable": "The base statuses (Reconciled, Cleared, Pending) cannot be deleted.",
+    "StatusInUse": "This status cannot be deleted: {0} transaction(s) use it. Assign these transactions to another status first."
   },
   "OperationsScript": {
     "Uncategorized": "Uncategorized",
