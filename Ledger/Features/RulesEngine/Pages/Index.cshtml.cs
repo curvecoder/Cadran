@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.RulesEngine.Pages;
 
@@ -20,7 +21,8 @@ public class IndexModel(
     AppDbContext dbContext,
     IRulesEngineService rulesEngineService,
     Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
-    IMerchantService merchantService) : PageModel
+    IMerchantService merchantService,
+    IStringLocalizer localizer) : PageModel
 {
     public IReadOnlyList<CategorizationRule> Rules { get; set; } = new List<CategorizationRule>();
     public List<Category> AvailableCategories { get; set; } = new();
@@ -93,7 +95,7 @@ public class IndexModel(
             catch (ArgumentException)
             {
                 // La syntaxe invalide de l'expression régulière est capturée pour être restituée sous forme d'erreur de formulaire
-                ModelState.AddModelError("Input.Pattern", "Le motif d'expression régulière (Regex) est syntaxiquement invalide.");
+                ModelState.AddModelError("Input.Pattern", localizer["Transactions.RulePatternInvalid"].Value);
             }
         }
 
@@ -128,7 +130,7 @@ public class IndexModel(
         dbContext.CategorizationRules.Add(rule);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        TempData["SuccessMessage"] = $"Règle '{rule.Name}' créée avec succès.";
+        TempData["SuccessMessage"] = localizer["Rules.CreatedSuccess", rule.Name].Value;
         TempData["UpdatedRuleId"] = rule.Id.ToString();
         return RedirectToRuleList(rule.Id);
     }
@@ -137,7 +139,7 @@ public class IndexModel(
     {
         if (!Input.Id.HasValue)
         {
-            TempData["ErrorMessage"] = "Identifiant de la règle introuvable.";
+            TempData["ErrorMessage"] = localizer["Transactions.RuleIdMissing"].Value;
             return RedirectToRuleList();
         }
 
@@ -150,7 +152,7 @@ public class IndexModel(
             catch (ArgumentException)
             {
                 // La syntaxe invalide de l'expression régulière est capturée pour être restituée sous forme d'erreur de formulaire
-                ModelState.AddModelError("Input.Pattern", "Le motif d'expression régulière (Regex) est syntaxiquement invalide.");
+                ModelState.AddModelError("Input.Pattern", localizer["Transactions.RulePatternInvalid"].Value);
             }
         }
 
@@ -163,7 +165,7 @@ public class IndexModel(
         var rule = await dbContext.CategorizationRules.FindAsync([Input.Id.Value], cancellationToken);
         if (rule == null)
         {
-            TempData["ErrorMessage"] = "Règle introuvable.";
+            TempData["ErrorMessage"] = localizer["Transactions.RuleNotFound"].Value;
             return RedirectToRuleList();
         }
 
@@ -186,7 +188,7 @@ public class IndexModel(
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        TempData["SuccessMessage"] = $"Règle '{rule.Name}' modifiée avec succès.";
+        TempData["SuccessMessage"] = localizer["Rules.UpdatedSuccess", rule.Name].Value;
         TempData["UpdatedRuleId"] = rule.Id.ToString();
         return RedirectToRuleList(rule.Id);
     }
@@ -198,7 +200,7 @@ public class IndexModel(
         {
             dbContext.CategorizationRules.Remove(rule);
             await dbContext.SaveChangesAsync(cancellationToken);
-            TempData["SuccessMessage"] = $"Règle '{rule.Name}' supprimée avec succès.";
+            TempData["SuccessMessage"] = localizer["Rules.DeletedSuccess", rule.Name].Value;
         }
         return RedirectToRuleList();
     }
@@ -215,12 +217,11 @@ public class IndexModel(
 
         if (count > 0)
         {
-            var modeDesc = overwriteExisting ? "en forçant l'écrasement des catégories existantes" : "sur les opérations non catégorisées";
-            TempData["SuccessMessage"] = $"{count} opération(s) catégorisée(s) avec succès {modeDesc}.";
+            TempData["SuccessMessage"] = localizer[overwriteExisting ? "Transactions.RulesAppliedOverwrite" : "Transactions.RulesAppliedUncategorized", count].Value;
         }
         else
         {
-            TempData["InfoMessage"] = "Aucune opération mise à jour. Les opérations correspondent déjà aux règles ou aucune nouvelle règle ne s'applique.";
+            TempData["InfoMessage"] = localizer["Transactions.RulesAppliedNone"].Value;
         }
 
         return RedirectToRuleList();

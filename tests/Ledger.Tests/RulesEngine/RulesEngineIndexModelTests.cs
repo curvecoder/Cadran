@@ -67,7 +67,8 @@ public sealed class RulesEngineIndexModelTests : IDisposable
             _context,
             _mockRulesEngineService.Object,
             _mockLocalizedEntityService.Object,
-            _mockMerchantService.Object)
+            _mockMerchantService.Object,
+            AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData
@@ -190,6 +191,7 @@ public sealed class RulesEngineIndexModelTests : IDisposable
     [Fact]
     public async Task OnPostUpdateAsync_WhenRuleNotFound_ShouldSetErrorMessageAndRedirect()
     {
+        using var culture = new UiCultureScope("en");
         var model = CreateModel();
         model.Input = new IndexModel.RuleInput
         {
@@ -202,7 +204,7 @@ public sealed class RulesEngineIndexModelTests : IDisposable
         var result = await model.OnPostUpdateAsync();
 
         result.Should().BeOfType<RedirectToPageResult>();
-        model.TempData["ErrorMessage"]!.ToString().Should().Contain("introuvable");
+        model.TempData["ErrorMessage"]!.ToString().Should().Be("Rule not found.");
     }
 
     [Fact]
@@ -282,6 +284,7 @@ public sealed class RulesEngineIndexModelTests : IDisposable
     [Fact]
     public async Task OnPostDeleteAsync_WhenCalled_DeletesRuleAndRedirects()
     {
+        using var culture = new UiCultureScope("en");
         var category = new Category { Id = Guid.NewGuid(), Name = "Transports", UserId = "user-1" };
         _context.Categories.Add(category);
         var rule = new CategorizationRule
@@ -300,12 +303,30 @@ public sealed class RulesEngineIndexModelTests : IDisposable
 
         result.Should().BeOfType<RedirectToPageResult>();
         (await _context.CategorizationRules.FindAsync(rule.Id)).Should().BeNull();
-        model.TempData["SuccessMessage"]!.ToString().Should().Contain("supprimée");
+        model.TempData["SuccessMessage"]!.ToString().Should().Contain("has been deleted");
+    }
+
+    [Fact]
+    public async Task OnPostApplyRulesAsync_WhenUncategorizedModeAndCountGreaterThanZero_SetsUncategorizedSuccessMessage()
+    {
+        // Arrange
+        using var culture = new UiCultureScope("en");
+        _mockRulesEngineService
+            .Setup(s => s.ApplyRulesToDatabaseAsync(false, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(3);
+        var model = CreateModel();
+
+        // Act
+        await model.OnPostApplyRulesAsync(overwriteExisting: false);
+
+        // Assert
+        model.TempData["SuccessMessage"]!.ToString().Should().Be("3 operation(s) categorized (uncategorized operations only).");
     }
 
     [Fact]
     public async Task OnPostApplyRulesAsync_WhenCountGreaterThanZero_ShouldSetSuccessMessage()
     {
+        using var culture = new UiCultureScope("en");
         _mockRulesEngineService
             .Setup(s => s.ApplyRulesToDatabaseAsync(true, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(5);
@@ -314,12 +335,13 @@ public sealed class RulesEngineIndexModelTests : IDisposable
         var result = await model.OnPostApplyRulesAsync(overwriteExisting: true);
 
         result.Should().BeOfType<RedirectToPageResult>();
-        model.TempData["SuccessMessage"]!.ToString().Should().Contain("5 opération(s)");
+        model.TempData["SuccessMessage"]!.ToString().Should().Be("5 operation(s) categorized (all operations, existing categories replaced).");
     }
 
     [Fact]
     public async Task OnPostApplyRulesAsync_WhenCountZero_ShouldSetInfoMessage()
     {
+        using var culture = new UiCultureScope("en");
         _mockRulesEngineService
             .Setup(s => s.ApplyRulesToDatabaseAsync(false, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
@@ -328,6 +350,6 @@ public sealed class RulesEngineIndexModelTests : IDisposable
         var result = await model.OnPostApplyRulesAsync(overwriteExisting: false);
 
         result.Should().BeOfType<RedirectToPageResult>();
-        model.TempData["InfoMessage"]!.ToString().Should().Contain("Aucune opération");
+        model.TempData["InfoMessage"]!.ToString().Should().Be("No operation updated: the operations already match the rules, or no new rule applies.");
     }
 }

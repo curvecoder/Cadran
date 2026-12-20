@@ -65,7 +65,8 @@ public sealed class RulesEngineMerchantTests : IDisposable
             _context,
             _mockRulesEngineService.Object,
             _mockLocalizedEntityService.Object,
-            _mockMerchantService.Object)
+            _mockMerchantService.Object,
+            AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = tempData

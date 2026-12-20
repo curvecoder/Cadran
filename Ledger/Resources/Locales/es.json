@@ -534,7 +534,10 @@
     "PrepopulatedFromRule": "Regla existente que coincide con esta operación",
     "RuleToEdit": "Regla a modificar",
     "NewRuleChoice": "Nueva regla",
-    "RegexMatch": "Expresión regular"
+    "RegexMatch": "Expresión regular",
+    "CreatedSuccess": "Se ha creado la regla «{0}».",
+    "UpdatedSuccess": "Se ha modificado la regla «{0}».",
+    "DeletedSuccess": "Se ha eliminado la regla «{0}»."
   },
   "Settings": {
     "Title": "Configuración",

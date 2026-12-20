@@ -534,7 +534,10 @@
     "PrepopulatedFromRule": "Existing rule that matches this transaction",
     "RuleToEdit": "Rule to edit",
     "NewRuleChoice": "New rule",
-    "RegexMatch": "Regular expression"
+    "RegexMatch": "Regular expression",
+    "CreatedSuccess": "The rule \"{0}\" has been created.",
+    "UpdatedSuccess": "The rule \"{0}\" has been updated.",
+    "DeletedSuccess": "The rule \"{0}\" has been deleted."
   },
   "Settings": {
     "Title": "Settings",

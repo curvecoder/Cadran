@@ -534,7 +534,10 @@
     "PrepopulatedFromRule": "Bestehende Regel, die zu dieser Buchung passt",
     "RuleToEdit": "Zu bearbeitende Regel",
     "NewRuleChoice": "Neue Regel",
-    "RegexMatch": "Regulärer Ausdruck"
+    "RegexMatch": "Regulärer Ausdruck",
+    "CreatedSuccess": "Die Regel „{0}“ wurde erstellt.",
+    "UpdatedSuccess": "Die Regel „{0}“ wurde geändert.",
+    "DeletedSuccess": "Die Regel „{0}“ wurde gelöscht."
   },
   "Settings": {
     "Title": "Einstellungen",
