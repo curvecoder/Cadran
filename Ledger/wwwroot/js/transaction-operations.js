@@ -486,15 +486,11 @@ function showRowActionStates(menu, row) {
 }
 
 // Envoi d'un vrai formulaire : le serveur supprime puis redirige vers la page d'origine, filtres compris, avec soldes et totaux à jour.
-function deleteSingleTransaction(txId) {
-    var row = document.getElementById('tx-row-' + txId);
-    var label = row ? row.dataset.label : '';
-    if (!confirm(formatText(transactionOperationsConfig.strings.actionDeleteConfirm, [label]))) return;
-
+function submitDeleteForm(handler, fields) {
     var form = document.createElement('form');
     form.method = 'post';
-    form.action = window.location.pathname + '?handler=DeleteTransaction';
-    [['transactionId', txId], ['__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '']].forEach(function (field) {
+    form.action = window.location.pathname + '?handler=' + handler;
+    fields.concat([['__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '']]).forEach(function (field) {
         var input = document.createElement('input');
         input.type = 'hidden';
         input.name = field[0];
@@ -503,6 +499,22 @@ function deleteSingleTransaction(txId) {
     });
     document.body.appendChild(form);
     form.submit();
+}
+
+function deleteSingleTransaction(txId) {
+    var row = document.getElementById('tx-row-' + txId);
+    var label = row ? row.dataset.label : '';
+    if (!confirm(formatText(transactionOperationsConfig.strings.actionDeleteConfirm, [label]))) return;
+
+    submitDeleteForm('DeleteTransaction', [['transactionId', txId]]);
+}
+
+function deleteBulkTransactions() {
+    var ids = Array.from(document.querySelectorAll('.tx-select-check:checked')).map(function (cb) { return cb.value; });
+    if (ids.length === 0) return;
+    if (!confirm(transactionOperationsConfig.strings.bulkDeleteConfirm)) return;
+
+    submitDeleteForm('BulkDeleteTransactions', ids.map(function (id) { return ['transactionIds', id]; }));
 }
 
 document.addEventListener('show.bs.dropdown', function (event) {

@@ -23,6 +23,7 @@ The **Bulk Actions Bar** activates whenever multiple transactions are selected i
 | <kbd>3</kbd> | **Selected Items Counter** | **STATUS BADGE** | Displays the real-time count of currently selected operations awaiting action. |
 | <kbd>4</kbd> | **Batch Reconciliation Action** | **CLICK HERE** | Apply reconciliation status (e.g., mark as *Reconciled* or *Cleared*) across all selected transactions. |
 | <kbd>5</kbd> | **Clear Selection Button** | **CLICK HERE** | Deselect all rows and dismiss the bulk action floating toolbar. |
+| <kbd>6</kbd> | **Delete Button** | **CLICK HERE** | Permanently delete all selected operations after a confirmation. The page reloads with its filters, balances and totals up to date. |
 
 ---
 

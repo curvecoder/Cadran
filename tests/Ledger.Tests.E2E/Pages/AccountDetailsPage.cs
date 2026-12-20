@@ -65,6 +65,8 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
         await saved;
     }
 
+    public BulkActionsComponent BulkActions { get; } = new(page);
+
     public ILocator CategoryTree => Page.GetByTestId("category-tree");
 
     public ILocator CategoryAnomalyAlert => Page.GetByTestId("category-anomaly-alert");

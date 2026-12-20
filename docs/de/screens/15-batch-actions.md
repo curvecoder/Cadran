@@ -23,6 +23,7 @@ Die **Leiste für Stapelaktionen** wird aktiv, sobald im Journal mehrere Buchung
 | <kbd>3</kbd> | **Zähler der ausgewählten Elemente** | **STATUS-BADGE** | Zeigt in Echtzeit die Anzahl der ausgewählten Buchungen, die auf eine Aktion warten. |
 | <kbd>4</kbd> | **Aktion zur Sammelabstimmung** | **HIER KLICKEN** | Wenden Sie einen Abstimmungsstatus (z. B. *Abgestimmt* oder *Verbucht*) auf alle ausgewählten Buchungen an. |
 | <kbd>5</kbd> | **Schaltfläche „Auswahl aufheben"** | **HIER KLICKEN** | Hebt die Auswahl aller Zeilen auf und schließt die schwebende Leiste der Stapelaktionen. |
+| <kbd>6</kbd> | **Schaltfläche „Löschen"** | **HIER KLICKEN** | Löscht alle ausgewählten Buchungen nach einer Bestätigung endgültig. Die Seite wird mit ihren Filtern, Salden und Summen neu geladen. |
 
 ---
 

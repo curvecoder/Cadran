@@ -103,6 +103,28 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task BulkDelete_WhenTwoOperationsAreSelectedAndConfirmed_RemovesOnlyThem()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "SUPPRIMER A E2E", "SUPPRIMER B E2E", "GARDER C E2E");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+        await page.BulkActions.SelectAsync("SUPPRIMER A E2E");
+        await page.BulkActions.SelectAsync("SUPPRIMER B E2E");
+
+        // Act
+        await page.BulkActions.DeleteSelectedAsync();
+
+        // Assert
+        await Expect(page.BulkActions.SelectionCheckbox("SUPPRIMER A E2E")).ToHaveCountAsync(0);
+        await Expect(page.BulkActions.SelectionCheckbox("GARDER C E2E")).ToBeVisibleAsync();
+        var remaining = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters().Where(t => ids.Contains(t.Id)).Select(t => t.Id).ToListAsync());
+        remaining.Should().Equal(ids[2]);
+    }
+
+    [Fact]
     public async Task DeleteAction_WhenConfirmed_RemovesOperationFromAccount()
     {
         // Arrange

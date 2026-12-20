@@ -15,6 +15,8 @@ public sealed class TransactionsPage(IPage page) : BasePage(page)
     /// <summary>Bouton d'ouverture de la modale de saisie manuelle.</summary>
     public ManualEntryComponent ManualEntry { get; } = new(page);
 
+    public BulkActionsComponent BulkActions { get; } = new(page);
+
     public ILocator ManualEntryResult => ManualEntry.Result;
 
     public ILocator ManualOriginBadges => Page.Locator("[data-testid^='tx-origin-manual-']");

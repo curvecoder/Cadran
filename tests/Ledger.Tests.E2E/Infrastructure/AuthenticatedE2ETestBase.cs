@@ -1,3 +1,4 @@
+using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Security.Models;
 using Ledger.Infrastructure.Data;
 using Ledger.Tests.E2E.Pages;
@@ -54,6 +55,26 @@ public abstract class AuthenticatedE2ETestBase(AppWebTestFixture webFixture, Pla
             ?? throw new InvalidOperationException($"Utilisateur E2E introuvable : {email}.");
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await seed(db, user.Id);
+    }
+
+    /// <summary>
+    /// Ajoute sur un compte une opération de débit datée du jour pour chaque libellé, dans l'ordre donné.
+    /// </summary>
+    /// <returns>Les identifiants des opérations, dans l'ordre des libellés.</returns>
+    protected async Task<Guid[]> SeedDebitsOfTodayAsync(string email, Guid accountId, params string[] labels)
+    {
+        ArgumentNullException.ThrowIfNull(labels);
+        var ids = labels.Select(_ => Guid.NewGuid()).ToArray();
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            for (var index = 0; index < labels.Length; index++)
+            {
+                db.Transactions.Add(new Transaction { Id = ids[index], UserId = userId, BankAccountId = accountId, Label = labels[index], Amount = 10m + index, Type = TransactionType.Debit, Date = DateTime.Today });
+            }
+
+            await db.SaveChangesAsync();
+        });
+        return ids;
     }
 
     /// <summary>

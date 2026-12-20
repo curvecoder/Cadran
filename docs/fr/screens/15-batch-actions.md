@@ -23,6 +23,7 @@ La **Barre d'Actions Groupées** apparaît automatiquement dès que plusieurs op
 | <kbd>3</kbd> | **Compteur d'éléments sélectionnés** | **BADGE D'ÉTAT** | Affiche en direct le nombre exact d'opérations actuellement cochées. |
 | <kbd>4</kbd> | **Action de rapprochement groupé** | **CLIQUER ICI** | Appliquez en bloc le statut choisi (*Rapproché*, *Pointé*) à l'intégralité des écritures cochées. |
 | <kbd>5</kbd> | **Bouton d'annulation de sélection** | **CLIQUER ICI** | Décochez toutes les lignes sélectionnées et masquez la barre flottante d'actions. |
+| <kbd>6</kbd> | **Bouton Supprimer** | **CLIQUER ICI** | Supprimez définitivement toutes les opérations sélectionnées après confirmation. La page se recharge avec ses filtres, ses soldes et ses totaux à jour. |
 
 ---
 

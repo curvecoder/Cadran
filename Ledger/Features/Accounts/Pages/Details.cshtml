@@ -411,11 +411,11 @@
                             <i class="bi @s.IconName me-1"></i> @statusName
                         </button>
                     }
-                    <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteBulkTransactions()" title="@Localizer["Common.Delete"]">
-                        <i class="bi bi-trash me-1"></i> @Localizer["Common.Delete"]
-                    </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="clearSelection()">
                         @Localizer["Accounts.Unselect"]
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteBulkTransactions()" data-testid="bulk-delete" title="@Localizer["Common.Delete"]">
+                        <i class="bi bi-trash me-1"></i> @Localizer["Common.Delete"]
                     </button>
                 </div>
             </div>

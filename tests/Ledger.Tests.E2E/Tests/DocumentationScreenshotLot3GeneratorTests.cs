@@ -321,7 +321,7 @@ public sealed class DocumentationScreenshotLot3GeneratorTests(AppWebTestFixture 
                 { targetSelector: ""#btnToggleAdvancedFilters"", number: '3', actionColor: '#475569' },
                 { targetSelector: ""#transactionsTable tbody tr:nth-child(2) td[data-col-key='category'] button"", number: '4', actionColor: '#16a34a' },
                 { targetSelector: ""#transactionsTable tbody tr:nth-child(2) td[data-col-key='status'] button"", number: '5', actionColor: '#0d9488' },
-                { targetSelector: ""#transactionsTable tbody tr:nth-child(3) td[data-col-key='actions'] button"", number: '6', actionColor: '#ca8a04' }
+                { targetSelector: ""#transactionsTable tbody tr:first-child td[data-col-key='actions'] button"", number: '6', actionColor: '#ca8a04' }
             ];
 
             const container = document.createElement('div');
@@ -567,7 +567,7 @@ public sealed class DocumentationScreenshotLot3GeneratorTests(AppWebTestFixture 
 
         // Cocher les 3 premières opérations pour activer la barre d'actions groupées
         await Page.EvaluateAsync(@"() => {
-            const checkboxes = document.querySelectorAll('input.tx-select-checkbox');
+            const checkboxes = document.querySelectorAll('input.tx-select-check');
             if (checkboxes.length >= 3) {
                 checkboxes[0].checked = true;
                 checkboxes[1].checked = true;
@@ -595,10 +595,11 @@ public sealed class DocumentationScreenshotLot3GeneratorTests(AppWebTestFixture 
         await Page.EvaluateAsync(@"() => {
             const items = [
                 { targetSelector: ""#selectAllCheckbox"", number: '1', actionColor: '#2563eb' },
-                { targetSelector: ""#transactionsTable tbody tr:first-child input.tx-select-checkbox"", number: '2', actionColor: '#0284c7' },
+                { targetSelector: ""#transactionsTable tbody tr:first-child input.tx-select-check"", number: '2', actionColor: '#0284c7' },
                 { targetSelector: ""#selectedCountBadge"", number: '3', actionColor: '#16a34a' },
                 { targetSelector: ""#bulkActionsBar button[onclick^='applyBulkStatus']:first-of-type"", number: '4', actionColor: '#0d9488' },
-                { targetSelector: ""#bulkActionsBar button[onclick^='clearSelection']"", number: '5', actionColor: '#ca8a04' }
+                { targetSelector: ""#bulkActionsBar button[onclick^='clearSelection']"", number: '5', actionColor: '#ca8a04' },
+                { targetSelector: ""#bulkActionsBar [data-testid='bulk-delete']"", number: '6', actionColor: '#dc2626' }
             ];
 
             const container = document.createElement('div');
