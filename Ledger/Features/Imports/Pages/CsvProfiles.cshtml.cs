@@ -20,42 +20,42 @@ public class CsvProfilesModel(AppDbContext dbContext, IStringLocalizer localizer
     public class ProfileInput
     {
         [Required(ErrorMessage = "Common.Required")]
-        [Display(Name = "Nom du profil (ex: BoursoBank CSV standard)")]
+        [Display(Name = "CsvProfiles.ProfileName")]
         public string Name { get; set; } = string.Empty;
 
         [Required]
-        [Display(Name = "Séparateur de champs")]
+        [Display(Name = "CsvProfiles.Delimiter")]
         public string Delimiter { get; set; } = ";";
 
         [Required]
-        [Display(Name = "Séparateur décimal")]
+        [Display(Name = "CsvProfiles.DecimalSeparator")]
         public string DecimalSeparator { get; set; } = ",";
 
         [Required]
-        [Display(Name = "Format de date")]
+        [Display(Name = "CsvProfiles.DateFormat")]
         public string DateFormat { get; set; } = "dd/MM/yyyy";
 
-        [Display(Name = "La première ligne est un en-tête")]
+        [Display(Name = "CsvProfiles.HasHeader")]
         public bool HasHeader { get; set; } = true;
 
         [Required]
-        [Display(Name = "Index colonne Date (0-based)")]
+        [Display(Name = "CsvProfiles.DateColumn")]
         public int DateColumnIndex { get; set; } = 0;
 
         [Required]
-        [Display(Name = "Index colonne Libellé (0-based)")]
+        [Display(Name = "CsvProfiles.LabelColumn")]
         public int LabelColumnIndex { get; set; } = 1;
 
-        [Display(Name = "Index colonne Montant (si unique)")]
+        [Display(Name = "CsvProfiles.AmountColumn")]
         public int? AmountColumnIndex { get; set; } = 2;
 
-        [Display(Name = "Index colonne Débit (si colonnes séparées)")]
+        [Display(Name = "CsvProfiles.DebitColumn")]
         public int? DebitColumnIndex { get; set; }
 
-        [Display(Name = "Index colonne Crédit (si colonnes séparées)")]
+        [Display(Name = "CsvProfiles.CreditColumn")]
         public int? CreditColumnIndex { get; set; }
 
-        [Display(Name = "Index colonne Référence / ID")]
+        [Display(Name = "CsvProfiles.ReferenceColumn")]
         public int? ReferenceColumnIndex { get; set; }
     }
 

@@ -481,6 +481,7 @@
     "AmountColumn": "Amount column index (if single)",
     "DebitColumn": "Debit column index (if separate)",
     "CreditColumn": "Credit column index (if separate)",
+    "ReferenceColumn": "Reference / ID column index (0-based)",
     "SaveProfile": "Save profile",
     "AvailableProfilesCount": "Available mapping profiles ({0})",
     "NoProfiles": "No custom mapping profile configured.",
@@ -1369,5 +1370,24 @@
     "bi-file-earmark-text": "legal advice lawyer contract document notary",
     "bi-question-diamond": "uncategorized uncertain misc question",
     "bi-slash-circle": "off budget exceptional excluded ignored"
+  },
+  "AccountTypeNames": {
+    "Checking": "Checking Account",
+    "CreditCard": "Deferred Debit / Credit Card",
+    "Cash": "Cash / Wallet",
+    "LivretA": "Livret A Savings",
+    "Ldds": "Sustainable Development Savings (LDDS)",
+    "Lep": "Popular Savings Account (LEP)",
+    "LivretJeune": "Youth Savings Account",
+    "Savings": "Bank Savings Account (CSL)",
+    "Pel": "Home Savings Plan (PEL)",
+    "Cel": "Home Savings Account (CEL)",
+    "Cat": "Term Deposit Account (CAT)",
+    "Pea": "Equity Savings Plan (PEA)",
+    "Investment": "Standard Securities Account (CTO)",
+    "PartsSociales": "Member Shares Account",
+    "AssuranceVie": "Life Insurance Policy",
+    "Per": "Retirement Savings Plan (PER)",
+    "Crypto": "Cryptocurrencies / Other Assets"
   }
 }

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
@@ -140,6 +141,30 @@ public partial class LocalizationParityAndIntegrityTests
         }
 
         missingUsages.Should().BeEmpty("chaque clé Localizer[\"...*\"] utilisée dans le code ou les vues doit exister dans toutes les langues");
+    }
+
+    [Fact]
+    public void DisplayAttributes_WhenScanned_UseKeysPresentInAllSupportedLanguages()
+    {
+        // Arrange
+        var localesDir = Path.Combine(_projectDir, "Resources", "Locales");
+        var localeDicts = RequiredLanguages.ToDictionary(
+            lang => lang,
+            lang => LoadFlattenedLocale(Path.Combine(localesDir, $"{lang}.json")),
+            StringComparer.OrdinalIgnoreCase);
+        var members = typeof(Program).Assembly.GetTypes()
+            .SelectMany(type => type.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(member => member is PropertyInfo or FieldInfo);
+
+        // Act
+        var unknownNames = members
+            .Select(member => (Member: $"{member.DeclaringType?.Name}.{member.Name}", Name: member.GetCustomAttribute<System.ComponentModel.DataAnnotations.DisplayAttribute>()?.Name))
+            .Where(item => item.Name is not null && RequiredLanguages.Any(lang => !localeDicts[lang].ContainsKey(item.Name)))
+            .Select(item => $"{item.Member} : « {item.Name} »")
+            .ToList();
+
+        // Assert
+        unknownNames.Should().BeEmpty("le Name d'un attribut Display est une clé traduite par AddDataAnnotationsLocalization et repris dans les messages de validation et les badges ; un texte en dur s'afficherait tel quel dans toutes les langues");
     }
 
     [Fact]

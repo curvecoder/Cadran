@@ -9,67 +9,69 @@ namespace Ledger.Features.Accounts.Entities;
 public enum AccountType
 {
     // Comptes de gestion courante / liquidités
-    [Display(Name = "Compte de Dépôt")]
+    [Display(Name = "AccountTypeNames.Checking")]
     Checking = 0,
 
-    [Display(Name = "Carte à débit différé / Crédit")]
+    [Display(Name = "AccountTypeNames.CreditCard")]
     CreditCard = 2,
 
-    [Display(Name = "Portefeuille / Espèces")]
+    [Display(Name = "AccountTypeNames.Cash")]
     Cash = 4,
 
     // Épargne réglementée
-    [Display(Name = "Livret A")]
+    [Display(Name = "AccountTypeNames.LivretA")]
     LivretA = 10,
 
-    [Display(Name = "LDD Solidaire")]
+    [Display(Name = "AccountTypeNames.Ldds")]
     Ldds = 11,
 
-    [Display(Name = "Livret d'Épargne Populaire (LEP)")]
+    [Display(Name = "AccountTypeNames.Lep")]
     Lep = 12,
 
-    [Display(Name = "Livret Jeune")]
+    [Display(Name = "AccountTypeNames.LivretJeune")]
     LivretJeune = 13,
 
     // Épargne bancaire et logement
-    [Display(Name = "Livret bancaire (CSL)")]
+    [Display(Name = "AccountTypeNames.Savings")]
     Savings = 1,
 
-    [Display(Name = "Carré mauve (PEL)")]
+    [Display(Name = "AccountTypeNames.Pel")]
     Pel = 20,
 
-    [Display(Name = "Compte Épargne Logement (CEL)")]
+    [Display(Name = "AccountTypeNames.Cel")]
     Cel = 21,
 
-    [Display(Name = "Compte à terme (CAT)")]
+    [Display(Name = "AccountTypeNames.Cat")]
     Cat = 22,
 
     // Placements, bourse et titres
-    [Display(Name = "Plan d'Épargne en Actions (PEA)")]
+    [Display(Name = "AccountTypeNames.Pea")]
     Pea = 30,
 
-    [Display(Name = "Compte-Titres Ordinaire (CTO)")]
+    [Display(Name = "AccountTypeNames.Investment")]
     Investment = 3,
 
-    [Display(Name = "Compte Parts Sociales")]
+    [Display(Name = "AccountTypeNames.PartsSociales")]
     PartsSociales = 31,
 
-    [Display(Name = "Assurance-Vie")]
+    [Display(Name = "AccountTypeNames.AssuranceVie")]
     AssuranceVie = 32,
 
-    [Display(Name = "Plan d'Épargne Retraite (PER)")]
+    [Display(Name = "AccountTypeNames.Per")]
     Per = 33,
 
-    [Display(Name = "Crypto-monnaies / Autres actifs")]
+    [Display(Name = "AccountTypeNames.Crypto")]
     Crypto = 34
 }
 
 public static class AccountTypeExtensions
 {
     /// <summary>
-    /// Retourne le nom convivial français configuré dans l'attribut Display.
+    /// Retourne la clé de langue du nom du type, portée par l'attribut Display et traduite par la vue.
     /// </summary>
-    public static string GetDisplayName(this AccountType type)
+    /// <param name="type">Type de compte.</param>
+    /// <returns>La clé <c>AccountTypeNames.&lt;Type&gt;</c>, ou le nom technique d'une valeur non déclarée.</returns>
+    public static string GetDisplayNameKey(this AccountType type)
     {
         var member = typeof(AccountType).GetMember(type.ToString());
         if (member.Length > 0)

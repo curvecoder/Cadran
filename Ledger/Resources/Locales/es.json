@@ -481,6 +481,7 @@
     "AmountColumn": "Índice de la columna Importe (si es única)",
     "DebitColumn": "Índice de la columna Cargo (si está separada)",
     "CreditColumn": "Índice de la columna Abono (si está separada)",
+    "ReferenceColumn": "Índice de la columna Referencia / ID (base 0)",
     "SaveProfile": "Guardar perfil",
     "AvailableProfilesCount": "Perfiles de asignación disponibles ({0})",
     "NoProfiles": "Ningún perfil de asignación personalizado configurado.",
@@ -1369,5 +1370,24 @@
     "bi-file-earmark-text": "asesoría jurídica abogado contrato documento notario",
     "bi-question-diamond": "sin categorizar incierto varios pregunta",
     "bi-slash-circle": "fuera de presupuesto excepcional excluido ignorado"
+  },
+  "AccountTypeNames": {
+    "Checking": "Cuenta Corriente",
+    "CreditCard": "Tarjeta de crédito / débito diferido",
+    "Cash": "Efectivo / Cartera",
+    "LivretA": "Cuenta de ahorro Livret A",
+    "Ldds": "Ahorro Sostenible y Solidario (LDDS)",
+    "Lep": "Cuenta de Ahorro Popular (LEP)",
+    "LivretJeune": "Cuenta de Ahorro Joven",
+    "Savings": "Cuenta de Ahorro Bancaria (CSL)",
+    "Pel": "Plan de Ahorro para la Vivienda (PEL)",
+    "Cel": "Cuenta de Ahorro para la Vivienda (CEL)",
+    "Cat": "Depósito a Plazo Fijo",
+    "Pea": "Plan de Ahorro en Acciones (PEA)",
+    "Investment": "Cuenta de Valores Ordinaria (CTO)",
+    "PartsSociales": "Cuenta de Cuotas Participativas",
+    "AssuranceVie": "Seguro de Vida",
+    "Per": "Plan de Pensiones / Jubilación (PER)",
+    "Crypto": "Criptomonedas / Otros activos"
   }
 }

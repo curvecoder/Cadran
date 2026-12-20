@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = Model.Account?.Name ?? Localizer["Accounts.Details"];
     Layout = "_Layout";
-    var currency = Model.Account?.Currency ?? "EUR";
+    var currency = Model.Account?.Currency;
 }
 
 <div class="container-fluid py-3">
@@ -59,7 +59,7 @@
                             }
                             else
                             {
-                                <span class="badge @Model.Account.Type.GetBadgeClass()">@Model.Account.Type.GetDisplayName()</span>
+                                <span class="badge @Model.Account.Type.GetBadgeClass()" data-testid="account-type-badge">@Localizer[Model.Account.Type.GetDisplayNameKey()]</span>
                             }
                         </div>
                         <h1 class="h3 fw-bold mb-0">@Model.Account.Name</h1>

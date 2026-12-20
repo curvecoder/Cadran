@@ -46,26 +46,26 @@ public class IndexModel(
         public Guid? Id { get; set; }
 
         [Required(ErrorMessage = "Common.Required")]
-        [Display(Name = "Nom de la règle")]
+        [Display(Name = "Rules.RuleName")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Common.Required")]
-        [Display(Name = "Motif Regex")]
+        [Display(Name = "Rules.PatternFormulaLabel")]
         public string Pattern { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Common.Required")]
-        [Display(Name = "Catégorie assignée")]
+        [Display(Name = "Rules.AssignedCategory")]
         public Guid TargetCategoryId { get; set; }
 
-        [Display(Name = "Marchand / Tiers assigné (optionnel)")]
+        [Display(Name = "Merchants.Merchant")]
         public Guid? TargetMerchantId { get; set; }
 
         public string? NewMerchantName { get; set; }
 
-        [Display(Name = "Compte ciblé (optionnel)")]
+        [Display(Name = "Rules.TargetAccountLabel")]
         public Guid? TargetBankAccountId { get; set; }
 
-        [Display(Name = "Priorité (1 = prioritaire)")]
+        [Display(Name = "Rules.Priority")]
         public int Priority { get; set; } = 10;
 
         [Display(Name = "Rules.MinAmountLabel")]
@@ -74,7 +74,7 @@ public class IndexModel(
         [Display(Name = "Rules.MaxAmountLabel")]
         public decimal? MaxAmount { get; set; }
 
-        [Display(Name = "Décaler la date budgétaire sur le mois suivant")]
+        [Display(Name = "Rules.ShiftBudgetDateLabel")]
         public bool ShiftToNextMonth { get; set; } = false;
     }
 

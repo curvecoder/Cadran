@@ -13,7 +13,7 @@ public class AccountTypeAndStatusExtensionsTests
 
         foreach (var type in allTypes)
         {
-            var displayName = type.GetDisplayName();
+            var displayName = type.GetDisplayNameKey();
             displayName.Should().NotBeNullOrWhiteSpace();
 
             var badgeClass = type.GetBadgeClass();
@@ -42,7 +42,7 @@ public class AccountTypeAndStatusExtensionsTests
 
         // Test with invalid enum values to cover fallback branches
         var undefinedType = (AccountType)9999;
-        undefinedType.GetDisplayName().Should().Be("9999");
+        undefinedType.GetDisplayNameKey().Should().Be("9999");
         undefinedType.GetBadgeClass().Should().Be("bg-secondary-subtle text-secondary");
         undefinedType.IsLiquid().Should().BeFalse();
         undefinedType.IsSavingsOrInvestment().Should().BeFalse();

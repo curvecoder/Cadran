@@ -59,14 +59,14 @@ public class IndexModel(
 
     public class UploadInput
     {
-        [Display(Name = "Compte bancaire de destination")]
+        [Display(Name = "Imports.TargetAccount")]
         public Guid? BankAccountId { get; set; }
 
         [Required(ErrorMessage = "Imports.FileRequired")]
-        [Display(Name = "Fichier bancaire (CSV ou OFX)")]
+        [Display(Name = "Imports.BankFileCsvOfx")]
         public IFormFile? File { get; set; }
 
-        [Display(Name = "Profil de mapping CSV (optionnel si déjà assigné au compte)")]
+        [Display(Name = "Imports.CsvMappingProfileOptional")]
         public Guid? CsvProfileId { get; set; }
     }
 

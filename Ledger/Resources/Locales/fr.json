@@ -481,6 +481,7 @@
     "AmountColumn": "Index colonne Montant (si unique)",
     "DebitColumn": "Index colonne Débit (si séparée)",
     "CreditColumn": "Index colonne Crédit (si séparée)",
+    "ReferenceColumn": "Index colonne Référence / ID (0-based)",
     "SaveProfile": "Sauvegarder le profil",
     "AvailableProfilesCount": "Profils de mapping disponibles ({0})",
     "NoProfiles": "Aucun profil de mapping personnalisé.",
@@ -1369,5 +1370,24 @@
     "bi-file-earmark-text": "conseil juridique avocat contrat document notaire",
     "bi-question-diamond": "à catégoriser incertain divers question",
     "bi-slash-circle": "hors budget exceptionnel non comptabilisé"
+  },
+  "AccountTypeNames": {
+    "Checking": "Compte de Dépôt",
+    "CreditCard": "Carte à débit différé / Crédit",
+    "Cash": "Portefeuille / Espèces",
+    "LivretA": "Livret A",
+    "Ldds": "LDD Solidaire",
+    "Lep": "Livret d'Épargne Populaire (LEP)",
+    "LivretJeune": "Livret Jeune",
+    "Savings": "Livret bancaire (CSL)",
+    "Pel": "Carré mauve (PEL)",
+    "Cel": "Compte Épargne Logement (CEL)",
+    "Cat": "Compte à terme (CAT)",
+    "Pea": "Plan d'Épargne en Actions (PEA)",
+    "Investment": "Compte-Titres Ordinaire (CTO)",
+    "PartsSociales": "Compte Parts Sociales",
+    "AssuranceVie": "Assurance-Vie",
+    "Per": "Plan d'Épargne Retraite (PER)",
+    "Crypto": "Crypto-monnaies / Autres actifs"
   }
 }

@@ -73,6 +73,29 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task AccountTypeBadge_WhenInterfaceIsInEnglishAndAccountHasStandardType_ShowsTypeNameInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        await SeedForUserAsync(email, async (db, _) =>
+        {
+            var account = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == accountId);
+            account.CustomAccountTypeId = null;
+            account.Type = AccountType.Pea;
+            await db.SaveChangesAsync();
+        });
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        await Expect(page.AccountTypeBadge).ToHaveTextAsync("Equity Savings Plan (PEA)");
+    }
+
+    [Fact]
     public async Task Split_WhenInterfaceIsInEnglish_FormatsAmountsInEnglish()
     {
         // Arrange

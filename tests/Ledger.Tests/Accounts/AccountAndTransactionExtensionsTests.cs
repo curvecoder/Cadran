@@ -7,14 +7,14 @@ namespace Ledger.Tests.Accounts;
 public class AccountAndTransactionExtensionsTests
 {
     [Theory]
-    [InlineData(AccountType.Checking, "Compte de Dépôt")]
-    [InlineData(AccountType.LivretA, "Livret A")]
-    [InlineData(AccountType.CreditCard, "Carte à débit différé / Crédit")]
-    [InlineData(AccountType.Cash, "Portefeuille / Espèces")]
-    [InlineData(AccountType.Pea, "Plan d'Épargne en Actions (PEA)")]
-    public void AccountType_GetDisplayName_ShouldReturnExpectedDisplayName(AccountType type, string expectedName)
+    [InlineData(AccountType.Checking, "AccountTypeNames.Checking")]
+    [InlineData(AccountType.LivretA, "AccountTypeNames.LivretA")]
+    [InlineData(AccountType.CreditCard, "AccountTypeNames.CreditCard")]
+    [InlineData(AccountType.Cash, "AccountTypeNames.Cash")]
+    [InlineData(AccountType.Pea, "AccountTypeNames.Pea")]
+    public void GetDisplayNameKey_WhenTypeIsDeclared_ReturnsItsLocaleKey(AccountType type, string expectedKey)
     {
-        type.GetDisplayName().Should().Be(expectedName);
+        type.GetDisplayNameKey().Should().Be(expectedKey);
     }
 
     [Theory]

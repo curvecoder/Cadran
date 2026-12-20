@@ -34,30 +34,30 @@ public class CreateOrEditModel(
     {
         [Required(ErrorMessage = "Common.Required")]
         [StringLength(80)]
-        [Display(Name = "Nom de la catégorie")]
+        [Display(Name = "Categories.Name")]
         public string Name { get; set; } = string.Empty;
 
         // Dictionnaire sérialisé en JSON depuis le formulaire contenant les traductions saisies par langue
         public string TranslationsJson { get; set; } = "{}";
 
         [Required]
-        [Display(Name = "Icône visuelle")]
+        [Display(Name = "Categories.IconPickerTitle")]
         public string IconName { get; set; } = "bi-tag";
 
         [Required]
-        [Display(Name = "Couleur")]
+        [Display(Name = "Categories.Color")]
         public string ColorHex { get; set; } = "#6366f1";
 
-        [Display(Name = "Il s'agit d'un revenu")]
+        [Display(Name = "Categories.IsIncomeLabel")]
         public bool IsIncome { get; set; } = false;
 
-        [Display(Name = "Revenu d'activité / Salaire (vignette dédiée)")]
+        [Display(Name = "Categories.IsSalaryLabel")]
         public bool IsSalary { get; set; } = false;
 
-        [Display(Name = "Épargne (vignette Épargne des rapports)")]
+        [Display(Name = "Categories.IsSavingsLabel")]
         public bool IsSavings { get; set; } = false;
 
-        [Display(Name = "Catégorie parente")]
+        [Display(Name = "Categories.ParentCategory")]
         public Guid? ParentCategoryId { get; set; }
     }
 

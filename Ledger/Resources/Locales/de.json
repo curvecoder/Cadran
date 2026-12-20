@@ -481,6 +481,7 @@
     "AmountColumn": "Spaltenindex Betrag (falls einzeln)",
     "DebitColumn": "Spaltenindex Soll (falls getrennt)",
     "CreditColumn": "Spaltenindex Haben (falls getrennt)",
+    "ReferenceColumn": "Spaltenindex Referenz / ID (0-basiert)",
     "SaveProfile": "Profil speichern",
     "AvailableProfilesCount": "Verfügbare Zuweisungsprofile ({0})",
     "NoProfiles": "Kein benutzerdefiniertes Zuweisungsprofil eingerichtet.",
@@ -1369,5 +1370,24 @@
     "bi-file-earmark-text": "Rechtsberatung Anwalt Vertrag Dokument Notar",
     "bi-question-diamond": "unkategorisiert unsicher Sonstiges Frage",
     "bi-slash-circle": "außerhalb Budget außergewöhnlich ausgeschlossen ignoriert"
+  },
+  "AccountTypeNames": {
+    "Checking": "Girokonto",
+    "CreditCard": "Kreditkarte / Aufgeschobene Debitkarte",
+    "Cash": "Bargeld / Geldbörse",
+    "LivretA": "Livret A Sparkonto",
+    "Ldds": "Nachhaltiges Sparkonto (LDDS)",
+    "Lep": "Volkssparkonto (LEP)",
+    "LivretJeune": "Jugendsparkonto",
+    "Savings": "Banksparkonto (CSL)",
+    "Pel": "Bausparplan (PEL)",
+    "Cel": "Bausparkonto (CEL)",
+    "Cat": "Festgeldkonto",
+    "Pea": "Aktiensparplan (PEA)",
+    "Investment": "Wertpapierdepot (CTO)",
+    "PartsSociales": "Genossenschaftsanteile-Konto",
+    "AssuranceVie": "Lebensversicherung",
+    "Per": "Renten-Sparplan (PER)",
+    "Crypto": "Kryptowährungen / Sonstige Vermögenswerte"
   }
 }

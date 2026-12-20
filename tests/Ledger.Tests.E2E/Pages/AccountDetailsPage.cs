@@ -12,6 +12,9 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     /// </summary>
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
+    /// <summary>Badge du type standard d’un compte sans type personnalisé.</summary>
+    public ILocator AccountTypeBadge => Page.GetByTestId("account-type-badge");
+
     public ManualEntryComponent ManualEntry { get; } = new(page);
 
     public ILocator SearchTermInput => Page.GetByPlaceholder("Libellé, référence, note...");

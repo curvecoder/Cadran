@@ -31,32 +31,32 @@ public class CreateAccountModel(
 
     public class InputModel
     {
-        [Display(Name = "Banque existante")]
+        [Display(Name = "Accounts.ExistingBank")]
         public Guid? ExistingBankId { get; set; }
 
-        [Display(Name = "Ou créer une nouvelle banque")]
+        [Display(Name = "Accounts.NewBank")]
         public string? NewBankName { get; set; }
 
         [Required(ErrorMessage = "Common.Required")]
-        [Display(Name = "Nom du compte")]
+        [Display(Name = "Accounts.AccountName")]
         public string AccountName { get; set; } = string.Empty;
 
-        [Display(Name = "Type de compte")]
+        [Display(Name = "Accounts.AccountType")]
         public Guid? CustomAccountTypeId { get; set; }
 
-        [Display(Name = "Type de compte (standard)")]
+        [Display(Name = "Accounts.AccountType")]
         public AccountType Type { get; set; } = AccountType.Checking;
 
-        [Display(Name = "IBAN")]
+        [Display(Name = "Accounts.Iban")]
         public string? Iban { get; set; }
 
-        [Display(Name = "Identifiant bancaire OFX (<ACCTID>)")]
+        [Display(Name = "Accounts.OfxAccountId")]
         public string? OfxAccountId { get; set; }
 
-        [Display(Name = "Solde initial")]
+        [Display(Name = "Accounts.InitialBalance")]
         public decimal InitialBalance { get; set; } = 0.00m;
 
-        [Display(Name = "Devise")]
+        [Display(Name = "Accounts.Currency")]
         public string Currency { get; set; } = "EUR";
     }
 
