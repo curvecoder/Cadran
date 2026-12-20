@@ -129,6 +129,9 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
             response => response.Url.Contains("handler=UpdateCategory", StringComparison.Ordinal));
     }
 
+    /// <summary>Libellé du filtre de montant, suivi du symbole de la devise du compte.</summary>
+    public ILocator AmountFilterLabel => Page.Locator("label[for='amountOperatorSelect']");
+
     /// <summary>Pastille du mois budgétaire de la ligne, présente seulement quand le mois budgétaire diffère du mois de l'opération.</summary>
     public ILocator BudgetBadge(Guid transactionId) => Page.Locator($"#budget-badge-{transactionId} span.badge");
 

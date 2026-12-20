@@ -19,6 +19,8 @@ public sealed class RulesEnginePage(IPage page) : BasePage(page)
     public ILocator AddRuleToggle => Page.GetByTestId("btn-toggle-new-rule");
 
     public ILocator CreateRuleSubmit => Page.GetByTestId("create-rule-submit");
+    /// <summary>Libellé du montant minimum du formulaire de création.</summary>
+    public ILocator CreateRuleMinAmountLabel => Page.Locator("label[for='Input_MinAmount']");
 
     /// <summary>
     /// Ouvre le guide d'aide et le formulaire de création de règle.

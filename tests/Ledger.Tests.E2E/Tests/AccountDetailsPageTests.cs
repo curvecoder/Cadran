@@ -114,6 +114,27 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task AmountFilter_WhenAccountIsInDollars_ShowsDollarSymbolInLabel()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        await SeedForUserAsync(email, async (db, _) =>
+        {
+            var account = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == accountId);
+            account.Currency = "USD";
+            await db.SaveChangesAsync();
+        });
+        var page = new AccountDetailsPage(Page);
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        await Expect(page.AmountFilterLabel).ToHaveTextAsync("Filtre sur le montant ($)");
+    }
+
+    [Fact]
     public async Task QuickRule_WhenTransactionAlreadyMatchesRule_EditsThatRuleInsteadOfCreatingOne()
     {
         // Arrange

@@ -13,6 +13,11 @@ public sealed class EditAccountPage(IPage page) : BasePage(page)
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
     /// <summary>
+    /// Symbole de devise affiché à côté du solde initial.
+    /// </summary>
+    public ILocator InitialBalanceCurrencySymbol => Page.Locator("#initialBalanceCurrencySymbol");
+
+    /// <summary>
     /// Navigue vers la page du compte indiqué et renvoie la réponse HTTP du serveur.
     /// </summary>
     public Task<IResponse?> NavigateAsync(string baseUrl, Guid accountId)

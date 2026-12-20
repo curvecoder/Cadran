@@ -312,17 +312,15 @@
                                             </select>
                                         </div>
                                         <div class="col-md-3">
-                                            <label asp-for="Input.MinAmount" class="form-label small fw-semibold"></label>
+                                            <label asp-for="Input.MinAmount" class="form-label small fw-semibold">@Localizer["Rules.MinAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
                                                 <input asp-for="Input.MinAmount" class="form-control" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "50.00"]" />
-                                                <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <label asp-for="Input.MaxAmount" class="form-label small fw-semibold"></label>
+                                            <label asp-for="Input.MaxAmount" class="form-label small fw-semibold">@Localizer["Rules.MaxAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
                                                 <input asp-for="Input.MaxAmount" class="form-control" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "500.00"]" />
-                                                <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-12 mt-2">
@@ -466,9 +464,9 @@
                                     @if (rule.MinAmount.HasValue || rule.MaxAmount.HasValue)
                                     {
                                         <span class="badge bg-light text-dark border small">
-                                            @(rule.MinAmount.HasValue ? $"≥ {rule.MinAmount.Value:N2}€" : "")
+                                            @(rule.MinAmount.HasValue ? $"≥ {rule.MinAmount.Value:N2}" : "")
                                             @(rule.MinAmount.HasValue && rule.MaxAmount.HasValue ? $" {Localizer["Rules.AmountRangeConnector"].Value} " : "")
-                                            @(rule.MaxAmount.HasValue ? $"≤ {rule.MaxAmount.Value:N2}€" : "")
+                                            @(rule.MaxAmount.HasValue ? $"≤ {rule.MaxAmount.Value:N2}" : "")
                                         </span>
                                     }
                                     else
@@ -686,14 +684,12 @@
                                             <label for="editRuleMinAmount" class="form-label small fw-semibold">@Localizer["Rules.MinAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
                                                 <input name="Input.MinAmount" class="form-control" id="editRuleMinAmount" aria-label="@Localizer["Rules.MinAmountLabel"]" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "50.00"]" />
-                                                <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <label for="editRuleMaxAmount" class="form-label small fw-semibold">@Localizer["Rules.MaxAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
                                                 <input name="Input.MaxAmount" class="form-control" id="editRuleMaxAmount" aria-label="@Localizer["Rules.MaxAmountLabel"]" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "500.00"]" />
-                                                <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-12 mt-2">

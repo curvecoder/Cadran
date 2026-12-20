@@ -45,6 +45,7 @@ public sealed class RulesEnginePageTests(AppWebTestFixture webFixture, Playwrigh
         // Assert
         await Expect(page.GuideHeading).ToHaveTextAsync("Practical guide: create categorization rules easily");
         await Expect(page.CreateRuleSubmit).ToHaveTextAsync("Create rule");
+        await Expect(page.CreateRuleMinAmountLabel).ToHaveTextAsync("Minimum amount");
     }
 
     [Fact]

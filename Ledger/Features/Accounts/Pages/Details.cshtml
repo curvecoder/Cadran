@@ -232,7 +232,7 @@
                             <!-- Filtre sur le montant -->
                             <div class="col-xl-6 col-lg-6 col-md-12">
                                 <label class="form-label small fw-semibold mb-1" for="amountOperatorSelect">
-                                    <i class="bi bi-cash me-1"></i>@Localizer["Accounts.AmountFilter"]
+                                    <i class="bi bi-cash me-1"></i>@Localizer["Accounts.AmountFilter"] (@CurrencyService.GetStaticSymbol(currency))
                                 </label>
                                 <div class="row g-1 align-items-center">
                                     <div class="col-md-5">
@@ -252,7 +252,7 @@
                                     <div class="col @(Model.AmountOperator == "between" ? "" : "d-none")" id="amountMaxCol">
                                         <div class="input-group input-group-sm">
                                             <span class="input-group-text bg-light">@Localizer["Accounts.And"]</span>
-                                            <input type="number" step="0.01" name="AmountMaxValue" id="amountMaxValueInput" aria-label="Max (@CurrencyService.GetStaticSymbol(currency))" value="@(Model.AmountMaxValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="Max (@CurrencyService.GetStaticSymbol(currency))" />
+                                            <input type="number" step="0.01" name="AmountMaxValue" id="amountMaxValueInput" aria-label="@Localizer["Accounts.AmountMax"] (@CurrencyService.GetStaticSymbol(currency))" value="@(Model.AmountMaxValue?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="@Localizer["Accounts.AmountMaxShort"] (@CurrencyService.GetStaticSymbol(currency))" />
                                         </div>
                                     </div>
                                 </div>

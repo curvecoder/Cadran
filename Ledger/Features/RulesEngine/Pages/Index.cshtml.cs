@@ -68,10 +68,10 @@ public class IndexModel(
         [Display(Name = "Priorité (1 = prioritaire)")]
         public int Priority { get; set; } = 10;
 
-        [Display(Name = "Montant min (€)")]
+        [Display(Name = "Rules.MinAmountLabel")]
         public decimal? MinAmount { get; set; }
 
-        [Display(Name = "Montant max (€)")]
+        [Display(Name = "Rules.MaxAmountLabel")]
         public decimal? MaxAmount { get; set; }
 
         [Display(Name = "Décaler la date budgétaire sur le mois suivant")]

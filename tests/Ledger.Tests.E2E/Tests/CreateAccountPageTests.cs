@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Ledger.Tests.E2E.Infrastructure;
 using Ledger.Tests.E2E.Pages;
+using static Microsoft.Playwright.Assertions;
 
 namespace Ledger.Tests.E2E.Tests;
 
@@ -53,5 +54,23 @@ public sealed class CreateAccountPageTests(AppWebTestFixture webFixture, Playwri
         // Assert
         var error = await createAccountPage.GetAccountNameErrorAsync();
         error.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task SelectCurrency_WhenDollarIsSelected_ShowsDollarSymbolNextToInitialBalance()
+    {
+        // Arrange
+        var registerPage = new RegisterPage(Page);
+        var createAccountPage = new CreateAccountPage(Page);
+        await registerPage.NavigateAsync(BaseUrl);
+        await registerPage.RegisterAsync("Hugo Moreau", $"accusd_{Guid.NewGuid():N}@Ledger.local", "Password123", "Password123");
+        await Page.WaitForURLAsync("**/Accounts*");
+        await createAccountPage.NavigateAsync(BaseUrl);
+
+        // Act
+        await createAccountPage.SelectCurrencyAsync("USD");
+
+        // Assert
+        await Expect(createAccountPage.InitialBalanceCurrencySymbol).ToHaveTextAsync("$");
     }
 }

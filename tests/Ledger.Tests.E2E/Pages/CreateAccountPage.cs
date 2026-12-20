@@ -14,6 +14,9 @@ public sealed class CreateAccountPage(IPage page) : BasePage(page)
     private ILocator SubmitButton => Page.Locator(".card form button[type='submit']");
     private ILocator AccountNameError => Page.Locator("span[data-valmsg-for='Input.AccountName']");
 
+    /// <summary>Symbole de devise affiché à côté du solde initial.</summary>
+    public ILocator InitialBalanceCurrencySymbol => Page.Locator("#initialBalanceCurrencySymbol");
+
     /// <summary>
     /// Navigue directement vers la page de création d'un compte.
     /// </summary>
