@@ -149,6 +149,193 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     /// <summary>Montant total de l'opération affiché dans la modale de ventilation.</summary>
     public ILocator SplitTotalAmount => Page.GetByTestId("split-total-amount");
 
+    /// <summary>Modale de ventilation d'une opération.</summary>
+    public ILocator SplitDialog => Page.GetByRole(AriaRole.Dialog, new() { Name = "Scinder l'opération (Ventilation)" });
+
+    /// <summary>Lignes (parts) affichées dans la modale de ventilation.</summary>
+    public ILocator SplitLines => Page.Locator("#splitLinesContainer").GetByRole(AriaRole.Row);
+
+    /// <summary>Champ montant de la part indiquée (à partir de 0).</summary>
+    public ILocator SplitAmountInput(int index) => SplitLines.Nth(index).GetByRole(AriaRole.Spinbutton);
+
+    /// <summary>Liste des catégories de la part indiquée.</summary>
+    public ILocator SplitCategorySelect(int index) => SplitLines.Nth(index).GetByRole(AriaRole.Combobox).Nth(0);
+
+    /// <summary>Champ note de la part indiquée.</summary>
+    public ILocator SplitNotesInput(int index) => SplitLines.Nth(index).GetByRole(AriaRole.Textbox);
+
+    /// <summary>Bouton de suppression de la part indiquée.</summary>
+    public ILocator SplitRemoveLineButton(int index) => SplitLines.Nth(index).GetByTitle("Supprimer", new() { Exact = true });
+
+    /// <summary>Tente de retirer la part indiquée et renvoie le message de l'alerte affichée par la page.</summary>
+    public async Task<string> RemoveSplitLineAndCaptureAlertAsync(int index)
+    {
+        var message = string.Empty;
+        void CaptureAlert(object? sender, IDialog dialog)
+        {
+            message = dialog.Message;
+            _ = dialog.AcceptAsync();
+        }
+
+        Page.Dialog += CaptureAlert;
+        try
+        {
+            await SplitRemoveLineButton(index).ClickAsync();
+        }
+        finally
+        {
+            Page.Dialog -= CaptureAlert;
+        }
+
+        return message;
+    }
+
+    /// <summary>Bouton qui ajoute une part vide à la ventilation.</summary>
+    public ILocator SplitAddLineButton => SplitDialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter une ligne" });
+
+    /// <summary>Bouton d'enregistrement de la ventilation, inactif tant que les parts ne totalisent pas le montant.</summary>
+    public ILocator SplitSaveButton => SplitDialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" });
+
+    /// <summary>Pastille du reste à ventiler.</summary>
+    public ILocator SplitRemainingBadge => Page.Locator("#splitModalRemainingBadge");
+
+    /// <summary>Enregistre la ventilation et attend le rechargement de la page.</summary>
+    public Task SaveSplitsAndWaitForReloadAsync() =>
+        Page.RunAndWaitForResponseAsync(
+            () => SplitSaveButton.ClickAsync(),
+            response => string.Equals(response.Request.ResourceType, "document", StringComparison.Ordinal));
+
+    /// <summary>Rétablit l'opération unique en acceptant la confirmation, puis attend le rechargement de la page.</summary>
+    public async Task RemoveSplitsAndWaitForReloadAsync()
+    {
+        Page.Dialog += AcceptDialog;
+        try
+        {
+            await Page.RunAndWaitForResponseAsync(
+                () => SplitDialog.GetByRole(AriaRole.Button, new() { Name = "Dé-scinder" }).ClickAsync(),
+                response => string.Equals(response.Request.ResourceType, "document", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Page.Dialog -= AcceptDialog;
+        }
+    }
+
+    /// <summary>Modale de modification d'une opération.</summary>
+    public ILocator CategoryModal => Page.Locator("#categoryModal");
+
+    /// <summary>Champ de recherche de marchand de la modale de modification.</summary>
+    public ILocator MerchantSearchInput => CategoryModal.GetByLabel("Marchands / Tiers");
+
+    /// <summary>Marchand existant proposé par la liste de la modale de modification.</summary>
+    public ILocator MerchantOption(string merchantName) =>
+        Page.Locator("#modalMerchantList").GetByRole(AriaRole.Button, new() { Name = merchantName });
+
+    /// <summary>Entrée « Créer » proposée par la liste quand le nom saisi ne correspond à aucun marchand.</summary>
+    public ILocator CreateMerchantOption => Page.Locator("#modalMerchantList").GetByRole(AriaRole.Button).Filter(new() { HasText = "Créer" });
+
+    /// <summary>Date budgétaire de la modale de modification.</summary>
+    public ILocator BudgetDateInput => CategoryModal.GetByLabel("Date budgétaire");
+
+    /// <summary>Bouton qui reporte la date budgétaire au premier jour du mois suivant.</summary>
+    public ILocator ShiftBudgetToNextMonthButton => CategoryModal.GetByRole(AriaRole.Button, new() { Name = "+1 mois" });
+
+    /// <summary>Enregistre la modale de modification sans toucher à l'arbre des catégories et attend la réponse du serveur.</summary>
+    public Task SaveCategoryModalAsync() =>
+        Page.RunAndWaitForResponseAsync(
+            () => Page.GetByTestId("category-modal-submit").ClickAsync(),
+            response => response.Url.Contains("handler=UpdateCategory", StringComparison.Ordinal));
+
+    /// <summary>Modale de règle rapide.</summary>
+    public ILocator QuickRuleModal => Page.Locator("#quickRuleModal");
+
+    /// <summary>Champ « mots-clés » de la règle rapide.</summary>
+    public ILocator QuickRuleKeywordInput => QuickRuleModal.GetByLabel("Mots-clés recherchés");
+
+    /// <summary>Liste des catégories assignables par la règle rapide.</summary>
+    public ILocator QuickRuleCategorySelect => QuickRuleModal.GetByLabel("Catégorie assignée");
+
+    /// <summary>Champ de recherche de marchand de la règle rapide.</summary>
+    public ILocator QuickRuleMerchantInput => QuickRuleModal.GetByLabel("Marchands / Tiers");
+
+    /// <summary>Marchand existant proposé par la liste de la règle rapide.</summary>
+    public ILocator QuickRuleMerchantOption(string merchantName) =>
+        Page.Locator("#qrMerchantList").GetByRole(AriaRole.Button, new() { Name = merchantName });
+
+    /// <summary>Entrée « Créer » proposée par la liste de marchands de la règle rapide.</summary>
+    public ILocator QuickRuleCreateMerchantOption => Page.Locator("#qrMerchantList").GetByRole(AriaRole.Button).Filter(new() { HasText = "Créer" });
+
+    /// <summary>Modale de charge récurrente rapide.</summary>
+    public ILocator QuickRecurringModal => Page.Locator("#quickRecurringModal");
+
+    /// <summary>Champ « motif de rapprochement » de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringPatternInput => QuickRecurringModal.GetByLabel("Motif de rapprochement bancaire");
+
+    /// <summary>Champ « montant prévu » de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringAmountInput => QuickRecurringModal.GetByLabel("Montant prévu");
+
+    /// <summary>Liste des fréquences de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringFrequencySelect => QuickRecurringModal.GetByLabel("Fréquence de prélèvement");
+
+    /// <summary>Liste des tolérances de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringToleranceSelect => QuickRecurringModal.GetByLabel("Tolérance de variation");
+
+    /// <summary>Liste des catégories de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringCategorySelect => QuickRecurringModal.GetByLabel("Catégorie", new() { Exact = true });
+
+    /// <summary>Champ de notes de la charge récurrente rapide.</summary>
+    public ILocator QuickRecurringNotesInput => QuickRecurringModal.GetByLabel("Notes ou date de résiliation");
+
+    /// <summary>Crée la charge récurrente rapide et attend la réponse du serveur ; l'alerte de confirmation est fermée d'office par Playwright.</summary>
+    public Task SubmitQuickRecurringAndWaitForResponseAsync() =>
+        Page.RunAndWaitForResponseAsync(
+            () => Page.GetByTestId("quick-recurring-submit").ClickAsync(),
+            response => response.Url.Contains("handler=CreateRecurringFromTransaction", StringComparison.Ordinal));
+
+    /// <summary>Liste de choix de la période du filtre.</summary>
+    public ILocator PeriodSelect => Page.GetByLabel("Période", new() { Exact = true });
+
+    /// <summary>Date de début de la période personnalisée, remplie par le choix d'une période.</summary>
+    public ILocator StartDateInput => Page.Locator("#startDateInput");
+
+    /// <summary>Date de fin de la période personnalisée, remplie par le choix d'une période.</summary>
+    public ILocator EndDateInput => Page.Locator("#endDateInput");
+
+    /// <summary>Choisit une période du filtre et attend le rechargement de la page filtrée sur le code de période indiqué.</summary>
+    public async Task ChoosePeriodAsync(string periodLabel, string periodCode)
+    {
+        await PeriodSelect.SelectOptionAsync(new SelectOptionValue { Label = periodLabel });
+        await Page.WaitForURLAsync(url => url.Contains($"Period={periodCode}", StringComparison.Ordinal));
+    }
+
+    /// <summary>Lignes d'opérations du tableau (sans l'en-tête).</summary>
+    public ILocator TransactionRows => Page.GetByTestId("transactions-table").Locator("tbody").GetByRole(AriaRole.Row);
+
+    /// <summary>Tableau des opérations.</summary>
+    public ILocator TransactionsTable => Page.GetByTestId("transactions-table");
+
+    /// <summary>Liste du nombre d'opérations par page.</summary>
+    public ILocator PageSizeSelect => Page.GetByLabel("Par page :");
+
+    /// <summary>Choisit un nombre d'opérations par page et attend le rechargement de la page.</summary>
+    public async Task ChoosePageSizeAsync(string size)
+    {
+        await PageSizeSelect.SelectOptionAsync(size);
+        await Page.WaitForURLAsync(url => url.Contains($"PageSize={size}", StringComparison.Ordinal));
+    }
+
+    /// <summary>Bouton du mode d'affichage compact.</summary>
+    public ILocator CompactModeButton => Page.GetByRole(AriaRole.Button, new() { Name = "Compact" });
+
+    /// <summary>Bouton du mode d'affichage confortable.</summary>
+    public ILocator ComfortModeButton => Page.GetByRole(AriaRole.Button, new() { Name = "Confort" });
+
+    /// <summary>Bouton qui déplie ou replie les détails bruts d'une ligne.</summary>
+    public ILocator DetailsToggle(Guid transactionId) => Page.Locator($"#btn-toggle-{transactionId}");
+
+    /// <summary>Panneau de détails (libellé brut, référence) d’une opération.</summary>
+    public ILocator DetailsPanel(Guid transactionId) => Page.Locator($"#tx-details-panel-{transactionId}");
+
     public Task OpenQuickRecurringAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "recurring");
 
     /// <summary>Enregistre la règle, ferme l'alerte de confirmation et attend le rechargement de la page.</summary>
