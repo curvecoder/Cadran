@@ -18,10 +18,11 @@ public static class CategoryUpdateResponseFactory
     /// <param name="merchantId">Identifiant du tiers retenu, ou <see langword="null"/>.</param>
     /// <param name="merchant">Tiers retenu, ou <see langword="null"/>.</param>
     /// <param name="uncategorizedLabel">Libellé affiché, dans la langue de l'interface, quand l'opération n'a pas de catégorie.</param>
+    /// <param name="statusName">Nom du statut dans la langue de l'interface, ou <see langword="null"/> pour reprendre le nom enregistré.</param>
     /// <returns>Objet sérialisé en JSON pour le script des opérations.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transaction"/> est nul.</exception>
     /// <exception cref="ArgumentException"><paramref name="uncategorizedLabel"/> est vide.</exception>
-    public static object Create(Transaction transaction, Guid? categoryId, Category? category, Guid? merchantId, Merchant? merchant, string uncategorizedLabel)
+    public static object Create(Transaction transaction, Guid? categoryId, Category? category, Guid? merchantId, Merchant? merchant, string uncategorizedLabel, string? statusName)
     {
         ArgumentNullException.ThrowIfNull(transaction);
         ArgumentException.ThrowIfNullOrWhiteSpace(uncategorizedLabel);
@@ -45,7 +46,7 @@ public static class CategoryUpdateResponseFactory
             budgetBadgeText = isShifted ? budgetDate?.ToString("MM/yyyy", CultureInfo.CurrentCulture) : null,
             notes = transaction.Notes,
             statusId = transaction.CustomStatusId,
-            statusDisplayName = transaction.GetStatusDisplayName(),
+            statusDisplayName = string.IsNullOrWhiteSpace(statusName) ? transaction.GetStatusDisplayName() : statusName,
             statusColorHex = transaction.GetStatusColorHex(),
             statusIconClass = transaction.GetStatusIconClass()
         };

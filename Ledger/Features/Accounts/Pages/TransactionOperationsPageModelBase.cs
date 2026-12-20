@@ -431,12 +431,24 @@ public abstract partial class TransactionOperationsPageModelBase(
 
         if (IsJsonRequest())
         {
+            var statusName = await GetTranslatedStatusNameAsync(transaction.CustomStatusId, cancellationToken);
             return new JsonResult(CategoryUpdateResponseFactory.Create(
                 transaction, targetCategoryId, updatedCategory, targetMerchantId, updatedMerchant,
-                Localizer["Accounts.Uncategorized"].Value));
+                Localizer["Accounts.Uncategorized"].Value, statusName));
         }
 
         return RedirectToRefererOrDefault(transaction);
+    }
+
+    private async Task<string?> GetTranslatedStatusNameAsync(Guid? statusId, CancellationToken cancellationToken)
+    {
+        if (statusId is not { } id)
+        {
+            return null;
+        }
+
+        var translations = await LocalizedEntityService.GetTranslationsAsync("TransactionCustomStatus", [id], "Name", cancellationToken: cancellationToken) ?? new();
+        return translations.GetValueOrDefault(id);
     }
 
     private async Task<Guid?> ResolveTargetMerchantIdAsync(Guid? merchantId, string? newMerchantName, CancellationToken cancellationToken)
@@ -483,7 +495,7 @@ public abstract partial class TransactionOperationsPageModelBase(
                 success = true,
                 transactionId = transaction.Id,
                 statusId = customStatus.Id,
-                displayName = customStatus.Name,
+                displayName = await GetTranslatedStatusNameAsync(customStatus.Id, cancellationToken) ?? customStatus.Name,
                 colorHex = customStatus.ColorHex,
                 iconClass = customStatus.IconName
             });
@@ -519,6 +531,7 @@ public abstract partial class TransactionOperationsPageModelBase(
         }
 
         await DbContext.SaveChangesAsync(cancellationToken);
+        var statusName = await GetTranslatedStatusNameAsync(customStatus.Id, cancellationToken) ?? customStatus.Name;
 
         if (IsJsonRequest())
         {
@@ -527,14 +540,14 @@ public abstract partial class TransactionOperationsPageModelBase(
                 success = true,
                 count = transactions.Count,
                 statusId = customStatus.Id,
-                displayName = customStatus.Name,
+                displayName = statusName,
                 colorHex = customStatus.ColorHex,
                 iconClass = customStatus.IconName,
                 updatedIds = transactions.Select(t => t.Id).ToList()
             });
         }
 
-        TempData["SuccessMessage"] = Localizer["Transactions.StatusAppliedSuccess", transactions.Count, customStatus.Name].Value;
+        TempData["SuccessMessage"] = Localizer["Transactions.StatusAppliedSuccess", transactions.Count, statusName].Value;
         return RedirectToRefererOrDefault();
     }
 

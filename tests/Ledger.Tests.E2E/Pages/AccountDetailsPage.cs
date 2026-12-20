@@ -44,6 +44,10 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public ILocator StatusButton(Guid transactionId) => Page.GetByTestId($"status-open-{transactionId}");
 
+    /// <summary>Bouton de statut de la ligne dont le libellé contient le texte donné.</summary>
+    public ILocator StatusButtonForLabel(string label) =>
+        Page.GetByRole(AriaRole.Row).Filter(new() { HasText = label }).Locator("[data-testid^='status-open-']");
+
     /// <summary>Ouvre le menu des statuts de la ligne et choisit un statut par son nom.</summary>
     public async Task ChangeStatusAsync(Guid transactionId, string statusName)
     {

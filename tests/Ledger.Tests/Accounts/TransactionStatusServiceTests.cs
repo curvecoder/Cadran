@@ -68,6 +68,49 @@ public sealed class TransactionStatusServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task EnsureDefaultStatusesForUserAsync_WhenStatusesExistAndATransactionHasNone_LinksItToTheMatchingStatus()
+    {
+        // Arrange
+        await _service.EnsureDefaultStatusesForUserAsync(UserId);
+        var bank = new Bank { Id = Guid.NewGuid(), UserId = UserId, Name = "LCL" };
+        var account = new BankAccount { Id = Guid.NewGuid(), UserId = UserId, BankId = bank.Id, Name = "Courant" };
+        _context.Banks.Add(bank);
+        _context.BankAccounts.Add(account);
+        var pending = NewTransaction(account.Id, TransactionStatus.Pending);
+        _context.Transactions.Add(pending);
+        await _context.SaveChangesAsync();
+
+        // Act
+        await _service.EnsureDefaultStatusesForUserAsync(UserId);
+
+        // Assert
+        var statusId = await _context.Transactions.Where(t => t.Id == pending.Id).Select(t => t.CustomStatusId).SingleAsync();
+        var code = await _context.TransactionStatuses.Where(s => s.Id == statusId).Select(s => s.Code).SingleOrDefaultAsync();
+        code.Should().Be("Pending");
+    }
+
+    [Fact]
+    public async Task EnsureDefaultStatusesForUserAsync_WhenAnotherUserHasTransactionsWithoutStatus_LeavesThemUnchanged()
+    {
+        // Arrange
+        const string otherUserId = "other-user-id";
+        var bank = new Bank { Id = Guid.NewGuid(), UserId = otherUserId, Name = "LCL" };
+        var account = new BankAccount { Id = Guid.NewGuid(), UserId = otherUserId, BankId = bank.Id, Name = "Courant" };
+        var otherTransaction = new Transaction { Id = Guid.NewGuid(), UserId = otherUserId, BankAccountId = account.Id, Label = "t", Amount = 1m, Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), Status = TransactionStatus.Cleared };
+        _context.Banks.Add(bank);
+        _context.BankAccounts.Add(account);
+        _context.Transactions.Add(otherTransaction);
+        await _context.SaveChangesAsync();
+
+        // Act
+        await _service.EnsureDefaultStatusesForUserAsync(UserId);
+
+        // Assert
+        var statusId = await _context.Transactions.IgnoreQueryFilters().Where(t => t.Id == otherTransaction.Id).Select(t => t.CustomStatusId).SingleAsync();
+        statusId.Should().BeNull();
+    }
+
+    [Fact]
     public async Task EnsureDefaultStatusesForUserAsync_WhenCreated_AddsEnglishSpanishAndGermanNameTranslations()
     {
         await _service.EnsureDefaultStatusesForUserAsync(UserId);

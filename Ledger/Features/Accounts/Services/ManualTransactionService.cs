@@ -64,6 +64,15 @@ public sealed class ManualTransactionService(AppDbContext dbContext, TimeProvide
         var today = timeProvider.GetLocalNow().Date;
 
         // Une opération datée dans le futur n'est pas encore passée en compte : elle reste « en attente » jusqu'à l'import du relevé.
+        var status = request.Date.Date > today ? TransactionStatus.Pending : TransactionStatus.Cleared;
+        var statusCode = status.ToString();
+        var customStatusId = await dbContext.TransactionStatuses
+            .Where(s => s.IsSystem && s.Code == statusCode)
+            .OrderBy(s => s.DisplayOrder)
+            .Select(s => (Guid?)s.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
         var transaction = new Transaction
         {
             UserId = string.Empty,
@@ -74,7 +83,8 @@ public sealed class ManualTransactionService(AppDbContext dbContext, TimeProvide
             Label = label,
             CategoryId = request.CategoryId,
             Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
-            Status = request.Date.Date > today ? TransactionStatus.Pending : TransactionStatus.Cleared,
+            Status = status,
+            CustomStatusId = customStatusId,
             Origin = TransactionOrigin.Manual
         };
 

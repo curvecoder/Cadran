@@ -55,6 +55,80 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task StatusBadge_WhenManualOperationIsShownInEnglish_ShowsStatusNameInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+        await page.ManualEntry.CreateDebitAsync("Fromagerie statut E2E", "6,20");
+        await Expect(page.ManualEntry.Result).ToContainTextAsync("L'opération a été ajoutée.");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        await Expect(page.StatusButtonForLabel("Fromagerie statut E2E")).ToHaveTextAsync("Cleared");
+    }
+
+    [Fact]
+    public async Task StatusBadge_WhenStatusIsChangedFromRowMenuInEnglish_ShowsNewStatusNameInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "CAVISTE STATUT E2E");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeStatusAsync(ids[0], "Pending");
+
+        // Assert
+        await Expect(page.StatusButton(ids[0])).ToHaveTextAsync("Pending");
+    }
+
+    [Fact]
+    public async Task StatusBadge_WhenStatusIsAppliedToSelectionInEnglish_ShowsNewStatusNameInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "ENCADREUR STATUT E2E");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+        await page.BulkActions.SelectAsync("ENCADREUR STATUT E2E");
+
+        // Act
+        await page.BulkActions.ApplyStatusAsync("Pending");
+
+        // Assert
+        await Expect(page.StatusButton(ids[0])).ToHaveTextAsync("Pending");
+    }
+
+    [Fact]
+    public async Task StatusBadge_WhenCategoryIsChangedInEnglish_KeepsStatusNameInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "PRIMEUR STATUT E2E");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.ChangeCategoryAsync(ids[0], "Groceries", "Groceries & Supermarket");
+
+        // Assert
+        await Expect(page.StatusButton(ids[0])).ToHaveTextAsync("Cleared");
+    }
+
+    [Fact]
     public async Task QuickRule_WhenInterfaceIsInEnglishAndNoRuleMatches_SaysSoInEnglish()
     {
         // Arrange

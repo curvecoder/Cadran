@@ -219,13 +219,14 @@ public sealed class AccountDetailsOperationsTests(AppWebTestFixture webFixture, 
         await Expect(page.BulkActions.Bar).ToBeHiddenAsync();
         var statuses = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters()
             .Where(t => ids.Contains(t.Id))
-            .Select(t => new { t.Id, t.Status, HasCustomStatus = t.CustomStatusId != null })
+            .Select(t => new { t.Id, t.Status, StatusCode = t.CustomStatus == null ? null : t.CustomStatus.Code })
             .ToListAsync());
         statuses.Single(t => t.Id == ids[0]).Status.Should().Be(TransactionStatus.Pending);
-        statuses.Single(t => t.Id == ids[0]).HasCustomStatus.Should().BeTrue();
+        statuses.Single(t => t.Id == ids[0]).StatusCode.Should().Be("Pending");
         statuses.Single(t => t.Id == ids[1]).Status.Should().Be(TransactionStatus.Pending);
+        statuses.Single(t => t.Id == ids[1]).StatusCode.Should().Be("Pending");
         statuses.Single(t => t.Id == ids[2]).Status.Should().Be(TransactionStatus.Cleared);
-        statuses.Single(t => t.Id == ids[2]).HasCustomStatus.Should().BeFalse();
+        statuses.Single(t => t.Id == ids[2]).StatusCode.Should().Be("Cleared");
     }
 
     [Fact]

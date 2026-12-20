@@ -145,32 +145,43 @@ public sealed class TransactionStatusService(
     {
         if (string.IsNullOrEmpty(userId)) return;
 
-        var hasExisting = await dbContext.TransactionStatuses
+        var statuses = await dbContext.TransactionStatuses
             .IgnoreQueryFilters()
-            .AnyAsync(s => s.UserId == userId, cancellationToken).ConfigureAwait(false);
-        if (hasExisting) return;
-
-        var defaults = DefaultTransactionStatuses.CreateFor(userId);
-
-        dbContext.TransactionStatuses.AddRange(defaults.All);
-        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-        // Mettre à jour les transactions existantes qui n'ont pas encore de CustomStatusId
-        var txWithoutStatus = await dbContext.Transactions
-            .Where(t => t.CustomStatusId == null)
+            .Where(s => s.UserId == userId)
+            .OrderBy(s => s.DisplayOrder)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        if (txWithoutStatus.Count > 0)
+        if (statuses.Count == 0)
         {
-            foreach (var t in txWithoutStatus)
-            {
-                t.CustomStatusId = defaults.ForLegacyStatus(t.Status).Id;
-            }
+            var defaults = DefaultTransactionStatuses.CreateFor(userId);
+            dbContext.TransactionStatuses.AddRange(defaults.All);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            statuses = [.. defaults.All];
+            logger.LogInformation("Statuts par défaut créés pour l'utilisateur {UserId}.", userId);
+            await EnsureDefaultTranslationsAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        logger.LogInformation("Statuts par défaut créés et associés pour l'utilisateur {UserId}.", userId);
-        await EnsureDefaultTranslationsAsync(cancellationToken).ConfigureAwait(false);
+        await LinkTransactionsWithoutStatusAsync(userId, statuses, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task LinkTransactionsWithoutStatusAsync(string userId, List<TransactionCustomStatus> statuses, CancellationToken cancellationToken)
+    {
+        // Une opération sans statut personnalisé (antérieure aux statuts, ou saisie à la main avant qu'elle n'en reçoive un)
+        // n'a ni la traduction, ni l'icône, ni la couleur de son statut : on la rattache au statut système de même code.
+        // Sans statut système correspondant, elle reste sans statut : l'afficher sous un autre statut contredirait ses filtres et ses totaux.
+        var transactionsWithoutStatus = await dbContext.Transactions
+            .IgnoreQueryFilters()
+            .Where(t => t.UserId == userId && t.CustomStatusId == null)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (transactionsWithoutStatus.Count == 0) return;
+
+        foreach (var transaction in transactionsWithoutStatus)
+        {
+            var code = transaction.Status.ToString();
+            transaction.CustomStatusId = statuses.Find(s => s.IsSystem && string.Equals(s.Code, code, StringComparison.Ordinal))?.Id;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task EnsureDefaultTranslationsAsync(CancellationToken cancellationToken)

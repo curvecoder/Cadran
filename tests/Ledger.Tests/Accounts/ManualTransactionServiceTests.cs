@@ -144,6 +144,30 @@ public sealed class ManualTransactionServiceTests : IDisposable
         result.Transaction.Status.Should().Be(TransactionStatus.Pending);
     }
 
+    [Theory]
+    [InlineData(0, "Cleared")]
+    [InlineData(4, "Pending")]
+    public async Task CreateAsync_WhenUserHasSystemStatuses_LinksTheStatusMatchingTheDate(int daysFromToday, string expectedCode)
+    {
+        // Arrange
+        _context.TransactionStatuses.AddRange(
+            new TransactionCustomStatus { Id = Guid.NewGuid(), UserId = "test-user-id", Name = "Comptabilisée", Code = "Cleared", IsSystem = true },
+            new TransactionCustomStatus { Id = Guid.NewGuid(), UserId = "test-user-id", Name = "En attente", Code = "Pending", IsSystem = true });
+        await _context.SaveChangesAsync();
+        var date = DateTime.SpecifyKind(Now.Date, DateTimeKind.Unspecified).AddDays(daysFromToday);
+
+        // Act
+        var result = await _service.CreateAsync(Request(date: date));
+
+        // Assert
+        result.Transaction.Should().NotBeNull();
+        var code = await _context.TransactionStatuses
+            .Where(s => s.Id == result.Transaction.CustomStatusId)
+            .Select(s => s.Code)
+            .SingleOrDefaultAsync();
+        code.Should().Be(expectedCode);
+    }
+
     [Fact]
     public async Task CreateAsync_WhenNotesAreBlank_StoresNullNotes()
     {
