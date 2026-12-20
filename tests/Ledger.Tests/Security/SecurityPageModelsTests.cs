@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using Ledger.Features.Security.Models;
 using Ledger.Features.Security.Pages;
 using Ledger.Features.Security.Services;
+using Ledger.Tests.Fixtures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +34,7 @@ public class SecurityPageModelsTests
     public void OnGetLogin_WhenErrorMessageProvided_SetsReturnUrlAndAddsError()
     {
         var mockAuth = new Mock<IAuthService>();
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             ErrorMessage = "Erreur précédente"
@@ -50,7 +51,7 @@ public class SecurityPageModelsTests
     public async Task OnPostLoginAsync_WhenModelStateIsInvalid_ReturnsPage()
     {
         var mockAuth = new Mock<IAuthService>();
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext()
         };
@@ -68,7 +69,7 @@ public class SecurityPageModelsTests
         mockAuth.Setup(a => a.LoginUserAsync("test@Ledger.local", "Password123!", true))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
 
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Url = new Mock<IUrlHelper>().Object,
@@ -93,7 +94,7 @@ public class SecurityPageModelsTests
         mockAuth.Setup(a => a.LoginUserAsync("test@Ledger.local", "Password123!", false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.TwoFactorRequired);
 
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginModel.InputModel
@@ -113,11 +114,12 @@ public class SecurityPageModelsTests
     [Fact]
     public async Task OnPostLoginAsync_WhenUserIsLockedOut_ReturnsPageWithError()
     {
+        using var culture = new UiCultureScope("en");
         var mockAuth = new Mock<IAuthService>();
         mockAuth.Setup(a => a.LoginUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.LockedOut);
 
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginModel.InputModel { Email = "u@f.l", Password = "p" }
@@ -126,17 +128,18 @@ public class SecurityPageModelsTests
         var result = await model.OnPostAsync("/Accounts");
 
         result.Should().BeOfType<PageResult>();
-        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("verrouillé"));
+        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("temporarily locked"));
     }
 
     [Fact]
     public async Task OnPostLoginAsync_WhenCredentialsAreInvalid_ReturnsPageWithGenericError()
     {
+        using var culture = new UiCultureScope("en");
         var mockAuth = new Mock<IAuthService>();
         mockAuth.Setup(a => a.LoginUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Failed);
 
-        var model = new LoginModel(mockAuth.Object)
+        var model = new LoginModel(mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginModel.InputModel { Email = "u@f.l", Password = "bad" }
@@ -145,7 +148,7 @@ public class SecurityPageModelsTests
         var result = await model.OnPostAsync("/Accounts");
 
         result.Should().BeOfType<PageResult>();
-        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("invalides"));
+        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("Invalid credentials"));
     }
 
     #endregion
@@ -290,7 +293,7 @@ public class SecurityPageModelsTests
         mockSignIn.Setup(s => s.GetTwoFactorAuthenticationUserAsync())
             .ReturnsAsync((ApplicationUser?)null);
 
-        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object);
+        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object, AppLocales.Localizer);
 
         var result = await model.OnGetAsync(rememberMe: true, returnUrl: "/Accounts");
 
@@ -305,7 +308,7 @@ public class SecurityPageModelsTests
         mockSignIn.Setup(s => s.GetTwoFactorAuthenticationUserAsync())
             .ReturnsAsync(new ApplicationUser { UserName = "2fa-user" });
 
-        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object);
+        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object, AppLocales.Localizer);
 
         var result = await model.OnGetAsync(rememberMe: true, returnUrl: "/Accounts");
 
@@ -323,7 +326,7 @@ public class SecurityPageModelsTests
         mockAuth.Setup(a => a.TwoFactorAuthenticatorSignInAsync("123456", false, true))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
 
-        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object)
+        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginWith2faModel.InputModel
@@ -341,13 +344,14 @@ public class SecurityPageModelsTests
     [Fact]
     public async Task OnPost2faAsync_WhenUserLockedOut_ReturnsPageWithError()
     {
+        using var culture = new UiCultureScope("en");
         var (mockSignIn, mockAuth) = CreateAuthMocks();
         mockSignIn.Setup(s => s.GetTwoFactorAuthenticationUserAsync())
             .ReturnsAsync(new ApplicationUser { UserName = "2fa-user" });
         mockAuth.Setup(a => a.TwoFactorAuthenticatorSignInAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.LockedOut);
 
-        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object)
+        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginWith2faModel.InputModel { TwoFactorCode = "000000" }
@@ -356,19 +360,20 @@ public class SecurityPageModelsTests
         var result = await model.OnPostAsync(false, "/Accounts");
 
         result.Should().BeOfType<PageResult>();
-        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("verrouillé"));
+        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("temporarily locked"));
     }
 
     [Fact]
     public async Task OnPost2faAsync_WhenCodeIsInvalid_ReturnsPageWithError()
     {
+        using var culture = new UiCultureScope("en");
         var (mockSignIn, mockAuth) = CreateAuthMocks();
         mockSignIn.Setup(s => s.GetTwoFactorAuthenticationUserAsync())
             .ReturnsAsync(new ApplicationUser { UserName = "2fa-user" });
         mockAuth.Setup(a => a.TwoFactorAuthenticatorSignInAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Failed);
 
-        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object)
+        var model = new LoginWith2faModel(mockSignIn.Object, mockAuth.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new LoginWith2faModel.InputModel { TwoFactorCode = "999999" }
@@ -377,7 +382,7 @@ public class SecurityPageModelsTests
         var result = await model.OnPostAsync(false, "/Accounts");
 
         result.Should().BeOfType<PageResult>();
-        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("invalide"));
+        model.ModelState[string.Empty]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("Invalid authentication code"));
     }
 
     #endregion
@@ -394,7 +399,7 @@ public class SecurityPageModelsTests
             .ReturnsAsync((ApplicationUser?)null);
 
         var authService = new Mock<IAuthService>();
-        var model = new EnableMfaModel(userManager.Object, authService.Object);
+        var model = new EnableMfaModel(userManager.Object, authService.Object, AppLocales.Localizer);
 
         var result = await model.OnGetAsync();
 
@@ -415,7 +420,7 @@ public class SecurityPageModelsTests
         authService.Setup(a => a.GenerateMfaSetupAsync(user))
             .ReturnsAsync(new MfaSetupDto("KEY123", "otpauth://...", "data:image/png;base64,..."));
 
-        var model = new EnableMfaModel(userManager.Object, authService.Object);
+        var model = new EnableMfaModel(userManager.Object, authService.Object, AppLocales.Localizer);
 
         var result = await model.OnGetAsync();
 
@@ -441,7 +446,7 @@ public class SecurityPageModelsTests
         var tempDataProvider = new Mock<ITempDataProvider>();
         var tempData = new TempDataDictionary(httpContext, tempDataProvider.Object);
 
-        var model = new EnableMfaModel(userManager.Object, authService.Object)
+        var model = new EnableMfaModel(userManager.Object, authService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             TempData = tempData,
@@ -459,6 +464,7 @@ public class SecurityPageModelsTests
     [Fact]
     public async Task OnPostEnableMfaAsync_WhenCodeIsInvalid_AddsModelError()
     {
+        using var culture = new UiCultureScope("en");
         var user = new ApplicationUser { Id = "test-uid", UserName = "mfa-user" };
         var userStore = new Mock<IUserStore<ApplicationUser>>();
         var userManager = new Mock<UserManager<ApplicationUser>>(
@@ -470,7 +476,7 @@ public class SecurityPageModelsTests
         authService.Setup(a => a.GenerateMfaSetupAsync(user))
             .ReturnsAsync(new MfaSetupDto("KEY", "URI", "QR"));
 
-        var model = new EnableMfaModel(userManager.Object, authService.Object)
+        var model = new EnableMfaModel(userManager.Object, authService.Object, AppLocales.Localizer)
         {
             PageContext = CreatePageContext(),
             Input = new EnableMfaModel.InputModel { Code = "000000" }
@@ -479,7 +485,7 @@ public class SecurityPageModelsTests
         var result = await model.OnPostAsync();
 
         result.Should().BeOfType<PageResult>();
-        model.ModelState["Input.Code"]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("incorrect"));
+        model.ModelState["Input.Code"]!.Errors.Should().Contain(e => e.ErrorMessage.Contains("Incorrect verification code"));
     }
 
     #endregion

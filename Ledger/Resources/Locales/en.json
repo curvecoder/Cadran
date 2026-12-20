@@ -807,7 +807,7 @@
     "MfaLoginSubtitle": "Open your authenticator app (Google Authenticator, Bitwarden, etc.) and enter the temporary code.",
     "TwoFactorCode": "Authenticator Code (TOTP)",
     "TwoFactorCodeRequired": "The 6-digit code is required.",
-    "TwoFactorCodeLength": "Code must be {1} characters.",
+    "TwoFactorCodeLength": "The code must be between {2} and {1} characters.",
     "RememberMachine": "Remember this device",
     "ValidateCode": "Verify code",
     "BackToLogin": "Back to login",
@@ -822,7 +822,15 @@
     "EnableMfaButton": "Enable 2FA",
     "AccountStatus": "Current account status:",
     "MfaEnabledBadge": "2FA Enabled",
-    "MfaDisabledBadge": "2FA Disabled"
+    "MfaDisabledBadge": "2FA Disabled",
+    "InvalidCredentials": "Invalid credentials. Check your email and password.",
+    "AccountLockedOut": "Account temporarily locked after several failed attempts.",
+    "AccountLocked": "Account temporarily locked.",
+    "TwoFactorCodeInvalid": "Invalid authentication code.",
+    "ConfirmationCodeRequired": "The confirmation code is required.",
+    "ConfirmationCodeInvalid": "Incorrect verification code. Make sure your phone's clock is synchronized.",
+    "UserNotFound": "User not found.",
+    "MfaEnabledSuccess": "Two-factor authentication (MFA) is enabled."
   },
   "Merchants": {
     "Title": "Merchants / Payees",
@@ -892,7 +900,23 @@
     "UnlockSubtitle": "This database is encrypted. Please enter your master passphrase to unlock Cadran.",
     "MasterPassphraseLabel": "Master decryption passphrase",
     "UnlockButton": "Unlock database",
-    "PortableHint": "Self-contained 100% portable database protected by SQLCipher."
+    "PortableHint": "Self-contained 100% portable database protected by SQLCipher.",
+    "PassphraseRequired": "Enter the decryption passphrase.",
+    "PassphraseIncorrect": "Incorrect passphrase. The database cannot be decrypted.",
+    "PassphraseTooShort": "The passphrase must be at least 8 characters long.",
+    "PassphraseMismatch": "The passphrase confirmation does not match.",
+    "NewPassphraseTooShort": "The new passphrase must be at least 8 characters long.",
+    "NewPassphraseMismatch": "The new passphrase confirmation does not match.",
+    "CurrentPassphraseRequired": "Enter your current passphrase.",
+    "CurrentPassphraseRequiredToDecrypt": "Enter your current passphrase to confirm the decryption.",
+    "EncryptSuccess": "Database encryption (SQLCipher AES-256) is enabled.",
+    "EncryptFailed": "Encryption could not be enabled.",
+    "RekeySuccess": "The database encryption passphrase has been updated.",
+    "RekeyFailed": "The passphrase could not be changed.",
+    "RememberEnabled": "The key is now remembered on this device.",
+    "RememberRevoked": "The key is no longer remembered on this device. The passphrase will be requested at the next start.",
+    "DecryptSuccess": "Database encryption has been removed. The SQLite file is now stored as unencrypted plain text.",
+    "DecryptFailed": "Encryption could not be removed."
   },
   "AccountTypes": {
     "Title": "Bank Account Types",

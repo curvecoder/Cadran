@@ -52,6 +52,35 @@ public sealed class LoginPageTests(AppWebTestFixture webFixture, PlaywrightFixtu
     }
 
     [Fact]
+    public async Task LoginPage_WhenSubmittedEmptyInEnglish_DisplaysValidationErrorsInEnglish()
+    {
+        // Arrange
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FSecurity%2FLogin");
+        var loginPage = new LoginPage(Page);
+
+        // Act
+        await loginPage.SubmitAsync();
+
+        // Assert
+        (await loginPage.GetEmailValidationErrorAsync()).Should().Be("Email address is required.");
+        (await loginPage.GetPasswordValidationErrorAsync()).Should().Be("Password is required.");
+    }
+
+    [Fact]
+    public async Task LoginPage_WhenSubmittedInvalidCredentialsInEnglish_DisplaysErrorMessageInEnglish()
+    {
+        // Arrange
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FSecurity%2FLogin");
+        var loginPage = new LoginPage(Page);
+
+        // Act
+        await loginPage.LoginAsync("inconnu@Ledger.local", "MotDePasseInvalide123");
+
+        // Assert
+        (await loginPage.GetValidationSummaryTextAsync()).Should().Contain("Invalid credentials. Check your email and password.");
+    }
+
+    [Fact]
     public async Task LoginPage_WhenCreateAccountClicked_NavigatesToRegisterPage()
     {
         var loginPage = new LoginPage(Page);

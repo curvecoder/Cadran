@@ -242,7 +242,11 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Security/LoginWith2fa");
     options.Conventions.AllowAnonymousToPage("/Security/UnlockDatabase");
     options.Conventions.AllowAnonymousToPage("/Index");
-});
+})
+// Les ErrorMessage des attributs de validation sont des clés des fichiers de langue : le même localiseur que les vues
+// les traduit, côté serveur comme dans les attributs data-val-* lus par la validation du navigateur.
+.AddDataAnnotationsLocalization(options =>
+    options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create("global", ""));
 
 builder.Services.Configure<RazorViewEngineOptions>(options =>
 {

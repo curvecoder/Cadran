@@ -807,7 +807,7 @@
     "MfaLoginSubtitle": "Ouvrez votre application d'authentification (Google Authenticator, Bitwarden, etc.) et saisissez le code temporaire.",
     "TwoFactorCode": "Code Authenticator (TOTP)",
     "TwoFactorCodeRequired": "Le code à 6 chiffres est obligatoire.",
-    "TwoFactorCodeLength": "Le code doit comporter {1} caractères.",
+    "TwoFactorCodeLength": "Le code doit comporter entre {2} et {1} caractères.",
     "RememberMachine": "Mémoriser cet appareil",
     "ValidateCode": "Valider le code",
     "BackToLogin": "Revenir à la connexion",
@@ -822,7 +822,15 @@
     "EnableMfaButton": "Activer le MFA",
     "AccountStatus": "Statut actuel du compte :",
     "MfaEnabledBadge": "MFA Activé",
-    "MfaDisabledBadge": "MFA Désactivé"
+    "MfaDisabledBadge": "MFA Désactivé",
+    "InvalidCredentials": "Identifiants invalides. Vérifiez votre email et mot de passe.",
+    "AccountLockedOut": "Compte temporairement verrouillé suite à plusieurs tentatives infructueuses.",
+    "AccountLocked": "Compte temporairement verrouillé.",
+    "TwoFactorCodeInvalid": "Code d'authentification invalide.",
+    "ConfirmationCodeRequired": "Le code de confirmation est obligatoire.",
+    "ConfirmationCodeInvalid": "Code de validation incorrect. Assurez-vous que l'heure de votre téléphone est synchronisée.",
+    "UserNotFound": "Utilisateur introuvable.",
+    "MfaEnabledSuccess": "L'authentification à deux facteurs (MFA) est activée."
   },
   "Merchants": {
     "Title": "Marchands / Tiers",
@@ -892,7 +900,23 @@
     "UnlockSubtitle": "Cette base de données est chiffrée. Veuillez saisir votre phrase de passe maître pour déverrouiller Cadran.",
     "MasterPassphraseLabel": "Phrase de passe maître de déchiffrement",
     "UnlockButton": "Déverrouiller la base",
-    "PortableHint": "Base de données autonome 100% portable protégée par SQLCipher."
+    "PortableHint": "Base de données autonome 100% portable protégée par SQLCipher.",
+    "PassphraseRequired": "Veuillez saisir la phrase de passe de déchiffrement.",
+    "PassphraseIncorrect": "Phrase de passe incorrecte. Impossible de déchiffrer la base de données.",
+    "PassphraseTooShort": "La phrase de passe doit comporter au moins 8 caractères.",
+    "PassphraseMismatch": "La confirmation de la phrase de passe ne correspond pas.",
+    "NewPassphraseTooShort": "La nouvelle phrase de passe doit comporter au moins 8 caractères.",
+    "NewPassphraseMismatch": "La confirmation de la nouvelle phrase de passe ne correspond pas.",
+    "CurrentPassphraseRequired": "Veuillez saisir votre phrase de passe actuelle.",
+    "CurrentPassphraseRequiredToDecrypt": "Veuillez saisir votre phrase de passe actuelle pour confirmer le déchiffrement.",
+    "EncryptSuccess": "Le chiffrement de la base de données (SQLCipher AES-256) est activé.",
+    "EncryptFailed": "Échec de l'activation du chiffrement.",
+    "RekeySuccess": "La phrase de passe de chiffrement de la base a été mise à jour.",
+    "RekeyFailed": "Échec de la modification de la phrase de passe.",
+    "RememberEnabled": "La mémorisation automatique de la clé sur cet appareil est activée.",
+    "RememberRevoked": "La mémorisation sur cet appareil a été révoquée. La phrase de passe sera demandée au prochain lancement.",
+    "DecryptSuccess": "Le chiffrement de la base a été retiré. Le fichier SQLite est désormais en texte brut non chiffré.",
+    "DecryptFailed": "Échec du retrait du chiffrement."
   },
   "AccountTypes": {
     "Title": "Types de comptes bancaires",

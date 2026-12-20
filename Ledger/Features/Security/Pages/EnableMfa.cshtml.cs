@@ -5,13 +5,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Security.Pages;
 
 [Authorize]
 public class EnableMfaModel(
     UserManager<ApplicationUser> userManager,
-    IAuthService authService) : PageModel
+    IAuthService authService,
+    IStringLocalizer localizer) : PageModel
 {
     public string SharedKey { get; set; } = string.Empty;
     public string AuthenticatorUri { get; set; } = string.Empty;
@@ -24,10 +26,10 @@ public class EnableMfaModel(
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Le code de confirmation est obligatoire.")]
-        [StringLength(7, ErrorMessage = "Le code doit comporter {1} caractères.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Auth.ConfirmationCodeRequired")]
+        [StringLength(7, ErrorMessage = "Auth.TwoFactorCodeLength", MinimumLength = 6)]
         [DataType(DataType.Text)]
-        [Display(Name = "Code à 6 chiffres affiché par l'application")]
+        [Display(Name = "Auth.TwoFactorCode")]
         public string Code { get; set; } = string.Empty;
     }
 
@@ -36,7 +38,7 @@ public class EnableMfaModel(
         var user = await userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound("Utilisateur introuvable.");
+            return NotFound(localizer["Auth.UserNotFound"].Value);
         }
 
         Is2faEnabled = await userManager.GetTwoFactorEnabledAsync(user);
@@ -54,7 +56,7 @@ public class EnableMfaModel(
         var user = await userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound("Utilisateur introuvable.");
+            return NotFound(localizer["Auth.UserNotFound"].Value);
         }
 
         if (!ModelState.IsValid)
@@ -69,7 +71,7 @@ public class EnableMfaModel(
         var succeeded = await authService.VerifyAndEnableMfaAsync(user, Input.Code, cancellationToken);
         if (!succeeded)
         {
-            ModelState.AddModelError("Input.Code", "Code de validation incorrect. Assurez-vous que l'heure de votre téléphone est synchronisée.");
+            ModelState.AddModelError("Input.Code", localizer["Auth.ConfirmationCodeInvalid"].Value);
             var setup = await authService.GenerateMfaSetupAsync(user, cancellationToken);
             SharedKey = setup.SharedKey;
             AuthenticatorUri = setup.AuthenticatorUri;
@@ -80,7 +82,7 @@ public class EnableMfaModel(
         RecoveryCodes = await authService.GenerateRecoveryCodesAsync(user, cancellationToken);
         Is2faEnabled = true;
 
-        TempData["SuccessMessage"] = "L'authentification à deux facteurs (MFA) a été activée avec succès !";
+        TempData["SuccessMessage"] = localizer["Auth.MfaEnabledSuccess"].Value;
         return Page();
     }
 }

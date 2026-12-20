@@ -16,24 +16,24 @@ public class RegisterModel(IAuthService authService) : PageModel
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Le nom complet est obligatoire.")]
-        [Display(Name = "Nom complet")]
+        [Required(ErrorMessage = "Auth.FullNameRequired")]
+        [Display(Name = "Auth.FullName")]
         public string FullName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "L'adresse email est requise.")]
-        [EmailAddress(ErrorMessage = "Format d'email invalide.")]
-        [Display(Name = "Adresse Email")]
+        [Required(ErrorMessage = "Auth.EmailRequired")]
+        [EmailAddress(ErrorMessage = "Auth.EmailInvalid")]
+        [Display(Name = "Auth.Email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Le mot de passe est obligatoire.")]
-        [StringLength(100, ErrorMessage = "Le mot de passe doit comporter au moins {2} caractères.", MinimumLength = 8)]
+        [Required(ErrorMessage = "Auth.PasswordRequired")]
+        [StringLength(100, ErrorMessage = "Auth.PasswordMinLength", MinimumLength = 8)]
         [DataType(DataType.Password)]
-        [Display(Name = "Mot de passe")]
+        [Display(Name = "Auth.Password")]
         public string Password { get; set; } = string.Empty;
 
         [DataType(DataType.Password)]
-        [Display(Name = "Confirmer le mot de passe")]
-        [Compare("Password", ErrorMessage = "Les deux mots de passe ne correspondent pas.")]
+        [Display(Name = "Auth.ConfirmPassword")]
+        [Compare("Password", ErrorMessage = "Auth.PasswordMismatch")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 

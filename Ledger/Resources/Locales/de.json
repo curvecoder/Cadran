@@ -807,7 +807,7 @@
     "MfaLoginSubtitle": "Öffnen Sie Ihre Authentifizierungs-App (Google Authenticator, Bitwarden usw.) und geben Sie den temporären Code ein.",
     "TwoFactorCode": "Authentifizierungscode (TOTP)",
     "TwoFactorCodeRequired": "Der 6-stellige Code ist erforderlich.",
-    "TwoFactorCodeLength": "Der Code muss {1} Zeichen lang sein.",
+    "TwoFactorCodeLength": "Der Code muss zwischen {2} und {1} Zeichen lang sein.",
     "RememberMachine": "Dieses Gerät merken",
     "ValidateCode": "Code überprüfen",
     "BackToLogin": "Zurück zur Anmeldung",
@@ -822,7 +822,15 @@
     "EnableMfaButton": "2FA aktivieren",
     "AccountStatus": "Aktueller Kontostatus:",
     "MfaEnabledBadge": "2FA Aktiviert",
-    "MfaDisabledBadge": "2FA Deaktiviert"
+    "MfaDisabledBadge": "2FA Deaktiviert",
+    "InvalidCredentials": "Ungültige Anmeldedaten. Überprüfen Sie Ihre E-Mail-Adresse und Ihr Passwort.",
+    "AccountLockedOut": "Konto nach mehreren fehlgeschlagenen Versuchen vorübergehend gesperrt.",
+    "AccountLocked": "Konto vorübergehend gesperrt.",
+    "TwoFactorCodeInvalid": "Ungültiger Authentifizierungscode.",
+    "ConfirmationCodeRequired": "Der Bestätigungscode ist erforderlich.",
+    "ConfirmationCodeInvalid": "Falscher Bestätigungscode. Stellen Sie sicher, dass die Uhrzeit Ihres Telefons synchronisiert ist.",
+    "UserNotFound": "Benutzer nicht gefunden.",
+    "MfaEnabledSuccess": "Die Zwei-Faktor-Authentifizierung (MFA) ist aktiviert."
   },
   "Merchants": {
     "Title": "Händler / Zahlungsempfänger",
@@ -892,7 +900,23 @@
     "UnlockSubtitle": "Diese Datenbank ist verschlüsselt. Bitte geben Sie Ihre Master-Passphrase ein, um Cadran zu entsperren.",
     "MasterPassphraseLabel": "Master-Entschlüsselungspassphrase",
     "UnlockButton": "Datenbank entsperren",
-    "PortableHint": "Autonome, 100% portable Datenbank, geschützt durch SQLCipher."
+    "PortableHint": "Autonome, 100% portable Datenbank, geschützt durch SQLCipher.",
+    "PassphraseRequired": "Geben Sie die Passphrase zur Entschlüsselung ein.",
+    "PassphraseIncorrect": "Falsche Passphrase. Die Datenbank kann nicht entschlüsselt werden.",
+    "PassphraseTooShort": "Die Passphrase muss mindestens 8 Zeichen lang sein.",
+    "PassphraseMismatch": "Die Bestätigung der Passphrase stimmt nicht überein.",
+    "NewPassphraseTooShort": "Die neue Passphrase muss mindestens 8 Zeichen lang sein.",
+    "NewPassphraseMismatch": "Die Bestätigung der neuen Passphrase stimmt nicht überein.",
+    "CurrentPassphraseRequired": "Geben Sie Ihre aktuelle Passphrase ein.",
+    "CurrentPassphraseRequiredToDecrypt": "Geben Sie Ihre aktuelle Passphrase ein, um die Entschlüsselung zu bestätigen.",
+    "EncryptSuccess": "Die Datenbankverschlüsselung (SQLCipher AES-256) ist aktiviert.",
+    "EncryptFailed": "Die Verschlüsselung konnte nicht aktiviert werden.",
+    "RekeySuccess": "Die Verschlüsselungs-Passphrase der Datenbank wurde aktualisiert.",
+    "RekeyFailed": "Die Passphrase konnte nicht geändert werden.",
+    "RememberEnabled": "Der Schlüssel wird jetzt auf diesem Gerät gespeichert.",
+    "RememberRevoked": "Der Schlüssel wird auf diesem Gerät nicht mehr gespeichert. Die Passphrase wird beim nächsten Start abgefragt.",
+    "DecryptSuccess": "Die Datenbankverschlüsselung wurde entfernt. Die SQLite-Datei liegt jetzt unverschlüsselt im Klartext vor.",
+    "DecryptFailed": "Die Verschlüsselung konnte nicht entfernt werden."
   },
   "AccountTypes": {
     "Title": "Bankkontotypen",

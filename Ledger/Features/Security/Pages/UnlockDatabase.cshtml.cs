@@ -3,6 +3,7 @@ using Ledger.Features.Security.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Security.Pages;
 
@@ -10,10 +11,10 @@ namespace Ledger.Features.Security.Pages;
 /// Page de déverrouillage de la base de données chiffrée par SQLCipher.
 /// </summary>
 [AllowAnonymous]
-public class UnlockDatabaseModel(IDatabaseEncryptionService encryptionService) : PageModel
+public class UnlockDatabaseModel(IDatabaseEncryptionService encryptionService, IStringLocalizer localizer) : PageModel
 {
     [BindProperty]
-    [Required(ErrorMessage = "Veuillez saisir la phrase de passe de déchiffrement.")]
+    [Required(ErrorMessage = "DbEnc.PassphraseRequired")]
     [DataType(DataType.Password)]
     public string Passphrase { get; set; } = string.Empty;
 
@@ -39,14 +40,14 @@ public class UnlockDatabaseModel(IDatabaseEncryptionService encryptionService) :
     {
         if (string.IsNullOrWhiteSpace(Passphrase))
         {
-            ErrorMessage = "Veuillez saisir la phrase de passe de déchiffrement.";
+            ErrorMessage = localizer["DbEnc.PassphraseRequired"].Value;
             return Page();
         }
 
         var success = await encryptionService.UnlockDatabaseAsync(Passphrase, RememberOnDevice);
         if (!success)
         {
-            ErrorMessage = "Phrase de passe incorrecte. Impossible de déchiffrer la base de données.";
+            ErrorMessage = localizer["DbEnc.PassphraseIncorrect"].Value;
             return Page();
         }
 

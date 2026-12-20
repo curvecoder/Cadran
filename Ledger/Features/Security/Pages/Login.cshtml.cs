@@ -3,11 +3,12 @@ using Ledger.Features.Security.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Security.Pages;
 
 [AllowAnonymous]
-public class LoginModel(IAuthService authService) : PageModel
+public class LoginModel(IAuthService authService, IStringLocalizer localizer) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -19,17 +20,17 @@ public class LoginModel(IAuthService authService) : PageModel
 
     public class InputModel
     {
-        [Required(ErrorMessage = "L'adresse email est requise.")]
-        [EmailAddress(ErrorMessage = "Format d'email invalide.")]
-        [Display(Name = "Adresse Email")]
+        [Required(ErrorMessage = "Auth.EmailRequired")]
+        [EmailAddress(ErrorMessage = "Auth.EmailInvalid")]
+        [Display(Name = "Auth.Email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Le mot de passe est obligatoire.")]
+        [Required(ErrorMessage = "Auth.PasswordRequired")]
         [DataType(DataType.Password)]
-        [Display(Name = "Mot de passe")]
+        [Display(Name = "Auth.Password")]
         public string Password { get; set; } = string.Empty;
 
-        [Display(Name = "Se souvenir de moi")]
+        [Display(Name = "Auth.RememberMe")]
         public bool RememberMe { get; set; }
     }
 
@@ -66,11 +67,11 @@ public class LoginModel(IAuthService authService) : PageModel
 
         if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "Compte temporairement verrouillé suite à plusieurs tentatives infructueuses.");
+            ModelState.AddModelError(string.Empty, localizer["Auth.AccountLockedOut"].Value);
             return Page();
         }
 
-        ModelState.AddModelError(string.Empty, "Identifiants invalides. Vérifiez votre email et mot de passe.");
+        ModelState.AddModelError(string.Empty, localizer["Auth.InvalidCredentials"].Value);
         return Page();
     }
 }

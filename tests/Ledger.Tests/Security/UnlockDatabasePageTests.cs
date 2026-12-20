@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Ledger.Features.Security.Pages;
 using Ledger.Features.Security.Services;
+using Ledger.Tests.Fixtures;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Moq;
@@ -16,7 +17,7 @@ public class UnlockDatabasePageTests
     public UnlockDatabasePageTests()
     {
         _mockService = new Mock<IDatabaseEncryptionService>();
-        _pageModel = new UnlockDatabaseModel(_mockService.Object);
+        _pageModel = new UnlockDatabaseModel(_mockService.Object, AppLocales.Localizer);
     }
 
     [Fact]
@@ -54,6 +55,7 @@ public class UnlockDatabasePageTests
     [Fact]
     public async Task OnPostAsync_WithInvalidPassphrase_ReturnsPageWithError()
     {
+        using var culture = new UiCultureScope("en");
         _pageModel.Passphrase = "WrongPassword123";
         _mockService.Setup(s => s.UnlockDatabaseAsync("WrongPassword123", true))
             .ReturnsAsync(false);
@@ -61,7 +63,7 @@ public class UnlockDatabasePageTests
         var result = await _pageModel.OnPostAsync();
 
         result.Should().BeOfType<PageResult>();
-        _pageModel.ErrorMessage.Should().Contain("Phrase de passe incorrecte");
+        _pageModel.ErrorMessage.Should().Contain("Incorrect passphrase");
     }
 
     [Fact]
@@ -86,7 +88,7 @@ public class DatabaseEncryptionPageTests
     public DatabaseEncryptionPageTests()
     {
         _mockService = new Mock<IDatabaseEncryptionService>();
-        _pageModel = new DatabaseEncryptionModel(_mockService.Object);
+        _pageModel = new DatabaseEncryptionModel(_mockService.Object, AppLocales.Localizer);
     }
 
     [Fact]
@@ -105,6 +107,7 @@ public class DatabaseEncryptionPageTests
     [Fact]
     public async Task OnPostEncryptAsync_WithMismatchConfirmation_SetsError()
     {
+        using var culture = new UiCultureScope("en");
         _pageModel.EncryptInput = new DatabaseEncryptionModel.EncryptInputModel
         {
             NewPassphrase = "Password123456",
@@ -114,7 +117,7 @@ public class DatabaseEncryptionPageTests
         var result = await _pageModel.OnPostEncryptAsync();
 
         result.Should().BeOfType<RedirectToPageResult>();
-        _pageModel.ErrorMessage.Should().Contain("confirmation");
+        _pageModel.ErrorMessage.Should().Be("The passphrase confirmation does not match.");
     }
 
     [Fact]

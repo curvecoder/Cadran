@@ -3,6 +3,7 @@ using Ledger.Features.Security.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Security.Pages;
 
@@ -11,7 +12,7 @@ namespace Ledger.Features.Security.Pages;
 /// Accessible uniquement aux utilisateurs authentifiés.
 /// </summary>
 [Authorize]
-public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionService) : PageModel
+public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionService, IStringLocalizer localizer) : PageModel
 {
     public bool IsEncrypted { get; private set; }
     public bool IsRememberOnDevice { get; private set; }
@@ -42,24 +43,24 @@ public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionServic
     {
         if (string.IsNullOrWhiteSpace(EncryptInput.NewPassphrase) || EncryptInput.NewPassphrase.Length < 8)
         {
-            ErrorMessage = "La phrase de passe doit comporter au moins 8 caractères.";
+            ErrorMessage = localizer["DbEnc.PassphraseTooShort"].Value;
             return RedirectToPage();
         }
 
         if (!string.Equals(EncryptInput.NewPassphrase, EncryptInput.ConfirmPassphrase, StringComparison.Ordinal))
         {
-            ErrorMessage = "La confirmation de la phrase de passe ne correspond pas.";
+            ErrorMessage = localizer["DbEnc.PassphraseMismatch"].Value;
             return RedirectToPage();
         }
 
         var (success, error) = await encryptionService.EncryptDatabaseAsync(EncryptInput.NewPassphrase, EncryptInput.RememberOnDevice);
         if (success)
         {
-            StatusMessage = "Le chiffrement global de la base de données (SQLCipher AES-256) a été activé avec succès !";
+            StatusMessage = localizer["DbEnc.EncryptSuccess"].Value;
         }
         else
         {
-            ErrorMessage = error ?? "Échec de l'activation du chiffrement.";
+            ErrorMessage = error ?? localizer["DbEnc.EncryptFailed"].Value;
         }
 
         return RedirectToPage();
@@ -69,19 +70,19 @@ public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionServic
     {
         if (string.IsNullOrWhiteSpace(ChangePassphraseInput.CurrentPassphrase))
         {
-            ErrorMessage = "Veuillez saisir votre phrase de passe actuelle.";
+            ErrorMessage = localizer["DbEnc.CurrentPassphraseRequired"].Value;
             return RedirectToPage();
         }
 
         if (string.IsNullOrWhiteSpace(ChangePassphraseInput.NewPassphrase) || ChangePassphraseInput.NewPassphrase.Length < 8)
         {
-            ErrorMessage = "La nouvelle phrase de passe doit comporter au moins 8 caractères.";
+            ErrorMessage = localizer["DbEnc.NewPassphraseTooShort"].Value;
             return RedirectToPage();
         }
 
         if (!string.Equals(ChangePassphraseInput.NewPassphrase, ChangePassphraseInput.ConfirmPassphrase, StringComparison.Ordinal))
         {
-            ErrorMessage = "La confirmation de la nouvelle phrase de passe ne correspond pas.";
+            ErrorMessage = localizer["DbEnc.NewPassphraseMismatch"].Value;
             return RedirectToPage();
         }
 
@@ -92,11 +93,11 @@ public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionServic
 
         if (success)
         {
-            StatusMessage = "La phrase de passe de chiffrement de la base a été mise à jour avec succès (rekey effectué).";
+            StatusMessage = localizer["DbEnc.RekeySuccess"].Value;
         }
         else
         {
-            ErrorMessage = error ?? "Échec de la modification de la phrase de passe.";
+            ErrorMessage = error ?? localizer["DbEnc.RekeyFailed"].Value;
         }
 
         return RedirectToPage();
@@ -106,8 +107,8 @@ public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionServic
     {
         await encryptionService.SetRememberOnDeviceAsync(remember);
         StatusMessage = remember
-            ? "La mémorisation automatique de la clé sur cet appareil est désormais activée."
-            : "La mémorisation sur cet appareil a été révoquée. La phrase de passe sera demandée au prochain lancement.";
+            ? localizer["DbEnc.RememberEnabled"].Value
+            : localizer["DbEnc.RememberRevoked"].Value;
 
         return RedirectToPage();
     }
@@ -116,18 +117,18 @@ public class DatabaseEncryptionModel(IDatabaseEncryptionService encryptionServic
     {
         if (string.IsNullOrWhiteSpace(DecryptInput.CurrentPassphrase))
         {
-            ErrorMessage = "Veuillez saisir votre phrase de passe actuelle pour confirmer le déchiffrement.";
+            ErrorMessage = localizer["DbEnc.CurrentPassphraseRequiredToDecrypt"].Value;
             return RedirectToPage();
         }
 
         var (success, error) = await encryptionService.DecryptDatabaseToPlainAsync(DecryptInput.CurrentPassphrase);
         if (success)
         {
-            StatusMessage = "Le chiffrement de la base a été retiré. Le fichier SQLite est désormais en texte brut non chiffré.";
+            StatusMessage = localizer["DbEnc.DecryptSuccess"].Value;
         }
         else
         {
-            ErrorMessage = error ?? "Échec du retrait du chiffrement.";
+            ErrorMessage = error ?? localizer["DbEnc.DecryptFailed"].Value;
         }
 
         return RedirectToPage();

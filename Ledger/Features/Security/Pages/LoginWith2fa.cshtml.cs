@@ -5,13 +5,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Security.Pages;
 
 [AllowAnonymous]
 public class LoginWith2faModel(
     SignInManager<ApplicationUser> signInManager,
-    IAuthService authService) : PageModel
+    IAuthService authService,
+    IStringLocalizer localizer) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -21,13 +23,13 @@ public class LoginWith2faModel(
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Le code à 6 chiffres est obligatoire.")]
-        [StringLength(7, ErrorMessage = "Le code doit comporter {1} caractères.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Auth.TwoFactorCodeRequired")]
+        [StringLength(7, ErrorMessage = "Auth.TwoFactorCodeLength", MinimumLength = 6)]
         [DataType(DataType.Text)]
-        [Display(Name = "Code Authenticator (TOTP)")]
+        [Display(Name = "Auth.TwoFactorCode")]
         public string TwoFactorCode { get; set; } = string.Empty;
 
-        [Display(Name = "Mémoriser cet appareil")]
+        [Display(Name = "Auth.RememberMachine")]
         public bool RememberMachine { get; set; }
     }
 
@@ -74,11 +76,11 @@ public class LoginWith2faModel(
 
         if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "Compte temporairement verrouillé.");
+            ModelState.AddModelError(string.Empty, localizer["Auth.AccountLocked"].Value);
             return Page();
         }
 
-        ModelState.AddModelError(string.Empty, "Code d'authentification invalide.");
+        ModelState.AddModelError(string.Empty, localizer["Auth.TwoFactorCodeInvalid"].Value);
         return Page();
     }
 }
