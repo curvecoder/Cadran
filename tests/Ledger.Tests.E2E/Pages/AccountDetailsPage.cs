@@ -27,6 +27,9 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public ILocator QuickRuleNameInput => Page.GetByLabel("Nom de la règle");
 
+    /// <summary>Message de la modale de règle rapide sur les règles qui couvrent déjà l'opération.</summary>
+    public ILocator QuickRuleExistingRules => Page.GetByTestId("quick-rule-existing");
+
     public ILocator QuickRecurringNameInput => Page.GetByLabel("Nom usuel ou descriptif");
 
     public ILocator StatusButton(Guid transactionId) => Page.GetByTestId($"status-open-{transactionId}");
@@ -80,7 +83,7 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     public Task OpenRowActionsAsync(Guid transactionId) => RowActionsButton(transactionId).ClickAsync();
 
     public ILocator RowActionsButton(Guid transactionId) =>
-        Page.GetByTestId($"row-actions-{transactionId}").GetByRole(AriaRole.Button, new() { Name = "Actions de l'opération" });
+        Page.GetByTestId($"row-actions-toggle-{transactionId}");
 
     /// <summary>Supprime l'opération par le menu « ⋯ » en acceptant la confirmation, puis attend le rechargement de la page.</summary>
     public async Task DeleteOperationAsync(Guid transactionId)

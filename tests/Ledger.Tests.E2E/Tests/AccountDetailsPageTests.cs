@@ -55,6 +55,24 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task QuickRule_WhenInterfaceIsInEnglishAndNoRuleMatches_SaysSoInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "LIBRAIRIE SANS REGLE E2E");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.OpenQuickRuleAsync(ids[0]);
+
+        // Assert
+        await Expect(page.QuickRuleExistingRules).ToHaveTextAsync("No rule currently categorizes this kind of operation.");
+    }
+
+    [Fact]
     public async Task QuickRule_WhenTransactionAlreadyMatchesRule_EditsThatRuleInsteadOfCreatingOne()
     {
         // Arrange

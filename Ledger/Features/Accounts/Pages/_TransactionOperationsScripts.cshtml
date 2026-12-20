@@ -99,8 +99,59 @@
         }
         var splitCategoriesHtmlStr = sbCatOptions.ToString();
     }
+    @{
+        // Textes affichés par transaction-operations.js : lus dans la section OperationsScript de la langue courante.
+        string[] operationsScriptTextKeys =
+        [
+            "Uncategorized",
+            "BudgetShiftedTo",
+            "BudgetActualDate",
+            "BudgetShiftedTitle",
+            "BudgetBadge",
+            "CreateMerchant",
+            "NoMerchantFound",
+            "StatusChangeError",
+            "StatusBulkError",
+            "NetworkError",
+            "NoKeyword",
+            "RawLabel",
+            "RuleNoneMatches",
+            "RuleOneMatchesTitle",
+            "RuleOneMatchesDetail",
+            "RuleManyMatchesTitle",
+            "RuleManyMatchesPriority",
+            "RuleNameRequired",
+            "RuleKeywordRequired",
+            "RuleCategoryRequired",
+            "Creating",
+            "Saving",
+            "Loading",
+            "RuleUpdated",
+            "RuleCreated",
+            "RuleRecategorized",
+            "RuleAppliedReload",
+            "RuleAppliedNone",
+            "RuleSaveError",
+            "RecurringNameRequired",
+            "RecurringPatternRequired",
+            "RecurringAmountRequired",
+            "RecurringUpdated",
+            "RecurringCreated",
+            "RecurringSaveError",
+            "OperationLoadError",
+            "SplitBalanced",
+            "SplitRemaining",
+            "SplitExceeded",
+            "SplitPartPositive",
+            "SplitSaveError",
+            "SplitUndoConfirm",
+            "SplitUndoError"
+        ];
+        var operationsScriptTexts = operationsScriptTextKeys.ToDictionary(key => key, key => Localizer["OperationsScript." + key].Value, StringComparer.Ordinal);
+    }
     <script>
         window.transactionOperationsConfig = {
+            scriptTexts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(operationsScriptTexts)),
             availableMerchants: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableMerchants.Select(m => new { id = m.Id.ToString(), name = m.Name, defaultCategoryId = m.DefaultCategoryId?.ToString() }))),
             splitCategoryOptionsHtml: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(splitCategoriesHtmlStr)),
             tableColumnsKey: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DefaultTableKey)),

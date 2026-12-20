@@ -488,8 +488,8 @@
                                         <div id="budget-badge-@t.Id">
                                             @if (t.BudgetDate.HasValue && (t.BudgetDate.Value.Year != t.Date.Year || t.BudgetDate.Value.Month != t.Date.Month))
                                             {
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="Comptabilisé sur le budget de @t.BudgetDate.Value.ToString("MMMM yyyy")">
-                                                    <i class="bi bi-calendar-event me-1"></i> Budget @t.BudgetDate.Value.ToString("MM/yyyy")
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="@Localizer["OperationsScript.BudgetShiftedTitle", t.BudgetDate.Value.ToString("MMMM yyyy")]">
+                                                    <i class="bi bi-calendar-event me-1"></i> @Localizer["OperationsScript.BudgetBadge", t.BudgetDate.Value.ToString("MM/yyyy")]
                                                 </span>
                                             }
                                         </div>
@@ -579,7 +579,7 @@
                                     </td>
                                     <td class="text-center" data-col-key="actions">
                                         <div class="dropdown" data-testid="row-actions-@t.Id">
-                                            <button type="button" class="btn btn-sm btn-link text-muted p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localizer["Transactions.RowActions"]" title="@Localizer["Transactions.RowActions"]"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                                            <button type="button" data-testid="row-actions-toggle-@t.Id" class="btn btn-sm btn-link text-muted p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localizer["Transactions.RowActions"]" title="@Localizer["Transactions.RowActions"]"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-1" style="font-size: 0.8rem; z-index: 1050;" data-row-actions-menu></ul>
                                         </div>
                                     </td>

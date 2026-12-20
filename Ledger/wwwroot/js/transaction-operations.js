@@ -36,7 +36,7 @@ function selectCategoryNode(catId, catName, icon, color) {
     if (catId) {
         preview.innerHTML = '<span class="badge rounded-pill border" style="background-color: ' + color + '20; color: ' + color + '; border-color: ' + color + '40 !important;"><i class="bi ' + icon + ' me-1"></i> ' + catName + '</span>';
     } else {
-        preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> Non catégorisé</span>';
+        preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> ' + escapeHtml(scriptText('Uncategorized')) + '</span>';
     }
 
     showCategoryAnomaly(selectedItem);
@@ -88,12 +88,12 @@ function updateModalBudgetDateBadge() {
         var bMonth = bInput.value.substring(0, 7);
         if (txMonth !== bMonth) {
             badge.className = 'badge bg-primary text-white';
-            badge.textContent = 'Décalé sur ' + bMonth;
+            badge.textContent = scriptText('BudgetShiftedTo', [bMonth]);
             return;
         }
     }
     badge.className = 'badge bg-secondary-subtle text-secondary';
-    badge.textContent = 'Date réelle';
+    badge.textContent = scriptText('BudgetActualDate');
 }
 
 var btnShift = document.getElementById('btnModalShiftNextMonth');
@@ -160,12 +160,12 @@ function renderMerchantList(filterTerm) {
     if (term && !exactMatch) {
         var safeTerm = filterTerm.trim().replace(/"/g, '&quot;');
         html = '<button type="button" class="dropdown-item text-primary fw-semibold py-1 bg-primary-subtle border-bottom mb-1" onclick="selectNewMerchant(\'' + safeTerm + '\')">'
-             + '<i class="bi bi-plus-circle me-1"></i> Créer « ' + filterTerm.trim() + ' »'
+             + '<i class="bi bi-plus-circle me-1"></i> ' + escapeHtml(scriptText('CreateMerchant', [filterTerm.trim()]))
              + '</button>' + html;
     }
 
     if (!html) {
-        html = '<div class="p-2 text-muted small text-center">Aucun tiers trouvé</div>';
+        html = '<div class="p-2 text-muted small text-center">' + escapeHtml(scriptText('NoMerchantFound')) + '</div>';
     }
 
     listEl.innerHTML = html;
@@ -347,7 +347,7 @@ function openCategoryModal(txId, currentCatId, label, amount, type, txDate, budg
     if (existingBadge && currentCatId) {
         preview.innerHTML = existingBadge.outerHTML;
     } else {
-        preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> Non catégorisé</span>';
+        preview.innerHTML = '<span class="badge bg-light text-muted border"><i class="bi bi-tag me-1"></i> ' + escapeHtml(scriptText('Uncategorized')) + '</span>';
     }
 
     showCategoryAnomaly(document.querySelector('#categoryTreeContainer .tree-selected'));
@@ -444,6 +444,15 @@ function readNames(value) {
         console.error(e);
         return [];
     }
+}
+
+function scriptText(key, values) {
+    var template = transactionOperationsConfig.scriptTexts[key];
+    return values ? formatText(template, values) : template;
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Remplacement par fonction : avec une chaîne, « $& » ou « $' » dans un libellé seraient interprétés par replace().
@@ -557,12 +566,12 @@ function updateTransactionStatus(txId, statusId) {
         if (data.success) {
             applyStatusToRow(txId, data.statusId, data.colorHex, data.iconClass, data.displayName);
         } else {
-            alert('Erreur lors du changement de statut.');
+            alert(scriptText('StatusChangeError'));
         }
     })
     .catch(function(err) {
         console.error(err);
-        alert('Erreur de communication lors du changement de statut.');
+        alert(scriptText('NetworkError'));
     });
 }
 
@@ -639,12 +648,12 @@ function applyBulkStatus(statusId) {
             });
             clearSelection();
         } else {
-            alert('Erreur lors de la mise à jour des statuts.');
+            alert(scriptText('StatusBulkError'));
         }
     })
     .catch(function(err) {
         console.error(err);
-        alert('Erreur de communication.');
+        alert(scriptText('NetworkError'));
     });
 }
 
@@ -726,7 +735,7 @@ if (updateCatForm) {
                 } else {
                     badge.className = 'badge bg-light text-muted border category-pill-' + txId;
                     badge.style = 'cursor: pointer;';
-                    badge.innerHTML = '<i class="bi bi-tag me-1"></i> Non catégorisé <i class="bi bi-pencil-fill ms-1 opacity-50" style="font-size: 0.7em;"></i>';
+                    badge.innerHTML = '<i class="bi bi-tag me-1"></i> ' + escapeHtml(scriptText('Uncategorized')) + ' <i class="bi bi-pencil-fill ms-1 opacity-50" style="font-size: 0.7em;"></i>';
                 }
             });
 
@@ -739,7 +748,7 @@ if (updateCatForm) {
             var budgetBadge = document.getElementById('budget-badge-' + txId);
             if (budgetBadge) {
                 if (data.isShifted && data.budgetBadgeText) {
-                    budgetBadge.innerHTML = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="Comptabilisé sur le budget de ' + data.budgetBadgeText + '"><i class="bi bi-calendar-event me-1"></i> Budget ' + data.budgetBadgeText + '</span>';
+                    budgetBadge.innerHTML = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="' + escapeHtml(scriptText('BudgetShiftedTitle', [data.budgetBadgeText])) + '"><i class="bi bi-calendar-event me-1"></i> ' + escapeHtml(scriptText('BudgetBadge', [data.budgetBadgeText])) + '</span>';
                 } else {
                     budgetBadge.innerHTML = '';
                 }
@@ -898,7 +907,7 @@ function updateQuickRulePattern() {
     var pattern = convertKeywordToRegex(keyword, matchType);
     var previewEl = document.getElementById('qrPatternPreview');
     if (previewEl) {
-        previewEl.textContent = pattern || '(aucun mot-clé)';
+        previewEl.textContent = pattern || scriptText('NoKeyword');
     }
     return pattern;
 }
@@ -928,7 +937,7 @@ function initQrMerchantCombobox() {
         if (term && !exactMatch) {
             var safeTerm = filterTerm.trim().replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             html += '<button type="button" class="dropdown-item text-primary fw-semibold py-1 bg-primary-subtle border-bottom mb-1 btn-create-merchant-item" data-name="' + safeTerm + '">'
-                  + '<i class="bi bi-plus-circle me-1"></i> Créer « ' + filterTerm.trim() + ' »'
+                  + '<i class="bi bi-plus-circle me-1"></i> ' + escapeHtml(scriptText('CreateMerchant', [filterTerm.trim()]))
                   + '</button>';
         }
 
@@ -941,7 +950,7 @@ function initQrMerchantCombobox() {
         });
 
         if (!html) {
-            html = '<div class="p-2 text-muted small text-center">Aucun tiers trouvé</div>';
+            html = '<div class="p-2 text-muted small text-center">' + escapeHtml(scriptText('NoMerchantFound')) + '</div>';
         }
 
         listEl.innerHTML = html;
@@ -1145,7 +1154,7 @@ function fillQuickRuleFromTransaction(row) {
 
     var rawEl = document.getElementById('qrSourceRawLabel');
     if (rawLabel && rawLabel !== label) {
-        rawEl.textContent = 'Libellé brut : ' + rawLabel;
+        rawEl.textContent = scriptText('RawLabel', [rawLabel]);
         rawEl.style.display = 'block';
     } else {
         rawEl.style.display = 'none';
@@ -1181,17 +1190,17 @@ function fillQuickRuleFromTransaction(row) {
         if (ruleCount === 0) {
             alertEl.className = 'alert alert-light py-2 px-3 small mb-3 border rounded-3 text-muted';
             alertIcon.className = 'bi bi-info-circle text-muted fs-6';
-            alertText.innerHTML = 'Aucune règle ne catégorise actuellement ce type d\'opération.';
+            alertText.textContent = scriptText('RuleNoneMatches');
             alertEl.classList.remove('d-none');
         } else if (ruleCount === 1) {
             alertEl.className = 'alert alert-success py-2 px-3 small mb-3 border-0 rounded-3 text-success';
             alertIcon.className = 'bi bi-check-circle-fill text-success fs-6';
-            alertText.innerHTML = '<strong>1 règle active couvre déjà cette opération :</strong> « ' + ruleFirst + ' ». Vous pouvez ajuster le motif pour affiner la détection.';
+            alertText.innerHTML = '<strong>' + escapeHtml(scriptText('RuleOneMatchesTitle')) + '</strong> ' + escapeHtml(scriptText('RuleOneMatchesDetail', [ruleFirst]));
             alertEl.classList.remove('d-none');
         } else {
             alertEl.className = 'alert alert-warning py-2 px-3 small mb-3 border-0 rounded-3 text-dark';
             alertIcon.className = 'bi bi-exclamation-triangle-fill text-warning fs-6';
-            alertText.innerHTML = '<strong>Attention : ' + ruleCount + ' règles correspondent déjà !</strong> (' + ruleAll + ')<br>Règle prioritaire actuelle : <strong>« ' + ruleFirst + ' »</strong>.';
+            alertText.innerHTML = '<strong>' + escapeHtml(scriptText('RuleManyMatchesTitle', [ruleCount])) + '</strong> (' + escapeHtml(ruleAll) + ')<br>' + escapeHtml(scriptText('RuleManyMatchesPriority', [ruleFirst]));
             alertEl.classList.remove('d-none');
         }
     }
@@ -1208,22 +1217,22 @@ function submitQuickRule(event) {
     var pattern = convertKeywordToRegex(keyword, matchType);
 
     if (!name) {
-        alert('Veuillez renseigner un nom pour la règle.');
+        alert(scriptText('RuleNameRequired'));
         return;
     }
     if (!keyword) {
-        alert('Veuillez renseigner au moins un mot-clé ou texte recherché.');
+        alert(scriptText('RuleKeywordRequired'));
         return;
     }
     if (!catId) {
-        alert('Veuillez sélectionner la catégorie à assigner.');
+        alert(scriptText('RuleCategoryRequired'));
         return;
     }
 
     var btn = document.getElementById('btnSubmitQuickRule');
     var originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Création...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + escapeHtml(scriptText('Creating'));
 
     var qrMerchantVal = document.getElementById('qrTargetMerchantId') ? document.getElementById('qrTargetMerchantId').value : null;
     var qrNewMerchant = document.getElementById('qrNewMerchantName') ? document.getElementById('qrNewMerchantName').value : null;
@@ -1262,29 +1271,29 @@ function submitQuickRule(event) {
         btn.innerHTML = originalText;
         if (data.success) {
             if (bsQuickRuleModalInstance) bsQuickRuleModalInstance.hide();
-            var msg = 'Règle "' + data.ruleName + '" ' + (ruleId ? 'modifiée' : 'créée') + ' avec succès !';
+            var msg = scriptText(ruleId ? 'RuleUpdated' : 'RuleCreated', [data.ruleName]);
             if (ruleId) {
                 // Le nom, la couleur et l'info-bulle de l'éclair dépendent de la règle : la page est rechargée pour les recalculer.
-                if (data.appliedCount > 0) msg += '\n' + data.appliedCount + ' opération(s) recatégorisée(s).';
+                if (data.appliedCount > 0) msg += '\n' + scriptText('RuleRecategorized', [data.appliedCount]);
                 alert(msg);
                 window.location.reload();
             } else if (data.appliedCount > 0) {
-                msg += '\n' + data.appliedCount + ' opération(s) ont été automatiquement catégorisée(s). La page va se recharger.';
+                msg += '\n' + scriptText('RuleAppliedReload', [data.appliedCount]);
                 alert(msg);
                 window.location.reload();
             } else {
-                msg += '\nAucune opération supplémentaire n\'a été modifiée immédiatement.';
+                msg += '\n' + scriptText('RuleAppliedNone');
                 alert(msg);
             }
         } else {
-            alert('Erreur lors de la création de la règle.');
+            alert(scriptText('RuleSaveError'));
         }
     })
     .catch(function(err) {
         btn.disabled = false;
         btn.innerHTML = originalText;
         console.error(err);
-        alert('Erreur de communication lors de la création de la règle.');
+        alert(scriptText('NetworkError'));
     });
 }
 
@@ -1397,7 +1406,7 @@ function fillQuickRecurringFromTransaction(row) {
 
     var rawEl = document.getElementById('qrecSourceRawLabel');
     if (rawLabel && rawLabel !== label) {
-        rawEl.textContent = 'Libellé brut : ' + rawLabel;
+        rawEl.textContent = scriptText('RawLabel', [rawLabel]);
         rawEl.style.display = 'block';
     } else {
         rawEl.style.display = 'none';
@@ -1474,22 +1483,22 @@ function submitQuickRecurring(event) {
     var notes = document.getElementById('qrecNotes').value.trim() || null;
 
     if (!name) {
-        alert('Veuillez renseigner un nom descriptif pour la charge.');
+        alert(scriptText('RecurringNameRequired'));
         return;
     }
     if (!pattern) {
-        alert('Veuillez renseigner un motif de rapprochement bancaire.');
+        alert(scriptText('RecurringPatternRequired'));
         return;
     }
     if (!amount || amount <= 0) {
-        alert('Veuillez renseigner un montant valide.');
+        alert(scriptText('RecurringAmountRequired'));
         return;
     }
 
     var btn = document.getElementById('btnSubmitQuickRecurring');
     var originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Enregistrement...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + escapeHtml(scriptText('Saving'));
 
     var expenseId = document.getElementById('qrecExpenseId').value || null;
     var payload = {
@@ -1528,7 +1537,7 @@ function submitQuickRecurring(event) {
 
             if (expenseId) {
                 // Une charge modifiée peut cesser de correspondre à l'opération : la page est rechargée pour recalculer les correspondances de la ligne.
-                alert('La charge récurrente « ' + data.expenseName + ' » a été modifiée avec succès.');
+                alert(scriptText('RecurringUpdated', [data.expenseName]));
                 window.location.reload();
                 return;
             }
@@ -1538,16 +1547,16 @@ function submitQuickRecurring(event) {
                 recordRecurringMatchOnRow(currentQuickRecurringTxId, data.expenseName);
             }
 
-            alert('La charge récurrente « ' + data.expenseName + ' » a été enregistrée avec succès !\nVous pouvez la retrouver dans l\'onglet Charges récurrentes.');
+            alert(scriptText('RecurringCreated', [data.expenseName]));
         } else {
-            alert('Erreur lors de l\'enregistrement de la charge récurrente.');
+            alert(scriptText('RecurringSaveError'));
         }
     })
     .catch(function(err) {
         btn.disabled = false;
         btn.innerHTML = originalText;
         console.error(err);
-        alert('Erreur de communication lors de l\'enregistrement.');
+        alert(scriptText('NetworkError'));
     });
 }
 
@@ -1572,7 +1581,7 @@ function openSplitModal(txId) {
     currentSplitTxId = txId;
     document.getElementById('splitModalTxId').value = txId;
     var container = document.getElementById('splitLinesContainer');
-    container.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-1"></span> Chargement...</td></tr>';
+    container.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-1"></span> ' + escapeHtml(scriptText('Loading')) + '</td></tr>';
 
     var modalEl = document.getElementById('splitTransactionModal');
     bsSplitModalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
@@ -1588,7 +1597,7 @@ function openSplitModal(txId) {
     })
     .then(function(data) {
         if (!data.success) {
-            alert(data.message || 'Erreur lors du chargement de l\'opération.');
+            alert(data.message || scriptText('OperationLoadError'));
             bsSplitModalInstance.hide();
             return;
         }
@@ -1628,7 +1637,7 @@ function openSplitModal(txId) {
     })
     .catch(function(err) {
         console.error(err);
-        alert('Erreur lors du chargement des informations de l\'opération.');
+        alert(scriptText('OperationLoadError'));
         bsSplitModalInstance.hide();
     });
 }
@@ -1707,13 +1716,13 @@ function recalculateSplitBalance() {
     if (remBadge) {
         if (Math.abs(remaining) < 0.005) {
             remBadge.className = 'badge bg-success text-white px-2 py-1 fs-6';
-            remBadge.textContent = '0,00 ' + splitCurrencySymbol + ' (Équilibré)';
+            remBadge.textContent = scriptText('SplitBalanced', [formatSplitCurrency(0)]);
         } else if (remaining > 0) {
             remBadge.className = 'badge bg-warning text-dark px-2 py-1 fs-6';
-            remBadge.textContent = '+' + formatSplitCurrency(remaining) + ' restant';
+            remBadge.textContent = scriptText('SplitRemaining', [formatSplitCurrency(remaining)]);
         } else {
             remBadge.className = 'badge bg-danger text-white px-2 py-1 fs-6';
-            remBadge.textContent = formatSplitCurrency(remaining) + ' (Dépassement)';
+            remBadge.textContent = scriptText('SplitExceeded', [formatSplitCurrency(remaining)]);
         }
     }
 
@@ -1756,7 +1765,7 @@ function saveSplits() {
     });
 
     if (hasInvalidAmount) {
-        alert('Toutes les parts doivent avoir un montant strictement supérieur à 0.');
+        alert(scriptText('SplitPartPositive'));
         return;
     }
 
@@ -1769,7 +1778,7 @@ function saveSplits() {
     var saveBtn = document.getElementById('btnSaveSplits');
     var origText = saveBtn.innerHTML;
     saveBtn.disabled = true;
-    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Enregistrement...';
+    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + escapeHtml(scriptText('Saving'));
 
     try {
         var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
@@ -1806,25 +1815,25 @@ function saveSplits() {
                 bsSplitModalInstance.hide();
                 window.location.reload();
             } else {
-                alert(data.message || 'Erreur lors de l\'enregistrement de la ventilation.');
+                alert(data.message || scriptText('SplitSaveError'));
             }
         })
         .catch(function(err) {
             saveBtn.disabled = false;
             saveBtn.innerHTML = origText;
             console.error(err);
-            alert(err.message || 'Erreur lors de l\'enregistrement.');
+            alert(err.message || scriptText('SplitSaveError'));
         });
     } catch (err) {
         saveBtn.disabled = false;
         saveBtn.innerHTML = origText;
         console.error(err);
-        alert(err.message || 'Erreur lors de l\'enregistrement.');
+        alert(err.message || scriptText('SplitSaveError'));
     }
 }
 
 function removeSplits() {
-    if (!confirm('Voulez-vous vraiment annuler la ventilation et rétablir l\'opération en une seule ligne ?')) {
+    if (!confirm(scriptText('SplitUndoConfirm'))) {
         return;
     }
 
@@ -1854,13 +1863,13 @@ function removeSplits() {
             window.location.reload();
         } else {
             btnDelete.disabled = false;
-            alert(data.message || 'Erreur lors de la suppression de la ventilation.');
+            alert(data.message || scriptText('SplitUndoError'));
         }
     })
     .catch(function(err) {
         btnDelete.disabled = false;
         console.error(err);
-        alert('Erreur lors de la communication avec le serveur.');
+        alert(scriptText('NetworkError'));
     });
 }
 
