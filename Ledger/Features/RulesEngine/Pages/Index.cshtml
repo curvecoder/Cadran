@@ -29,7 +29,7 @@
             <button class="btn btn-success btn-sm btn-open-apply-modal" type="button" data-bs-toggle="modal" data-bs-target="#applyRulesModal">
                 <i class="bi bi-lightning-charge-fill me-1"></i> @Localizer["Rules.ApplyBtn"]
             </button>
-            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse" aria-expanded="false" id="btnToggleNewRule">
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse" aria-expanded="false" id="btnToggleNewRule" data-testid="btn-toggle-new-rule">
                 <i class="bi bi-plus-lg me-1"></i> @Localizer["Rules.AddBtn"]
             </button>
         </div>
@@ -40,21 +40,21 @@
     {
         <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["InfoMessage"] != null)
     {
         <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-info-circle-fill me-2"></i> @TempData["InfoMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@Localizer["Common.Close"]"></button>
         </div>
     }
 
@@ -63,28 +63,28 @@
         <div class="card shadow-sm border-0 border-start border-4 border-info">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h5 class="h6 fw-bold text-dark mb-0">
-                        <i class="bi bi-book-half text-info me-2"></i>Guide pratique : Créer des règles de catégorisation facilement
+                    <h5 class="h6 fw-bold text-dark mb-0" data-testid="rules-guide-heading">
+                        <i class="bi bi-book-half text-info me-2"></i>@Localizer["Rules.GuideTitle"]
                     </h5>
-                    <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#rulesGuideCollapse"></button>
+                    <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#rulesGuideCollapse" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
 
                 <div class="row g-4">
                     <div class="col-lg-4">
                         <div class="p-3 bg-light rounded-3 h-100">
                             <h6 class="fw-bold small text-primary mb-2">
-                                <i class="bi bi-stars me-1"></i> 1. Les Jokers à votre disposition
+                                <i class="bi bi-stars me-1"></i> @Localizer["Rules.GuideWildcardsTitle"]
                             </h6>
                             <p class="small text-muted mb-2">
-                                Pas besoin d'être informaticien ! Vous pouvez taper des mots ou des jokers simples :
+                                @Localizer["Rules.GuideWildcardsIntro"]
                             </p>
                             <ul class="small text-muted ps-3 mb-0">
                                 <li class="mb-1">
-                                    <code class="text-primary fw-bold">*</code> ou <code class="text-primary fw-bold">%</code> : remplace <strong>n'importe quel texte</strong> ou suite de caractères.
-                                    <br><span class="text-secondary fst-italic">Ex: AXA*21767 trouvera "AXA CONTRAT 21767" ou "AXA FRANCE 2176789".</span>
+                                    @Html.Raw(Localizer["Rules.GuideWildcardAnyHtml"].Value)
+                                    <br><span class="text-secondary fst-italic">@Localizer["Rules.GuideWildcardAnyExample"]</span>
                                 </li>
                                 <li>
-                                    <code class="text-primary fw-bold">?</code> : remplace <strong>un seul caractère</strong> quelconque.
+                                    @Html.Raw(Localizer["Rules.GuideWildcardSingleHtml"].Value)
                                 </li>
                             </ul>
                         </div>
@@ -93,20 +93,20 @@
                     <div class="col-lg-4">
                         <div class="p-3 bg-light rounded-3 h-100">
                             <h6 class="fw-bold small text-primary mb-2">
-                                <i class="bi bi-funnel me-1"></i> 2. Les Conditions de correspondance
+                                <i class="bi bi-funnel me-1"></i> @Localizer["Rules.GuideConditionsTitle"]
                             </h6>
                             <ul class="small text-muted ps-3 mb-0">
                                 <li class="mb-2">
-                                    <strong>🔍 Contient</strong> : La règle s'active si le texte est présent n'importe où dans le libellé bancaire. <em>(Mode le plus recommandé !)</em>
+                                    @Html.Raw(Localizer["Rules.GuideContainsHtml"].Value)
                                 </li>
                                 <li class="mb-2">
-                                    <strong>🏁 Commence par</strong> : Utile pour cibler un préfixe bancaire précis (ex: <code>PRLVT SEPA</code> ou <code>VIR INST</code>).
+                                    @Html.Raw(Localizer["Rules.GuideStartsWithHtml"].Value)
                                 </li>
                                 <li class="mb-2">
-                                    <strong>🛑 Termine par</strong> : Utile si un identifiant se trouve en toute fin d'intitulé.
+                                    @Html.Raw(Localizer["Rules.GuideEndsWithHtml"].Value)
                                 </li>
                                 <li>
-                                    <strong>🎯 Égal à</strong> : Le libellé complet doit correspondre exactement.
+                                    @Html.Raw(Localizer["Rules.GuideExactHtml"].Value)
                                 </li>
                             </ul>
                         </div>
@@ -115,30 +115,30 @@
                     <div class="col-lg-4">
                         <div class="p-3 bg-light rounded-3 h-100">
                             <h6 class="fw-bold small text-primary mb-2">
-                                <i class="bi bi-lightbulb me-1"></i> 3. Exemples prêts à l'emploi
+                                <i class="bi bi-lightbulb me-1"></i> @Localizer["Rules.GuideExamplesTitle"]
                             </h6>
-                            <p class="small text-muted mb-2">Cliquez pour pré-remplir l'assistant d'ajout :</p>
+                            <p class="small text-muted mb-2">@Localizer["Rules.GuideExamplesIntro"]</p>
                             <div class="d-flex flex-column gap-2">
                                 <button type="button" class="btn btn-sm btn-outline-secondary text-start btn-apply-guide-example"
-                                        data-name="Assurance Auto AXA"
+                                        data-name="@Localizer["Rules.GuideExampleAxaName"]"
                                         data-mode="contains"
                                         data-keyword="AXA*CONTRAT%21767"
                                         data-sample="VIR SEPA AXA FRANCE IARD CONTRAT 2176789 ECHEANCE">
-                                    <span class="fw-semibold">Assurance AXA</span> : <code>AXA*CONTRAT%21767</code>
+                                    <span class="fw-semibold">@Localizer["Rules.GuideExampleAxaLabel"]</span> : <code>AXA*CONTRAT%21767</code>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary text-start btn-apply-guide-example"
-                                        data-name="Échéance Prêt Immobilier"
+                                        data-name="@Localizer["Rules.GuideExampleLoanName"]"
                                         data-mode="contains"
                                         data-keyword="ECHEANCE PRET*00987"
                                         data-sample="PRLVT SEPA ECHEANCE PRET N 00987452 MENSUALITE">
-                                    <span class="fw-semibold">Prêt Immobilier</span> : <code>ECHEANCE PRET*00987</code>
+                                    <span class="fw-semibold">@Localizer["Rules.GuideExampleLoanLabel"]</span> : <code>ECHEANCE PRET*00987</code>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary text-start btn-apply-guide-example"
-                                        data-name="Courses Grandes Surfaces"
+                                        data-name="@Localizer["Rules.GuideExampleGroceryName"]"
                                         data-mode="advanced"
                                         data-pattern="(?i)(carrefour|auchan|leclerc|lidl|monoprix)"
                                         data-sample="CB LECLERC DRIVE 24/09">
-                                    <span class="fw-semibold">Grandes Surfaces</span> : <code>(carrefour|auchan|...)</code>
+                                    <span class="fw-semibold">@Localizer["Rules.GuideExampleGroceryLabel"]</span> : <code>(carrefour|auchan|...)</code>
                                 </button>
                             </div>
                         </div>
@@ -154,9 +154,9 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="h6 fw-bold mb-0 text-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Créer une nouvelle règle de catégorisation
+                        <i class="bi bi-plus-circle me-1"></i> @Localizer["Rules.CreateFormTitle"]
                     </h5>
-                    <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse"></button>
+                    <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
 
                 <form method="post" asp-page-handler="Create" id="createRuleForm">
@@ -166,7 +166,7 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
                             <label asp-for="Input.Name" for="createRuleName" class="form-label small fw-semibold">@Localizer["Rules.RuleName"]</label>
-                            <input asp-for="Input.Name" class="form-control form-control-sm" id="createRuleName" aria-label="@Localizer["Rules.RuleName"]" placeholder="Ex: Assurance Auto AXA, Courses Lidl..." required />
+                            <input asp-for="Input.Name" class="form-control form-control-sm" id="createRuleName" aria-label="@Localizer["Rules.RuleName"]" placeholder="@Localizer["Rules.RuleNamePlaceholder"]" required />
                             <span asp-validation-for="Input.Name" class="text-danger small"></span>
                         </div>
                         <div class="col-md-3">
@@ -212,7 +212,7 @@
                         <div class="col-md-2">
                             <label asp-for="Input.Priority" class="form-label small fw-semibold"></label>
                             <input asp-for="Input.Priority" class="form-control form-control-sm" type="number" min="1" max="1000" />
-                            <span class="form-text text-muted" style="font-size: 0.7rem;">1 = priorité maximale</span>
+                            <span class="form-text text-muted" style="font-size: 0.7rem;">@Localizer["Rules.PriorityMax"]</span>
                         </div>
                     </div>
 
@@ -220,16 +220,16 @@
                     <div class="card border-primary border-opacity-25 bg-light bg-opacity-50 p-3 mb-3 rounded-3" id="createAssistantContainer">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                             <div class="fw-bold small text-primary">
-                                <i class="bi bi-magic me-1"></i> Assistant de création de motif
+                                <i class="bi bi-magic me-1"></i> @Localizer["Rules.PatternAssistantCreateTitle"]
                             </div>
                             <div class="btn-group btn-group-sm" role="group">
                                 <input type="radio" class="btn-check assistant-mode-radio" name="createModeRadio" id="createModeAssistant" value="assistant" checked autocomplete="off">
                                 <label class="btn btn-outline-primary btn-sm py-0 px-2" for="createModeAssistant">
-                                    <i class="bi bi-stars me-1"></i> Assistant guidé
+                                    <i class="bi bi-stars me-1"></i> @Localizer["Rules.GuidedMode"]
                                 </label>
                                 <input type="radio" class="btn-check assistant-mode-radio" name="createModeRadio" id="createModeAdvanced" value="advanced" autocomplete="off">
                                 <label class="btn btn-outline-primary btn-sm py-0 px-2" for="createModeAdvanced">
-                                    <i class="bi bi-code-slash me-1"></i> Mode expert (Regex)
+                                    <i class="bi bi-code-slash me-1"></i> @Localizer["Rules.ExpertMode"]
                                 </label>
                             </div>
                         </div>
@@ -238,54 +238,54 @@
                         <div class="assistant-guided-section mb-3">
                             <div class="row g-2">
                                 <div class="col-md-4">
-                                    <label for="createMatchType" class="form-label small text-muted mb-1">Condition de détection</label>
-                                    <select class="form-select form-select-sm assistant-match-type" id="createMatchType" aria-label="Condition de détection">
-                                        <option value="contains" selected>🔍 Le libellé contient</option>
-                                        <option value="startsWith">🏁 Le libellé commence par</option>
-                                        <option value="endsWith">🛑 Le libellé se termine par</option>
-                                        <option value="exact">🎯 Le libellé est exactement égal à</option>
+                                    <label for="createMatchType" class="form-label small text-muted mb-1">@Localizer["Rules.DetectionConditionLabel"]</label>
+                                    <select class="form-select form-select-sm assistant-match-type" id="createMatchType" aria-label="@Localizer["Rules.DetectionConditionLabel"]">
+                                        <option value="contains" selected>@Localizer["Rules.Contains"]</option>
+                                        <option value="startsWith">@Localizer["Rules.StartsWith"]</option>
+                                        <option value="endsWith">@Localizer["Rules.EndsWith"]</option>
+                                        <option value="exact">@Localizer["Rules.Exact"]</option>
                                     </select>
                                 </div>
                                 <div class="col-md-8">
                                     <label for="createKeywordInput" class="form-label small text-muted mb-1">
-                                        Texte ou mots-clés recherchés
-                                        <span class="badge bg-white text-secondary border ms-1 fw-normal">Jokers * et % acceptés</span>
+                                        @Localizer["Rules.KeywordsLabel"]
+                                        <span class="badge bg-white text-secondary border ms-1 fw-normal">@Localizer["Rules.WildcardsAccepted"]</span>
                                     </label>
                                     <input type="text" class="form-control form-control-sm assistant-keyword-input" id="createKeywordInput"
-                                           aria-label="Texte ou mots-clés recherchés"
-                                           placeholder="Ex: AXA*CONTRAT ou LECLERC ou PRET" />
+                                           aria-label="@Localizer["Rules.KeywordsLabel"]"
+                                           placeholder="@Localizer["Rules.KeywordsPlaceholder"]" />
                                 </div>
                             </div>
                             <div class="small text-muted mt-1" style="font-size: 0.75rem;">
                                 <i class="bi bi-info-circle text-primary me-1"></i>
-                                Tapez simplement votre texte. Les jokers <code>*</code> ou <code>%</code> remplacent n'importe quels caractères. Les symboles sont automatiquement protégés.
+                                @Html.Raw(Localizer["Rules.WildcardsHintHtml"].Value) @Localizer["Rules.WildcardsHintProtected"]
                             </div>
                         </div>
 
                         <!-- Champ Pattern Regex -->
                         <div class="mb-3">
                             <label asp-for="Input.Pattern" for="createPatternInput" class="form-label small fw-semibold mb-1">
-                                Formule de détection (Regex)
+                                @Localizer["Rules.PatternFormulaLabel"]
                             </label>
-                            <input asp-for="Input.Pattern" class="form-control form-control-sm font-monospace assistant-pattern-input" id="createPatternInput" aria-label="Formule de détection (Regex)" required />
+                            <input asp-for="Input.Pattern" class="form-control form-control-sm font-monospace assistant-pattern-input" id="createPatternInput" aria-label="@Localizer["Rules.PatternFormulaLabel"]" required />
                             <span asp-validation-for="Input.Pattern" class="text-danger small"></span>
                         </div>
 
                         <!-- Testeur en direct -->
                         <div class="border-top pt-2">
                             <label for="createTestInput" class="form-label small fw-semibold text-dark mb-1">
-                                <i class="bi bi-play-circle text-success me-1"></i> Tester sur un exemple de libellé bancaire réel :
+                                <i class="bi bi-play-circle text-success me-1"></i> @Localizer["Rules.TestSampleLabel"]
                             </label>
                             <div class="input-group input-group-sm mb-1">
                                 <input type="text" class="form-control assistant-test-input" id="createTestInput"
-                                       aria-label="Tester sur un exemple de libellé bancaire réel"
-                                       placeholder="Collez ici un exemple de libellé de votre compte pour vérifier..." />
-                                <button class="btn btn-outline-secondary assistant-clear-test-btn" type="button" title="Effacer">
+                                       aria-label="@Localizer["Rules.TestSampleLabel"]"
+                                       placeholder="@Localizer["Rules.TestSamplePlaceholder"]" />
+                                <button class="btn btn-outline-secondary assistant-clear-test-btn" type="button" title="@Localizer["Common.Clear"]" aria-label="@Localizer["Common.Clear"]">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
                             <div class="assistant-test-result mt-1 small">
-                                <span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>Saisissez un exemple ci-dessus pour vérifier instantanément la détection.</span>
+                                <span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>@Localizer["Rules.TestHint"]</span>
                             </div>
                         </div>
                     </div>
@@ -295,7 +295,7 @@
                         <div class="accordion-item border rounded">
                             <h2 class="accordion-header" id="headingCreateFilters">
                                 <button class="accordion-button collapsed py-2 px-3 bg-white text-muted small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCreateFilters">
-                                    <i class="bi bi-sliders me-2 text-primary"></i> Filtres additionnels optionnels (Compte bancaire, Plage de montants)
+                                    <i class="bi bi-sliders me-2 text-primary"></i> @Localizer["Rules.OptionalFiltersCreate"]
                                 </button>
                             </h2>
                             <div id="collapseCreateFilters" class="accordion-collapse collapse" data-bs-parent="#createOptionalFiltersAccordion">
@@ -304,24 +304,24 @@
                                         <div class="col-md-6">
                                             <label asp-for="Input.TargetBankAccountId" class="form-label small fw-semibold"></label>
                                             <select asp-for="Input.TargetBankAccountId" class="form-select form-select-sm">
-                                                <option value="">-- S'applique à tous les comptes --</option>
+                                                <option value="">@Localizer["Rules.AllAccountsOption"]</option>
                                                 @foreach (var acc in Model.AvailableAccounts)
                                                 {
-                                                    <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? "Banque"))</option>
+                                                    <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? Localizer["Rules.BankFallback"].Value))</option>
                                                 }
                                             </select>
                                         </div>
                                         <div class="col-md-3">
                                             <label asp-for="Input.MinAmount" class="form-label small fw-semibold"></label>
                                             <div class="input-group input-group-sm">
-                                                <input asp-for="Input.MinAmount" class="form-control" type="number" step="0.01" placeholder="Ex: 50.00" />
+                                                <input asp-for="Input.MinAmount" class="form-control" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "50.00"]" />
                                                 <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <label asp-for="Input.MaxAmount" class="form-label small fw-semibold"></label>
                                             <div class="input-group input-group-sm">
-                                                <input asp-for="Input.MaxAmount" class="form-control" type="number" step="0.01" placeholder="Ex: 500.00" />
+                                                <input asp-for="Input.MaxAmount" class="form-control" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "500.00"]" />
                                                 <span class="input-group-text">€</span>
                                             </div>
                                         </div>
@@ -329,10 +329,10 @@
                                             <div class="form-check form-switch p-2 bg-white rounded border">
                                                 <input class="form-check-input ms-0 me-2" type="checkbox" asp-for="Input.ShiftToNextMonth" id="createShiftToNextMonth">
                                                 <label class="form-check-label small fw-semibold" for="createShiftToNextMonth">
-                                                    <i class="bi bi-calendar-plus text-primary me-1"></i> Reporter la date budgétaire sur le mois suivant (+1 mois)
+                                                    <i class="bi bi-calendar-plus text-primary me-1"></i> @Localizer["Rules.ShiftBudgetDateLabel"]
                                                 </label>
                                                 <div class="small text-muted ms-4">
-                                                    Idéal pour les salaires reçus vers le 25 du mois : le montant sera comptabilisé sur le budget du mois suivant.
+                                                    @Localizer["Rules.ShiftBudgetDateDesc"]
                                                 </div>
                                             </div>
                                         </div>
@@ -343,9 +343,9 @@
                     </div>
 
                     <div class="text-end">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse">Annuler</button>
-                        <button type="submit" class="btn btn-primary btn-sm ms-2">
-                            <i class="bi bi-check-lg me-1"></i> Créer la règle
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#newRuleCollapse">@Localizer["Common.Cancel"]</button>
+                        <button type="submit" class="btn btn-primary btn-sm ms-2" data-testid="create-rule-submit">
+                            <i class="bi bi-check-lg me-1"></i> @Localizer["Rules.CreateRule"]
                         </button>
                     </div>
                 </form>
@@ -430,8 +430,8 @@
                                     <span class="fw-semibold text-dark">@rule.Name</span>
                                     @if (rule.ShiftToNextMonth)
                                     {
-                                        <span class="badge bg-info-subtle text-info border border-info-subtle small ms-1" title="La date budgétaire est automatiquement décalée au mois suivant (+1 mois)">
-                                            <i class="bi bi-calendar-plus me-1"></i> +1 mois
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle small ms-1" title="@Localizer["Rules.ShiftBadgeTitle"]">
+                                            <i class="bi bi-calendar-plus me-1"></i> @Localizer["Rules.ShiftBadgeText"]
                                         </span>
                                     }
                                 </td>
@@ -460,14 +460,14 @@
                                     }
                                 </td>
                                 <td>
-                                    <span class="small text-muted">@(rule.TargetBankAccount?.Name ?? "Tous les comptes")</span>
+                                    <span class="small text-muted">@(rule.TargetBankAccount?.Name ?? Localizer["Rules.AllAccounts"].Value)</span>
                                 </td>
                                 <td>
                                     @if (rule.MinAmount.HasValue || rule.MaxAmount.HasValue)
                                     {
                                         <span class="badge bg-light text-dark border small">
                                             @(rule.MinAmount.HasValue ? $"≥ {rule.MinAmount.Value:N2}€" : "")
-                                            @(rule.MinAmount.HasValue && rule.MaxAmount.HasValue ? " et " : "")
+                                            @(rule.MinAmount.HasValue && rule.MaxAmount.HasValue ? $" {Localizer["Rules.AmountRangeConnector"].Value} " : "")
                                             @(rule.MaxAmount.HasValue ? $"≤ {rule.MaxAmount.Value:N2}€" : "")
                                         </span>
                                     }
@@ -481,7 +481,7 @@
                                         <button type="button" class="btn btn-outline-success btn-apply-single-rule p-1 px-2"
                                                 data-rule-id="@rule.Id"
                                                 data-rule-name="@rule.Name"
-                                                title="Appliquer cette règle aux opérations...">
+                                                title="@Localizer["Rules.ApplySingleRuleTitle"]" aria-label="@Localizer["Rules.ApplySingleRuleTitle"]">
                                             <i class="bi bi-play-fill"></i>
                                         </button>
                                         <button type="button" class="btn btn-outline-primary btn-edit-rule p-1 px-2"
@@ -497,12 +497,12 @@
                                                 data-rule-min-amount="@(rule.MinAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
                                                 data-rule-max-amount="@(rule.MaxAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
                                                 data-rule-shift-next="@(rule.ShiftToNextMonth ? "true" : "false")"
-                                                title="Modifier la règle">
+                                                title="@Localizer["Rules.EditRuleTitle"]" aria-label="@Localizer["Rules.EditRuleTitle"]">
                                             <i class="bi bi-pencil"></i>
                                         </button>
-                                        <form method="post" asp-page-handler="Delete" asp-route-id="@rule.Id" class="d-inline" onsubmit="return confirm('Confirmer la suppression de la règle « @rule.Name » ?');">
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@rule.Id" class="d-inline" onsubmit="return confirm(@(System.Text.Json.JsonSerializer.Serialize(Localizer["Rules.ConfirmDelete", rule.Name].Value)));">
                                             <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
-                                            <button type="submit" class="btn btn-outline-danger p-1 px-2" title="Supprimer la règle">
+                                            <button type="submit" class="btn btn-outline-danger p-1 px-2" title="@Localizer["Rules.DeleteRuleTitle"]" aria-label="@Localizer["Rules.DeleteRuleTitle"]">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -531,17 +531,17 @@
                 <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold h6" id="editRuleModalLabel">
-                        <i class="bi bi-pencil-square text-primary me-2"></i>Modifier la règle de catégorisation
+                        <i class="bi bi-pencil-square text-primary me-2"></i>@Localizer["Rules.EditModalTitle"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body p-4">
                     <input type="hidden" name="Input.Id" id="editRuleId" />
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
-                            <label for="editRuleName" class="form-label small fw-semibold">Nom de la règle</label>
-                            <input name="Input.Name" class="form-control form-control-sm" id="editRuleName" aria-label="Nom de la règle" required />
+                            <label for="editRuleName" class="form-label small fw-semibold">@Localizer["Rules.RuleName"]</label>
+                            <input name="Input.Name" class="form-control form-control-sm" id="editRuleName" aria-label="@Localizer["Rules.RuleName"]" required />
                         </div>
                         <div class="col-md-3">
                             <label for="editRuleCategory" class="form-label small fw-semibold">@Localizer["Rules.AssignedCategory"]</label>
@@ -583,8 +583,8 @@
                             <div id="editMerchantList" class="dropdown-menu w-100 shadow border p-1" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1060;"></div>
                         </div>
                         <div class="col-md-2">
-                            <label for="editRulePriority" class="form-label small fw-semibold">Priorité</label>
-                            <input name="Input.Priority" class="form-control form-control-sm" id="editRulePriority" aria-label="Priorité" type="number" min="1" max="1000" required />
+                            <label for="editRulePriority" class="form-label small fw-semibold">@Localizer["Rules.Priority"]</label>
+                            <input name="Input.Priority" class="form-control form-control-sm" id="editRulePriority" aria-label="@Localizer["Rules.Priority"]" type="number" min="1" max="1000" required />
                         </div>
                     </div>
 
@@ -592,16 +592,16 @@
                     <div class="card border-primary border-opacity-25 bg-light bg-opacity-50 p-3 mb-3 rounded-3" id="editAssistantContainer">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                             <div class="fw-bold small text-primary">
-                                <i class="bi bi-magic me-1"></i> Assistant de détection
+                                <i class="bi bi-magic me-1"></i> @Localizer["Rules.PatternAssistantEditTitle"]
                             </div>
                             <div class="btn-group btn-group-sm" role="group">
                                 <input type="radio" class="btn-check assistant-mode-radio" name="editModeRadio" id="editModeAssistant" value="assistant" checked autocomplete="off">
                                 <label class="btn btn-outline-primary btn-sm py-0 px-2" for="editModeAssistant">
-                                    <i class="bi bi-stars me-1"></i> Assistant guidé
+                                    <i class="bi bi-stars me-1"></i> @Localizer["Rules.GuidedMode"]
                                 </label>
                                 <input type="radio" class="btn-check assistant-mode-radio" name="editModeRadio" id="editModeAdvanced" value="advanced" autocomplete="off">
                                 <label class="btn btn-outline-primary btn-sm py-0 px-2" for="editModeAdvanced">
-                                    <i class="bi bi-code-slash me-1"></i> Mode expert (Regex)
+                                    <i class="bi bi-code-slash me-1"></i> @Localizer["Rules.ExpertMode"]
                                 </label>
                             </div>
                         </div>
@@ -610,53 +610,53 @@
                         <div class="assistant-guided-section mb-3">
                             <div class="row g-2">
                                 <div class="col-md-4">
-                                    <label for="editMatchType" class="form-label small text-muted mb-1">Condition de détection</label>
-                                    <select class="form-select form-select-sm assistant-match-type" id="editMatchType" aria-label="Condition de détection">
-                                        <option value="contains" selected>🔍 Le libellé contient</option>
-                                        <option value="startsWith">🏁 Le libellé commence par</option>
-                                        <option value="endsWith">🛑 Le libellé se termine par</option>
-                                        <option value="exact">🎯 Le libellé est exactement égal à</option>
+                                    <label for="editMatchType" class="form-label small text-muted mb-1">@Localizer["Rules.DetectionConditionLabel"]</label>
+                                    <select class="form-select form-select-sm assistant-match-type" id="editMatchType" aria-label="@Localizer["Rules.DetectionConditionLabel"]">
+                                        <option value="contains" selected>@Localizer["Rules.Contains"]</option>
+                                        <option value="startsWith">@Localizer["Rules.StartsWith"]</option>
+                                        <option value="endsWith">@Localizer["Rules.EndsWith"]</option>
+                                        <option value="exact">@Localizer["Rules.Exact"]</option>
                                     </select>
                                 </div>
                                 <div class="col-md-8">
                                     <label for="editKeywordInput" class="form-label small text-muted mb-1">
-                                        Texte ou mots-clés recherchés
-                                        <span class="badge bg-white text-secondary border ms-1 fw-normal">Jokers * et % acceptés</span>
+                                        @Localizer["Rules.KeywordsLabel"]
+                                        <span class="badge bg-white text-secondary border ms-1 fw-normal">@Localizer["Rules.WildcardsAccepted"]</span>
                                     </label>
                                     <input type="text" class="form-control form-control-sm assistant-keyword-input" id="editKeywordInput"
-                                           aria-label="Texte ou mots-clés recherchés"
-                                           placeholder="Ex: AXA*CONTRAT ou LECLERC ou PRET" />
+                                           aria-label="@Localizer["Rules.KeywordsLabel"]"
+                                           placeholder="@Localizer["Rules.KeywordsPlaceholder"]" />
                                 </div>
                             </div>
                             <div class="small text-muted mt-1" style="font-size: 0.75rem;">
                                 <i class="bi bi-info-circle text-primary me-1"></i>
-                                Tapez simplement votre texte. Les jokers <code>*</code> ou <code>%</code> remplacent n'importe quels caractères.
+                                @Html.Raw(Localizer["Rules.WildcardsHintHtml"].Value)
                             </div>
                         </div>
 
                         <!-- Champ Pattern Regex -->
                         <div class="mb-3">
                             <label for="editPatternInput" class="form-label small fw-semibold mb-1">
-                                Formule de détection (Regex)
+                                @Localizer["Rules.PatternFormulaLabel"]
                             </label>
-                            <input name="Input.Pattern" class="form-control form-control-sm font-monospace assistant-pattern-input" id="editPatternInput" aria-label="Formule de détection (Regex)" required />
+                            <input name="Input.Pattern" class="form-control form-control-sm font-monospace assistant-pattern-input" id="editPatternInput" aria-label="@Localizer["Rules.PatternFormulaLabel"]" required />
                         </div>
 
                         <!-- Testeur en direct -->
                         <div class="border-top pt-2">
                             <label for="editTestInput" class="form-label small fw-semibold text-dark mb-1">
-                                <i class="bi bi-play-circle text-success me-1"></i> Tester sur un exemple de libellé bancaire réel :
+                                <i class="bi bi-play-circle text-success me-1"></i> @Localizer["Rules.TestSampleLabel"]
                             </label>
                             <div class="input-group input-group-sm mb-1">
                                 <input type="text" class="form-control assistant-test-input" id="editTestInput"
-                                       aria-label="Tester sur un exemple de libellé bancaire réel"
-                                       placeholder="Collez ici un exemple de libellé de votre compte pour vérifier..." />
-                                <button class="btn btn-outline-secondary assistant-clear-test-btn" type="button" title="Effacer">
+                                       aria-label="@Localizer["Rules.TestSampleLabel"]"
+                                       placeholder="@Localizer["Rules.TestSamplePlaceholder"]" />
+                                <button class="btn btn-outline-secondary assistant-clear-test-btn" type="button" title="@Localizer["Common.Clear"]" aria-label="@Localizer["Common.Clear"]">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
                             <div class="assistant-test-result mt-1 small">
-                                <span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>Saisissez un exemple ci-dessus pour vérifier instantanément la détection.</span>
+                                <span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>@Localizer["Rules.TestHint"]</span>
                             </div>
                         </div>
                     </div>
@@ -666,33 +666,33 @@
                         <div class="accordion-item border rounded">
                             <h2 class="accordion-header" id="headingEditFilters">
                                 <button class="accordion-button collapsed py-2 px-3 bg-white text-muted small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEditFilters">
-                                    <i class="bi bi-sliders me-2 text-primary"></i> Filtres additionnels (Compte bancaire, Plage de montants)
+                                    <i class="bi bi-sliders me-2 text-primary"></i> @Localizer["Rules.OptionalFiltersEdit"]
                                 </button>
                             </h2>
                             <div id="collapseEditFilters" class="accordion-collapse collapse" data-bs-parent="#editOptionalFiltersAccordion">
                                 <div class="accordion-body p-3 bg-light bg-opacity-25">
                                     <div class="row g-3">
                                         <div class="col-md-6">
-                                            <label for="editRuleAccount" class="form-label small fw-semibold">Compte bancaire ciblé</label>
-                                            <select name="Input.TargetBankAccountId" class="form-select form-select-sm" id="editRuleAccount" aria-label="Compte bancaire ciblé">
-                                                <option value="">-- S'applique à tous les comptes --</option>
+                                            <label for="editRuleAccount" class="form-label small fw-semibold">@Localizer["Rules.TargetAccountLabel"]</label>
+                                            <select name="Input.TargetBankAccountId" class="form-select form-select-sm" id="editRuleAccount" aria-label="@Localizer["Rules.TargetAccountLabel"]">
+                                                <option value="">@Localizer["Rules.AllAccountsOption"]</option>
                                                 @foreach (var acc in Model.AvailableAccounts)
                                                 {
-                                                    <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? "Banque"))</option>
+                                                    <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? Localizer["Rules.BankFallback"].Value))</option>
                                                 }
                                             </select>
                                         </div>
                                         <div class="col-md-3">
-                                            <label for="editRuleMinAmount" class="form-label small fw-semibold">Montant minimum</label>
+                                            <label for="editRuleMinAmount" class="form-label small fw-semibold">@Localizer["Rules.MinAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
-                                                <input name="Input.MinAmount" class="form-control" id="editRuleMinAmount" aria-label="Montant minimum" type="number" step="0.01" placeholder="Ex: 50.00" />
+                                                <input name="Input.MinAmount" class="form-control" id="editRuleMinAmount" aria-label="@Localizer["Rules.MinAmountLabel"]" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "50.00"]" />
                                                 <span class="input-group-text">€</span>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <label for="editRuleMaxAmount" class="form-label small fw-semibold">Montant maximum</label>
+                                            <label for="editRuleMaxAmount" class="form-label small fw-semibold">@Localizer["Rules.MaxAmountLabel"]</label>
                                             <div class="input-group input-group-sm">
-                                                <input name="Input.MaxAmount" class="form-control" id="editRuleMaxAmount" aria-label="Montant maximum" type="number" step="0.01" placeholder="Ex: 500.00" />
+                                                <input name="Input.MaxAmount" class="form-control" id="editRuleMaxAmount" aria-label="@Localizer["Rules.MaxAmountLabel"]" type="number" step="0.01" placeholder="@Localizer["Rules.ExampleValue", "500.00"]" />
                                                 <span class="input-group-text">€</span>
                                             </div>
                                         </div>
@@ -700,10 +700,10 @@
                                             <div class="form-check form-switch p-2 bg-white rounded border">
                                                 <input class="form-check-input ms-0 me-2" type="checkbox" name="Input.ShiftToNextMonth" id="editRuleShiftToNextMonth" value="true">
                                                 <label class="form-check-label small fw-semibold" for="editRuleShiftToNextMonth">
-                                                    <i class="bi bi-calendar-plus text-primary me-1"></i> Reporter la date budgétaire sur le mois suivant (+1 mois)
+                                                    <i class="bi bi-calendar-plus text-primary me-1"></i> @Localizer["Rules.ShiftBudgetDateLabel"]
                                                 </label>
                                                 <div class="small text-muted ms-4">
-                                                    Idéal pour les salaires reçus vers le 25 du mois : le montant sera comptabilisé sur le budget du mois suivant.
+                                                    @Localizer["Rules.ShiftBudgetDateDesc"]
                                                 </div>
                                             </div>
                                         </div>
@@ -715,9 +715,9 @@
 
                 </div>
                 <div class="modal-footer bg-light py-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
                     <button type="submit" class="btn btn-primary btn-sm" data-testid="edit-rule-submit">
-                        <i class="bi bi-save me-1"></i> Enregistrer les modifications
+                        <i class="bi bi-save me-1"></i> @Localizer["Rules.SaveRule"]
                     </button>
                 </div>
             </form>
@@ -733,51 +733,51 @@
                 <input type="hidden" name="q" value="@Model.SearchQuery" data-rules-search-query />
                 <div class="modal-header bg-light">
                     <h5 class="modal-title fw-bold h6" id="applyRulesModalLabel">
-                        <i class="bi bi-lightning-charge-fill text-success me-2"></i>Appliquer les règles aux opérations
+                        <i class="bi bi-lightning-charge-fill text-success me-2"></i>@Localizer["Rules.ApplyModalTitle"]
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Common.Close"]"></button>
                 </div>
                 <div class="modal-body p-4">
                     <p class="small text-muted mb-3">
-                        Cette action évalue vos opérations bancaires par rapport aux règles configurées pour les catégoriser automatiquement.
+                        @Localizer["Rules.ApplyModalIntro"]
                     </p>
 
                     <!-- Sélection des règles -->
                     <div class="mb-3">
-                        <label for="applyModalRuleSelect" class="form-label small fw-semibold">Règle(s) à appliquer</label>
-                        <select name="ruleId" class="form-select form-select-sm" id="applyModalRuleSelect" aria-label="Règle(s) à appliquer">
-                            <option value="">⚡ Toutes les règles actives (par ordre de priorité)</option>
+                        <label for="applyModalRuleSelect" class="form-label small fw-semibold">@Localizer["Rules.ApplyRulesLabel"]</label>
+                        <select name="ruleId" class="form-select form-select-sm" id="applyModalRuleSelect" aria-label="@Localizer["Rules.ApplyRulesLabel"]">
+                            <option value="">@Localizer["Rules.ApplyAllRulesOption"]</option>
                             @foreach (var r in Model.Rules)
                             {
-                                <option value="@r.Id">Règle : @r.Name</option>
+                                <option value="@r.Id">@Localizer["Rules.ApplyRuleOption", r.Name]</option>
                             }
                         </select>
                     </div>
 
                     <!-- Compte ciblé -->
                     <div class="mb-3">
-                        <label for="applyModalAccountSelect" class="form-label small fw-semibold">Périmètre des comptes</label>
-                        <select name="accountId" class="form-select form-select-sm" id="applyModalAccountSelect" aria-label="Périmètre des comptes">
-                            <option value="">Tous les comptes bancaires</option>
+                        <label for="applyModalAccountSelect" class="form-label small fw-semibold">@Localizer["Rules.ApplyAccountScopeLabel"]</label>
+                        <select name="accountId" class="form-select form-select-sm" id="applyModalAccountSelect" aria-label="@Localizer["Rules.ApplyAccountScopeLabel"]">
+                            <option value="">@Localizer["Rules.ApplyAllAccounts"]</option>
                             @foreach (var acc in Model.AvailableAccounts)
                             {
-                                <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? "Banque"))</option>
+                                <option value="@acc.Id">@acc.Name (@(acc.Bank?.Name ?? Localizer["Rules.BankFallback"].Value))</option>
                             }
                         </select>
                     </div>
 
                     <!-- Choix du forçage -->
                     <div class="mb-2">
-                        <div class="form-label small fw-semibold d-block mb-2">Mode d'application (Forçage)</div>
+                        <div class="form-label small fw-semibold d-block mb-2">@Localizer["Rules.ApplyModeLabel"]</div>
 
                         <div class="card p-2 mb-2 border rounded-3 bg-light bg-opacity-50">
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="overwriteExisting" id="modeStandard" value="false" checked>
                                 <label class="form-check-label small fw-semibold text-dark" for="modeStandard">
-                                    <i class="bi bi-shield-check text-success me-1"></i> Uniquement les opérations non catégorisées
+                                    <i class="bi bi-shield-check text-success me-1"></i> @Localizer["Rules.ApplyModeStandard"]
                                 </label>
                                 <div class="text-muted small ps-1" style="font-size: 0.75rem;">
-                                    Recommandé : n'écrase pas les catégories que vous avez déjà affectées manuellement.
+                                    @Localizer["Rules.ApplyModeStandardDesc"]
                                 </div>
                             </div>
                         </div>
@@ -786,19 +786,19 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="overwriteExisting" id="modeForce" value="true">
                                 <label class="form-check-label small fw-bold text-danger" for="modeForce">
-                                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Forcer sur TOUTES les opérations (Écrasement forcé)
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> @Localizer["Rules.ApplyModeForce"]
                                 </label>
                                 <div class="text-muted small ps-1" style="font-size: 0.75rem;">
-                                    Réévalue l'intégralité des opérations et remplace leur catégorie actuelle si elles correspondent à la règle.
+                                    @Localizer["Rules.ApplyModeForceDesc"]
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light py-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">@Localizer["Common.Cancel"]</button>
                     <button type="submit" class="btn btn-success btn-sm">
-                        <i class="bi bi-play-circle-fill me-1"></i> Exécuter les règles
+                        <i class="bi bi-play-circle-fill me-1"></i> @Localizer["Rules.ApplyRun"]
                     </button>
                 </div>
             </form>
@@ -811,6 +811,20 @@
 
     <script>
         (function () {
+            const texts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
+            {
+                ["merchantCreate"] = Localizer["Rules.MerchantCreateOption"].Value,
+                ["merchantNone"] = Localizer["Rules.MerchantNoneFound"].Value,
+                ["testHint"] = Localizer["Rules.TestHint"].Value,
+                ["testInvalid"] = Localizer["Rules.TestInvalidExpression"].Value,
+                ["testMatch"] = Localizer["Rules.TestMatch"].Value,
+                ["testNoMatch"] = Localizer["Rules.TestNoMatch"].Value
+            }));
+
+            function escapeHtml(value) {
+                return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
             const availableMerchants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableMerchants.Select(m => new { id = m.Id.ToString(), name = m.Name })));
 
             function setupMerchantCombobox(config) {
@@ -832,20 +846,20 @@
                     if (term && !exactMatch) {
                         const safeTerm = filterTerm.trim().replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                         html += `<button type="button" class="dropdown-item text-primary fw-semibold py-1 bg-primary-subtle border-bottom mb-1 btn-create-merchant-item" data-name="${safeTerm}">`
-                              + `<i class="bi bi-plus-circle me-1"></i> Créer « ${filterTerm.trim()} »`
+                              + `<i class="bi bi-plus-circle me-1"></i> ${escapeHtml(texts.merchantCreate.replace('{0}', () => filterTerm.trim()))}`
                               + `</button>`;
                     }
 
                     matches.slice(0, 30).forEach(m => {
                         const safeName = m.name.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                         html += `<button type="button" class="dropdown-item d-flex align-items-center justify-content-between py-1 btn-select-merchant-item" data-id="${m.id}" data-name="${safeName}">`
-                              + `<span class="fw-semibold text-truncate">${m.name}</span>`
+                              + `<span class="fw-semibold text-truncate">${escapeHtml(m.name)}</span>`
                               + `<i class="bi bi-chevron-right text-muted small" style="font-size: 0.7rem;"></i>`
                               + `</button>`;
                     });
 
                     if (!html) {
-                        html = '<div class="p-2 text-muted small text-center">Aucun tiers trouvé</div>';
+                        html = '<div class="p-2 text-muted small text-center">' + escapeHtml(texts.merchantNone) + '</div>';
                     }
 
                     listEl.innerHTML = html;
@@ -1040,17 +1054,17 @@
 
             function updateTestResultBadge(resultContainer, testRes) {
                 if (!testRes.tested) {
-                    resultContainer.innerHTML = '<span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>Saisissez un exemple ci-dessus pour vérifier instantanément la détection.</span>';
+                    resultContainer.innerHTML = '<span class="text-muted"><i class="bi bi-arrow-return-right me-1"></i>' + escapeHtml(texts.testHint) + '</span>';
                     return;
                 }
                 if (testRes.error) {
-                    resultContainer.innerHTML = '<span class="badge bg-danger-subtle text-danger border border-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Expression invalide : ' + testRes.error + '</span>';
+                    resultContainer.innerHTML = '<span class="badge bg-danger-subtle text-danger border border-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>' + escapeHtml(texts.testInvalid.replace('{0}', () => testRes.error)) + '</span>';
                     return;
                 }
                 if (testRes.matches) {
-                    resultContainer.innerHTML = '<span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-check-circle-fill me-1"></i>Correspondance confirmée ! L\'opération sera automatiquement reconnue.</span>';
+                    resultContainer.innerHTML = '<span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-check-circle-fill me-1"></i>' + escapeHtml(texts.testMatch) + '</span>';
                 } else {
-                    resultContainer.innerHTML = '<span class="badge bg-secondary-subtle text-secondary border"><i class="bi bi-x-circle me-1"></i>Aucune correspondance avec cet exemple de libellé.</span>';
+                    resultContainer.innerHTML = '<span class="badge bg-secondary-subtle text-secondary border"><i class="bi bi-x-circle me-1"></i>' + escapeHtml(texts.testNoMatch) + '</span>';
                 }
             }
 

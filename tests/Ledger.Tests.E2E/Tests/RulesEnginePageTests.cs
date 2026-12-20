@@ -32,6 +32,22 @@ public sealed class RulesEnginePageTests(AppWebTestFixture webFixture, Playwrigh
     }
 
     [Fact]
+    public async Task RulesPage_WhenInterfaceIsInEnglish_ShowsGuideAndFormInEnglish()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2FRulesEngine");
+        var page = new RulesEnginePage(Page);
+
+        // Act
+        await page.OpenGuideAndCreateFormAsync();
+
+        // Assert
+        await Expect(page.GuideHeading).ToHaveTextAsync("Practical guide: create categorization rules easily");
+        await Expect(page.CreateRuleSubmit).ToHaveTextAsync("Create rule");
+    }
+
+    [Fact]
     public async Task EditRule_WhenListIsFiltered_KeepsFilterAndShowsEditedRule()
     {
         // Arrange

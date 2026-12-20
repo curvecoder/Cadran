@@ -12,6 +12,23 @@ public sealed class RulesEnginePage(IPage page) : BasePage(page)
     /// </summary>
     public ILocator MainHeading => Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
 
+    public ILocator GuideToggle => Page.GetByRole(AriaRole.Button, new() { Name = "Help Guide & Tips" });
+
+    public ILocator GuideHeading => Page.GetByTestId("rules-guide-heading");
+
+    public ILocator AddRuleToggle => Page.GetByTestId("btn-toggle-new-rule");
+
+    public ILocator CreateRuleSubmit => Page.GetByTestId("create-rule-submit");
+
+    /// <summary>
+    /// Ouvre le guide d'aide et le formulaire de création de règle.
+    /// </summary>
+    public async Task OpenGuideAndCreateFormAsync()
+    {
+        await GuideToggle.ClickAsync();
+        await AddRuleToggle.ClickAsync();
+    }
+
     public ILocator SearchInput => Page.GetByTestId("rules-search-input");
 
     public ILocator RuleRow(Guid ruleId) => Page.GetByTestId($"rule-row-{ruleId}");
