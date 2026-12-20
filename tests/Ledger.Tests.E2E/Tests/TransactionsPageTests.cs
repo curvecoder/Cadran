@@ -43,13 +43,14 @@ public sealed class TransactionsPageTests(AppWebTestFixture webFixture, Playwrig
         await page.BulkActions.SelectAsync("EFFACER B E2E");
 
         // Act
-        await page.BulkActions.DeleteSelectedAsync();
+        var confirmation = await page.BulkActions.DeleteSelectedAsync();
 
         // Assert
         await Expect(page.BulkActions.SelectionCheckbox("EFFACER B E2E")).ToHaveCountAsync(0);
         await Expect(page.BulkActions.SelectionCheckbox("CONSERVER C E2E")).ToBeVisibleAsync();
         var remaining = await QueryDatabaseAsync(db => db.Transactions.IgnoreQueryFilters().Where(t => ids.Contains(t.Id)).Select(t => t.Id).ToListAsync());
         remaining.Should().Equal(ids[2]);
+        confirmation.Should().StartWith("Supprimer définitivement les 2 opérations sélectionnées ?");
     }
 
     [Fact]

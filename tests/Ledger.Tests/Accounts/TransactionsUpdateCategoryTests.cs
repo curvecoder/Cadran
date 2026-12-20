@@ -102,7 +102,7 @@ public sealed class TransactionsUpdateCategoryTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };
@@ -136,7 +136,7 @@ public sealed class TransactionsUpdateCategoryTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };

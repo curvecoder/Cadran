@@ -57,7 +57,7 @@ public sealed class TransactionsCreateManualTests : IDisposable
             Mock.Of<IMerchantService>(),
             Mock.Of<IRecurringExpenseService>(),
             Mock.Of<ILocalizedEntityService>(),
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(actionContext),
             TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())
@@ -100,7 +100,7 @@ public sealed class TransactionsCreateManualTests : IDisposable
             Mock.Of<IRecurringExpenseService>(),
             Mock.Of<ILocalizedEntityService>(),
             Mock.Of<IMerchantService>(),
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary())),
             TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())

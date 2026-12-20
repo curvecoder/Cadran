@@ -207,7 +207,7 @@ public sealed class TransactionLoadBudgetTests : IDisposable
                 .BuildServiceProvider()
         };
         var actionContext = new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary());
-        return new DetailsModel(_context, balance.Object, rules.Object, status.Object, Mock.Of<IUiSettingsService>(), recurring.Object, _localized.Object, merchants.Object, _clock)
+        return new DetailsModel(_context, balance.Object, rules.Object, status.Object, Mock.Of<IUiSettingsService>(), recurring.Object, _localized.Object, merchants.Object, _clock, AppLocales.Localizer)
         {
             PageContext = new PageContext(actionContext)
             {

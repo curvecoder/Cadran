@@ -59,7 +59,7 @@ public sealed class TransactionsPaginationTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             TotalCount = 125,
             EffectivePageSize = 50,
@@ -84,7 +84,7 @@ public sealed class TransactionsPaginationTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             TotalCount = 100,
             EffectivePageSize = 50,
@@ -113,7 +113,7 @@ public sealed class TransactionsPaginationTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary())),
             EffectivePageSize = 25
@@ -160,7 +160,7 @@ public sealed class TransactionsPaginationTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             Period = "all",
             PageSize = 25,

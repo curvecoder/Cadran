@@ -7,6 +7,7 @@ using Ledger.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -20,7 +21,8 @@ public class DetailsModel(
     Ledger.Features.Recurring.Services.IRecurringExpenseService recurringExpenseService,
     Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
     IMerchantService merchantService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IStringLocalizer localizer)
     : TransactionOperationsPageModelBase(
         dbContext,
         statusService,
@@ -29,7 +31,8 @@ public class DetailsModel(
         merchantService,
         recurringExpenseService,
         localizedEntityService,
-        timeProvider)
+        timeProvider,
+        localizer)
 {
     public override string DefaultTableKey => "AccountDetails";
 
@@ -127,15 +130,13 @@ public class DetailsModel(
             bankAccountId: id,
             cancellationToken: cancellationToken);
 
-        var modeDesc = overwriteExisting ? "(mode forçage complet)" : "(opérations non catégorisées)";
-
         if (count > 0)
         {
-            TempData["SuccessMessage"] = $"{count} opération(s) catégorisée(s) avec succès {modeDesc}.";
+            TempData["SuccessMessage"] = Localizer[overwriteExisting ? "Transactions.RulesAppliedOverwrite" : "Transactions.RulesAppliedUncategorized", count].Value;
         }
         else
         {
-            TempData["InfoMessage"] = "Aucune opération mise à jour. Les opérations correspondent déjà aux règles ou aucune nouvelle règle ne s'applique.";
+            TempData["InfoMessage"] = Localizer["Transactions.RulesAppliedNone"].Value;
         }
 
         return RedirectToPage(new { id });

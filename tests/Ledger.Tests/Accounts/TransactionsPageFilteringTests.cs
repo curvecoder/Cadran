@@ -132,7 +132,7 @@ public sealed class TransactionsPageFilteringTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            _clock)
+            _clock, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>())

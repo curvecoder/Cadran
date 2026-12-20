@@ -1,3 +1,4 @@
+using System.Globalization;
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
 using Ledger.Features.Accounts.Pages;
@@ -142,7 +143,7 @@ public sealed class DetailsModelTests : IDisposable
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
             _mockMerchantService.Object,
-            _clock)
+            _clock, AppLocales.Localizer)
         {
             PageContext = pageContext,
             TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>())
@@ -353,6 +354,60 @@ public sealed class DetailsModelTests : IDisposable
 
         result.Should().BeOfType<JsonResult>();
         (await _context.Transactions.Where(t => txIds.Contains(t.Id)).CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task OnPostBulkDeleteTransactionsAsync_WhenInterfaceIsInEnglish_ReportsDeletionInEnglish()
+    {
+        // Arrange
+        var model = CreateModel();
+        var txIds = await _context.Transactions.Where(t => t.BankAccountId == _bankAccountId).Select(t => t.Id).Take(2).ToListAsync();
+
+        // Act
+        using var culture = new UiCultureScope("en");
+        await model.OnPostBulkDeleteTransactionsAsync(txIds);
+
+        // Assert
+        model.TempData["SuccessMessage"].Should().Be("2 operation(s) deleted.");
+    }
+
+    [Fact]
+    public async Task OnPostBulkUpdateStatusAsync_WhenInterfaceIsInSpanish_ReportsStatusChangeInSpanish()
+    {
+        // Arrange
+        var model = CreateModel();
+        var txIds = await _context.Transactions.Where(t => t.BankAccountId == _bankAccountId).Select(t => t.Id).Take(3).ToListAsync();
+        var status = new TransactionCustomStatus { Id = Guid.NewGuid(), UserId = "test-user-id", Name = "Pointé", ColorHex = "#10b981", IconName = "bi-check" };
+        _context.TransactionStatuses.Add(status);
+        await _context.SaveChangesAsync();
+        _mockStatusService.Setup(s => s.GetByIdAsync(status.Id)).ReturnsAsync(status);
+
+        // Act
+        using var culture = new UiCultureScope("es");
+        await model.OnPostBulkUpdateStatusAsync(txIds, status.Id);
+
+        // Assert
+        model.TempData["SuccessMessage"].Should().Be("3 operación(es) actualizada(s) con el estado «Pointé».");
+    }
+
+    [Theory]
+    [InlineData(false, 4, "SuccessMessage", "4 Buchung(en) kategorisiert (nur Buchungen ohne Kategorie).")]
+    [InlineData(true, 2, "SuccessMessage", "2 Buchung(en) kategorisiert (alle Buchungen, vorhandene Kategorien ersetzt).")]
+    [InlineData(false, 0, "InfoMessage", "Keine Buchung aktualisiert: Die Buchungen entsprechen bereits den Regeln, oder keine neue Regel greift.")]
+    public async Task OnPostApplyRulesAsync_WhenInterfaceIsInGerman_ReportsOutcomeInGerman(bool overwriteExisting, int categorizedCount, string messageKey, string expectedMessage)
+    {
+        // Arrange
+        var model = CreateModel();
+        _mockRulesEngine
+            .Setup(r => r.ApplyRulesToDatabaseAsync(overwriteExisting, _bankAccountId, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(categorizedCount);
+
+        // Act
+        using var culture = new UiCultureScope("de");
+        await model.OnPostApplyRulesAsync(_bankAccountId, overwriteExisting);
+
+        // Assert
+        model.TempData[messageKey].Should().Be(expectedMessage);
     }
 
     [Fact]

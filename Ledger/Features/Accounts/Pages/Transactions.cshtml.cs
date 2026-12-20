@@ -7,6 +7,7 @@ using Ledger.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -19,7 +20,8 @@ public class TransactionsModel(
     IMerchantService merchantService,
     Ledger.Features.Recurring.Services.IRecurringExpenseService recurringExpenseService,
     Ledger.Infrastructure.Configuration.ILocalizedEntityService localizedEntityService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IStringLocalizer localizer)
     : TransactionOperationsPageModelBase(
         dbContext,
         statusService,
@@ -28,7 +30,8 @@ public class TransactionsModel(
         merchantService,
         recurringExpenseService,
         localizedEntityService,
-        timeProvider)
+        timeProvider,
+        localizer)
 {
     public override string DefaultTableKey => "Transactions";
 

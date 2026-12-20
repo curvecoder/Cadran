@@ -70,7 +70,7 @@ public sealed class TransactionsSplitTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };
@@ -289,7 +289,7 @@ public sealed class TransactionsSplitTests : IDisposable
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
             _mockMerchantService.Object,
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };
@@ -504,7 +504,7 @@ public sealed class TransactionsSplitTests : IDisposable
             _mockMerchantService.Object,
             _mockRecurringService.Object,
             _mockLocalizedEntityService.Object,
-            _timeProvider)
+            _timeProvider, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };

@@ -512,7 +512,9 @@ function deleteSingleTransaction(txId) {
 function deleteBulkTransactions() {
     var ids = Array.from(document.querySelectorAll('.tx-select-check:checked')).map(function (cb) { return cb.value; });
     if (ids.length === 0) return;
-    if (!confirm(transactionOperationsConfig.strings.bulkDeleteConfirm)) return;
+    var strings = transactionOperationsConfig.strings;
+    var question = ids.length === 1 ? strings.bulkDeleteConfirmSingle : formatText(strings.bulkDeleteConfirm, [ids.length]);
+    if (!confirm(question)) return;
 
     submitDeleteForm('BulkDeleteTransactions', ids.map(function (id) { return ['transactionIds', id]; }));
 }

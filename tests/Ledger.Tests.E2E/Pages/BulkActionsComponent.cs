@@ -13,9 +13,16 @@ public sealed class BulkActionsComponent(IPage page)
 
     public Task SelectAsync(string label) => SelectionCheckbox(label).CheckAsync();
 
-    /// <summary>Supprime les opérations cochées en acceptant la confirmation, puis attend le rechargement de la page.</summary>
-    public async Task DeleteSelectedAsync()
+    /// <summary>Supprime les opérations cochées en acceptant la confirmation, attend le rechargement de la page et renvoie le texte de la confirmation.</summary>
+    public async Task<string> DeleteSelectedAsync()
     {
+        var confirmation = string.Empty;
+        void AcceptDialog(object? sender, IDialog dialog)
+        {
+            confirmation = dialog.Message;
+            _ = dialog.AcceptAsync();
+        }
+
         page.Dialog += AcceptDialog;
         try
         {
@@ -28,7 +35,7 @@ public sealed class BulkActionsComponent(IPage page)
         {
             page.Dialog -= AcceptDialog;
         }
-    }
 
-    private static void AcceptDialog(object? sender, IDialog dialog) => _ = dialog.AcceptAsync();
+        return confirmation;
+    }
 }

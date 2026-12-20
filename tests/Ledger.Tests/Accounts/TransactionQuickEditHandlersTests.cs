@@ -79,7 +79,7 @@ public sealed class TransactionQuickEditHandlersTests : IDisposable
             _merchantService.Object,
             _recurringService,
             Mock.Of<ILocalizedEntityService>(),
-            TimeProvider.System)
+            TimeProvider.System, AppLocales.Localizer)
         {
             PageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new PageActionDescriptor(), new ModelStateDictionary()))
         };
@@ -247,6 +247,48 @@ public sealed class TransactionQuickEditHandlersTests : IDisposable
         var result = await CreateModel().OnPostUpdateRecurringFromTransactionAsync(dto);
 
         result.Should().BeOfType<NotFoundObjectResult>();
+    }
+
+    [Theory]
+    [InlineData("(?i)CARREFOUR", "Rule not found.")]
+    [InlineData("(CARREFOUR", "The rule pattern is invalid.")]
+    public async Task OnPostUpdateRuleFromTransactionAsync_WhenInterfaceIsInEnglish_ExplainsRefusalInEnglish(string pattern, string expectedMessage)
+    {
+        // Arrange
+        var dto = new TransactionOperationsPageModelBase.QuickRuleDto
+        {
+            RuleId = Guid.NewGuid(),
+            Name = "Carrefour",
+            Pattern = pattern,
+            TargetCategoryId = _groceriesId
+        };
+        using var culture = new UiCultureScope("en");
+
+        // Act
+        var result = await CreateModel().OnPostUpdateRuleFromTransactionAsync(dto);
+
+        // Assert
+        result.Should().BeAssignableTo<ObjectResult>().Which.Value.Should().Be(expectedMessage);
+    }
+
+    [Fact]
+    public async Task OnPostUpdateRecurringFromTransactionAsync_WhenInterfaceIsInEnglishAndExpenseIsUnknown_ExplainsRefusalInEnglish()
+    {
+        // Arrange
+        var dto = new TransactionOperationsPageModelBase.CreateRecurringDto
+        {
+            ExpenseId = Guid.NewGuid(),
+            Name = "Courses",
+            Pattern = "CARREFOUR",
+            ExpectedAmount = 42m
+        };
+        using var culture = new UiCultureScope("en");
+
+        // Act
+        var result = await CreateModel().OnPostUpdateRecurringFromTransactionAsync(dto);
+
+        // Assert
+        result.Should().BeOfType<NotFoundObjectResult>().Which.Value.Should().Be("Recurring expense not found.");
     }
 
     [Fact]

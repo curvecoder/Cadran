@@ -29,13 +29,13 @@ public abstract partial class TransactionOperationsPageModelBase
 
         if (dto.RuleId is not { } ruleId)
         {
-            return BadRequest("Règle à modifier non précisée.");
+            return BadRequest(Localizer["Transactions.RuleIdMissing"].Value);
         }
 
         // Le tiers demandé n'est créé que si la règle existe : un 404 ne doit laisser aucun tiers orphelin.
         if (!await DbContext.CategorizationRules.AnyAsync(r => r.Id == ruleId, cancellationToken))
         {
-            return NotFound("Règle introuvable.");
+            return NotFound(Localizer["Transactions.RuleNotFound"].Value);
         }
 
         var targetMerchantId = await ResolveTargetMerchantIdAsync(dto.TargetMerchantId, dto.NewMerchantName, cancellationToken);
@@ -49,7 +49,7 @@ public abstract partial class TransactionOperationsPageModelBase
             dto.ShiftToNextMonth), cancellationToken);
         if (rule is null)
         {
-            return NotFound("Règle introuvable.");
+            return NotFound(Localizer["Transactions.RuleNotFound"].Value);
         }
 
         var appliedCount = dto.ApplyImmediately
@@ -77,7 +77,7 @@ public abstract partial class TransactionOperationsPageModelBase
     {
         if (dto is not { ExpenseId: { } expenseId } || string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.Pattern) || dto.ExpectedAmount <= 0)
         {
-            return BadRequest("Données incomplètes pour modifier la charge récurrente.");
+            return BadRequest(Localizer["Transactions.RecurringUpdateDataIncomplete"].Value);
         }
 
         var updated = await RecurringExpenseService.UpdateAsync(new RecurringExpense
@@ -97,17 +97,17 @@ public abstract partial class TransactionOperationsPageModelBase
         }, cancellationToken);
         if (updated is null)
         {
-            return NotFound("Charge récurrente introuvable.");
+            return NotFound(Localizer["Transactions.RecurringNotFound"].Value);
         }
 
         return new JsonResult(new { success = true, expenseId = updated.Id, expenseName = updated.Name });
     }
 
-    private static string? ValidateQuickRule(QuickRuleDto? dto)
+    private string? ValidateQuickRule(QuickRuleDto? dto)
     {
         if (dto is null || string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.Pattern) || dto.TargetCategoryId == Guid.Empty)
         {
-            return "Données de la règle incomplètes.";
+            return Localizer["Transactions.RuleDataIncomplete"].Value;
         }
 
         try
@@ -118,7 +118,7 @@ public abstract partial class TransactionOperationsPageModelBase
         catch (ArgumentException)
         {
             // Un motif saisi à la main peut être syntaxiquement faux : il est refusé par une erreur 400 lisible plutôt qu'enregistré.
-            return "Le motif de la règle est invalide.";
+            return Localizer["Transactions.RulePatternInvalid"].Value;
         }
     }
 }

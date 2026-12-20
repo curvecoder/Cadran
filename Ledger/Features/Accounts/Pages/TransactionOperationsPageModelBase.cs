@@ -12,6 +12,7 @@ using Ledger.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Ledger.Features.Accounts.Pages;
 
@@ -23,7 +24,8 @@ public abstract partial class TransactionOperationsPageModelBase(
     IMerchantService merchantService,
     Ledger.Features.Recurring.Services.IRecurringExpenseService recurringExpenseService,
     ILocalizedEntityService localizedEntityService,
-    TimeProvider timeProvider) : PageModel
+    TimeProvider timeProvider,
+    IStringLocalizer localizer) : PageModel
 {
     protected readonly AppDbContext DbContext = dbContext;
     protected readonly ITransactionStatusService StatusService = statusService;
@@ -32,6 +34,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     protected readonly IMerchantService MerchantService = merchantService;
     protected readonly Ledger.Features.Recurring.Services.IRecurringExpenseService RecurringExpenseService = recurringExpenseService;
     protected readonly ILocalizedEntityService LocalizedEntityService = localizedEntityService;
+    protected IStringLocalizer Localizer { get; } = localizer;
 
     /// <summary>Date du jour au format attendu par un champ HTML de type date.</summary>
     protected DateTime LocalToday => timeProvider.GetLocalNow().Date;
@@ -402,7 +405,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             updatedCategory = await DbContext.Categories.FindAsync([targetCategoryId.Value], cancellationToken);
             if (updatedCategory == null)
             {
-                return BadRequest("Catégorie introuvable.");
+                return BadRequest(Localizer["Transactions.CategoryNotFound"].Value);
             }
         }
 
@@ -460,7 +463,7 @@ public abstract partial class TransactionOperationsPageModelBase(
         var customStatus = await StatusService.GetByIdAsync(statusId, cancellationToken);
         if (customStatus == null)
         {
-            return BadRequest("Statut introuvable.");
+            return BadRequest(Localizer["Transactions.StatusNotFound"].Value);
         }
 
         transaction.CustomStatusId = customStatus.Id;
@@ -492,13 +495,13 @@ public abstract partial class TransactionOperationsPageModelBase(
     {
         if (transactionIds == null || transactionIds.Count == 0)
         {
-            return BadRequest("Aucune opération sélectionnée.");
+            return BadRequest(Localizer["Transactions.NoOperationSelected"].Value);
         }
 
         var customStatus = await StatusService.GetByIdAsync(statusId, cancellationToken);
         if (customStatus == null)
         {
-            return BadRequest("Statut introuvable.");
+            return BadRequest(Localizer["Transactions.StatusNotFound"].Value);
         }
 
         var transactions = await DbContext.Transactions
@@ -530,7 +533,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             });
         }
 
-        TempData["SuccessMessage"] = $"{transactions.Count} opération(s) mise(s) à jour avec le statut '{customStatus.Name}'.";
+        TempData["SuccessMessage"] = Localizer["Transactions.StatusAppliedSuccess", transactions.Count, customStatus.Name].Value;
         return RedirectToRefererOrDefault();
     }
 
@@ -538,7 +541,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     {
         if (dto == null || string.IsNullOrWhiteSpace(dto.ConfigJson))
         {
-            return BadRequest("Configuration invalide.");
+            return BadRequest(Localizer["Transactions.InvalidConfiguration"].Value);
         }
 
         await UiSettingsService.SetTableColumnsConfigAsync(dto.TableKey ?? DefaultTableKey, dto.ConfigJson, cancellationToken);
@@ -600,7 +603,7 @@ public abstract partial class TransactionOperationsPageModelBase(
         var tx = await DbContext.Transactions.FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
         if (tx == null)
         {
-            return NotFound(new { success = false, message = "Opération non trouvée." });
+            return NotFound(new { success = false, message = Localizer["Transactions.OperationNotFound"].Value });
         }
 
         DbContext.Transactions.Remove(tx);
@@ -611,7 +614,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             return new JsonResult(new { success = true, transactionId });
         }
 
-        TempData["SuccessMessage"] = "Opération supprimée avec succès.";
+        TempData["SuccessMessage"] = Localizer["Transactions.OperationDeletedSuccess"].Value;
         return RedirectToRefererOrDefault();
     }
 
@@ -619,7 +622,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     {
         if (transactionIds == null || transactionIds.Count == 0)
         {
-            return BadRequest(new { success = false, message = "Aucune opération spécifiée." });
+            return BadRequest(new { success = false, message = Localizer["Transactions.NoOperationSelected"].Value });
         }
 
         var txs = await DbContext.Transactions
@@ -635,7 +638,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             return new JsonResult(new { success = true, deletedCount = count, deletedIds = transactionIds });
         }
 
-        TempData["SuccessMessage"] = $"{count} opération(s) supprimée(s) avec succès.";
+        TempData["SuccessMessage"] = Localizer["Transactions.OperationsDeletedSuccess", count].Value;
         return RedirectToRefererOrDefault();
     }
 
@@ -643,7 +646,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     {
         if (dto == null || string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.Pattern) || dto.ExpectedAmount <= 0)
         {
-            return BadRequest("Données incomplètes pour créer la charge récurrente.");
+            return BadRequest(Localizer["Transactions.RecurringDataIncomplete"].Value);
         }
 
         var candidate = new Ledger.Features.Recurring.Models.RecurringCandidateDto
@@ -686,7 +689,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             .Include(t => t.BankAccount)
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
-        if (tx == null) return NotFound(new { success = false, message = "Opération introuvable." });
+        if (tx == null) return NotFound(new { success = false, message = Localizer["Transactions.OperationNotFound"].Value });
 
         var splits = tx.Splits
             .OrderBy(s => s.CreatedAtUtc)
@@ -718,23 +721,23 @@ public abstract partial class TransactionOperationsPageModelBase(
 
     public async Task<IActionResult> OnPostSaveTransactionSplitsAsync([FromBody] SaveSplitsDto dto, CancellationToken cancellationToken = default)
     {
-        if (dto == null) return BadRequest(new { success = false, message = "Données invalides." });
+        if (dto == null) return BadRequest(new { success = false, message = Localizer["Transactions.InvalidData"].Value });
 
         var tx = await DbContext.Transactions
             .Include(t => t.Splits)
             .FirstOrDefaultAsync(t => t.Id == dto.TransactionId, cancellationToken);
 
-        if (tx == null) return NotFound(new { success = false, message = "Opération introuvable." });
+        if (tx == null) return NotFound(new { success = false, message = Localizer["Transactions.OperationNotFound"].Value });
 
         if (dto.Splits == null || dto.Splits.Count < 2)
         {
-            return BadRequest(new { success = false, message = "Une ventilation doit comporter au moins 2 parts." });
+            return BadRequest(new { success = false, message = Localizer["Transactions.SplitMinPartsError"].Value });
         }
 
         var splitsSum = dto.Splits.Sum(s => s.Amount);
         if (Math.Abs(splitsSum - tx.Amount) > 0.01m)
         {
-            return BadRequest(new { success = false, message = $"La somme des parts ({splitsSum:N2} €) doit correspondre au montant total de l'opération ({tx.Amount:N2} €)." });
+            return BadRequest(new { success = false, message = Localizer["Transactions.SplitBalanceError"].Value });
         }
 
         DbContext.TransactionSplits.RemoveRange(tx.Splits);
@@ -768,7 +771,7 @@ public abstract partial class TransactionOperationsPageModelBase(
             .Include(t => t.Splits)
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
-        if (tx == null) return NotFound(new { success = false, message = "Opération introuvable." });
+        if (tx == null) return NotFound(new { success = false, message = Localizer["Transactions.OperationNotFound"].Value });
 
         DbContext.TransactionSplits.RemoveRange(tx.Splits);
         tx.IsSplit = false;
