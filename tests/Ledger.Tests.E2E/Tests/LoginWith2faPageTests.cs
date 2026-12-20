@@ -35,9 +35,7 @@ public sealed class LoginWith2faPageTests(AppWebTestFixture webFixture, Playwrig
         }
         finally
         {
-            var context = freshPage.Context;
-            await freshPage.CloseAsync();
-            await context.CloseAsync();
+            await PlaywrightFixture.ClosePageAsync(freshPage);
         }
     }
 
@@ -65,9 +63,7 @@ public sealed class LoginWith2faPageTests(AppWebTestFixture webFixture, Playwrig
         }
         finally
         {
-            var context = freshPage.Context;
-            await freshPage.CloseAsync();
-            await context.CloseAsync();
+            await PlaywrightFixture.ClosePageAsync(freshPage);
         }
     }
 

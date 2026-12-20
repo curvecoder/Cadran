@@ -109,7 +109,7 @@ sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 
 All dependencies are restored automatically from GitHub Packages via the included `nuget.config`.
 
-To run the full quality verification pipeline (formatting, Release build, unit/architecture tests with OpenCover coverage, and SonarQube Quality Gate):
+To run the full quality verification pipeline (formatting, Release build, unit/architecture tests with OpenCover coverage, Playwright E2E tests that also measure the coverage of the JavaScript in `wwwroot/js`, and SonarQube Quality Gate):
 ```powershell
 .\verify.ps1
 ```

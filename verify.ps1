@@ -42,6 +42,8 @@ try {
     # Compilation, résultats de tests et couverture vont hors du dépôt synchronisé (Directory.Build.props).
     $artifactsPath = & "$PSScriptRoot/scripts/Get-ArtifactsPath.ps1"
     $testResultsDir = Join-Path $artifactsPath "TestResults"
+    # Couverture des scripts de wwwroot/js, mesurée dans Chromium par les tests E2E (JsCoverageRecorder).
+    $jsCoverageReport = Join-Path $testResultsDir "js-coverage.lcov"
     Remove-Item -Path $testResultsDir -Recurse -Force -ErrorAction SilentlyContinue
 
     # 1. Restore local .NET tools
@@ -64,6 +66,7 @@ try {
         /d:sonar.cs.roslyn.ignoreIssues=true `
         /d:sonar.cs.opencover.reportsPaths="$testResultsDir/**/coverage.opencover.xml" `
         /d:sonar.cs.vstest.reportsPaths="$testResultsDir/*.trx" `
+        /d:sonar.javascript.lcov.reportPaths="$jsCoverageReport" `
         /d:sonar.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,verify.ps1,**/*.ps1" `
         /d:sonar.coverage.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/Cadran.Launcher/UI/**,**/Cadran.Launcher/Program.cs,verify.ps1,**/*.ps1" `
         /d:sonar.cpd.exclusions="**/Migrations/**,**/wwwroot/lib/**,**/wwwroot/css/fonts.css,verify.ps1,**/*.ps1"
@@ -84,7 +87,14 @@ try {
 
     # 5. Execute test suite with code coverage
     Write-Step "5. Executing test suites with code coverage"
-    dotnet test --no-build --configuration Release --logger "trx" --collect:"XPlat Code Coverage;Format=opencover" --results-directory $testResultsDir -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[FileForge*]*,[LocaleForge*]*,[StatementForge*]*,[SqliteForge*]*"
+    # Variable retirée même sur Ctrl+C : sinon les tests E2E lancés ensuite à la main écriraient encore le rapport.
+    $env:CADRAN_E2E_JS_COVERAGE = $jsCoverageReport
+    try {
+        dotnet test --no-build --configuration Release --logger "trx" --collect:"XPlat Code Coverage;Format=opencover" --results-directory $testResultsDir -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[FileForge*]*,[LocaleForge*]*,[StatementForge*]*,[SqliteForge*]*"
+    }
+    finally {
+        Remove-Item Env:CADRAN_E2E_JS_COVERAGE -ErrorAction SilentlyContinue
+    }
     Assert-LastExitCode "One or more tests failed."
 
     # 5b. Update scripts shipped in the release archives (not covered by dotnet test)

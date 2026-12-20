@@ -109,7 +109,7 @@ sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 
 Todas las dependencias se restauran automáticamente desde GitHub Packages mediante el archivo `nuget.config` incluido.
 
-Para ejecutar la verificación de calidad completa (formateo, compilación Release, pruebas unitarias y de arquitectura con cobertura OpenCover, y Quality Gate de SonarQube):
+Para ejecutar la verificación de calidad completa (formateo, compilación Release, pruebas unitarias y de arquitectura con cobertura OpenCover, pruebas E2E con Playwright que también miden la cobertura del JavaScript de `wwwroot/js`, y Quality Gate de SonarQube):
 ```powershell
 .\verify.ps1
 ```

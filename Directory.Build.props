@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <!-- Les tests ne s'exécutent plus sous le dépôt : la racine leur est transmise par métadonnée d'assembly. -->
-  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests')) or $(MSBuildProjectName.EndsWith('.Tests.E2E'))">
     <AssemblyMetadata Include="RepositoryRoot" Value="$(MSBuildThisFileDirectory)" />
     <Compile Include="$(MSBuildThisFileDirectory)tests/Shared/RepositoryPaths.cs" Link="Shared/RepositoryPaths.cs" />
   </ItemGroup>

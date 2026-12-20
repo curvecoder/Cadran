@@ -41,12 +41,7 @@ public abstract class E2ETestBase(AppWebTestFixture webFixture, PlaywrightFixtur
     {
         if (_page is not null)
         {
-            var context = _page.Context;
-            await _page.CloseAsync();
-            if (context is not null)
-            {
-                await context.CloseAsync();
-            }
+            await PlaywrightFixture.ClosePageAsync(_page);
             _page = null;
         }
     }

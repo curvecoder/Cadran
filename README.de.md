@@ -109,7 +109,7 @@ sudo -u cadran /opt/cadran/Cadran --urls http://0.0.0.0:5000
 
 Alle Abhängigkeiten werden automatisch über NuGet aus GitHub Packages mit der beiliegenden `nuget.config` geladen.
 
-Um die vollständige Qualitätsprüfung auszuführen (Formatierung, Release-Build, Unit- und Architekturtests mit OpenCover-Abdeckung sowie SonarQube Quality Gate):
+Um die vollständige Qualitätsprüfung auszuführen (Formatierung, Release-Build, Unit- und Architekturtests mit OpenCover-Abdeckung, Playwright-E2E-Tests, die auch die Abdeckung des JavaScripts in `wwwroot/js` messen, sowie SonarQube Quality Gate):
 ```powershell
 .\verify.ps1
 ```
