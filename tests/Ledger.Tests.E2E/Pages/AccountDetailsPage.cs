@@ -124,6 +124,12 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     public Task OpenQuickRuleAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "rule");
 
+    /// <summary>Ouvre la modale de ventilation de l'opération par le menu « ⋯ ».</summary>
+    public Task OpenSplitAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "split");
+
+    /// <summary>Montant total de l'opération affiché dans la modale de ventilation.</summary>
+    public ILocator SplitTotalAmount => Page.GetByTestId("split-total-amount");
+
     public Task OpenQuickRecurringAsync(Guid transactionId) => ChooseRowActionAsync(transactionId, "recurring");
 
     /// <summary>Enregistre la règle, ferme l'alerte de confirmation et attend le rechargement de la page.</summary>

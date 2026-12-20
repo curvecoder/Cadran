@@ -1573,8 +1573,13 @@ var currentSplitTotalAmount = 0;
 var currentSplitTxId = null;
 var splitCurrencySymbol = '€';
 
+// Même règle que les montants rendus par le serveur : la culture de la page fixe les séparateurs et la place du symbole,
+// le symbole reste celui du compte et les centimes sont toujours affichés. EUR ne sert qu'à obtenir ce modèle :
+// le code du compte n'est pas transmis à Intl, qui afficherait « $US » ou refuserait un code mal formé.
 function formatSplitCurrency(amount) {
-    return (amount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + splitCurrencySymbol;
+    var culture = transactionOperationsConfig.numberCulture || undefined;
+    var parts = new Intl.NumberFormat(culture, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).formatToParts(amount || 0);
+    return parts.map(function (part) { return part.type === 'currency' ? splitCurrencySymbol : part.value; }).join('');
 }
 
 function openSplitModal(txId) {

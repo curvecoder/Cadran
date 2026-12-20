@@ -151,6 +151,7 @@
     }
     <script>
         window.transactionOperationsConfig = {
+            numberCulture: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(System.Globalization.CultureInfo.CurrentCulture.Name)),
             scriptTexts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(operationsScriptTexts)),
             availableMerchants: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableMerchants.Select(m => new { id = m.Id.ToString(), name = m.Name, defaultCategoryId = m.DefaultCategoryId?.ToString() }))),
             splitCategoryOptionsHtml: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(splitCategoriesHtmlStr)),

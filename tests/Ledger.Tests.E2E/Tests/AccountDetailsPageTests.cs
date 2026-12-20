@@ -73,6 +73,47 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
     }
 
     [Fact]
+    public async Task Split_WhenInterfaceIsInEnglish_FormatsAmountsInEnglish()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "QUINCAILLERIE E2E");
+        await Page.GotoAsync($"{BaseUrl}/SetLanguage?culture=en&returnUrl=%2F");
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.OpenSplitAsync(ids[0]);
+
+        // Assert
+        await Expect(page.SplitTotalAmount).ToHaveTextAsync("-€10.00");
+    }
+
+    [Fact]
+    public async Task Split_WhenAccountIsInDollars_ShowsTheSameSymbolAsTheTable()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var ids = await SeedDebitsOfTodayAsync(email, accountId, "LIBRAIRIE DOLLARS E2E");
+        await SeedForUserAsync(email, async (db, _) =>
+        {
+            var account = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == accountId);
+            account.Currency = "USD";
+            await db.SaveChangesAsync();
+        });
+        var page = new AccountDetailsPage(Page);
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Act
+        await page.OpenSplitAsync(ids[0]);
+
+        // Assert
+        await Expect(page.SplitTotalAmount).ToHaveTextAsync("-10,00 $");
+    }
+
+    [Fact]
     public async Task QuickRule_WhenTransactionAlreadyMatchesRule_EditsThatRuleInsteadOfCreatingOne()
     {
         // Arrange
