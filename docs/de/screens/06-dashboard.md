@@ -30,10 +30,12 @@ Das **Finanz-Dashboard** ist die Steuerzentrale von Cadran. Es präsentiert Ihr 
 
 Die vier oberen Karten berechnen Ihren Finanzstatus in Echtzeit:
 
-- **Nettovermögen**: Gesamtsaldo über alle Konten (liquide Mittel + Anlagen - Verbindlichkeiten).
+- **Nettovermögen**: Liquide Mittel + Anlagen - Verbindlichkeiten, je Währung.
 - **Liquide Mittel**: Sofort verfügbares Guthaben auf Giro- und Bargeldkonten.
 - **Ersparnisse & Anlagen**: Gesamtwert von Sparkonten, Festgeldern und Wertpapierdepots.
 - **Schulden & Verbindlichkeiten**: Ausstehende Salden auf Kreditkarten, Überziehungen oder Darlehen.
+
+Werden Ihre Konten in mehreren Währungen geführt, zeigt jede Karte einen Betrag pro Währung, beginnend mit der Währung mit den meisten Konten. Cadran rechnet nicht zwischen Währungen um.
 
 ---
 

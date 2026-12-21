@@ -3,6 +3,21 @@
 @{
     ViewData["Title"] = Localizer["Dashboard.Title"];
     Layout = "_Layout";
+
+    // Les comptes peuvent être tenus dans plusieurs devises : sans taux de change, chaque devise a son propre total plutôt qu'une somme fausse.
+    void RenderTotals(Func<Ledger.Features.Accounts.Services.CurrencyTotalsDto, decimal> amountOf, string colorClass, string testId)
+    {
+        if (Model.Dashboard.TotalsByCurrency.Count == 0)
+        {
+            <div class="h3 fw-bold mt-1 @colorClass" data-testid="@testId">@(0m.ToCurrency())</div>
+            return;
+        }
+
+        foreach (var totals in Model.Dashboard.TotalsByCurrency)
+        {
+            <div class="h3 fw-bold mt-1 @colorClass" data-testid="@testId">@(amountOf(totals).ToCurrency(totals.Currency))</div>
+        }
+    }
 }
 
 <div class="container-fluid py-3">
@@ -31,7 +46,7 @@
             <div class="card shadow-sm border-0 border-start border-primary border-4">
                 <div class="card-body">
                     <span class="text-muted small fw-semibold text-uppercase">@Localizer["Dashboard.NetWorth"]</span>
-                    <div class="h3 fw-bold mt-1 text-primary">@Model.Dashboard.TotalNetWorth.ToString("C2")</div>
+                    @{ RenderTotals(t => t.NetWorth, "text-primary", "net-worth-amount"); }
                     <span class="small text-muted"><i class="bi bi-bank me-1"></i> @Localizer["Dashboard.NetWorthDesc"]</span>
                 </div>
             </div>
@@ -40,7 +55,7 @@
             <div class="card shadow-sm border-0 border-start border-success border-4">
                 <div class="card-body">
                     <span class="text-muted small fw-semibold text-uppercase">@Localizer["Dashboard.LiquidAssets"]</span>
-                    <div class="h3 fw-bold mt-1 text-success">@Model.Dashboard.TotalLiquidAssets.ToString("C2")</div>
+                    @{ RenderTotals(t => t.LiquidAssets, "text-success", "liquid-assets-amount"); }
                     <span class="small text-muted"><i class="bi bi-wallet2 me-1"></i> @Localizer["Dashboard.LiquidAssetsDesc"]</span>
                 </div>
             </div>
@@ -49,7 +64,7 @@
             <div class="card shadow-sm border-0 border-start border-info border-4">
                 <div class="card-body">
                     <span class="text-muted small fw-semibold text-uppercase">@Localizer["Dashboard.Savings"]</span>
-                    <div class="h3 fw-bold mt-1 text-info">@Model.Dashboard.TotalSavings.ToString("C2")</div>
+                    @{ RenderTotals(t => t.Savings, "text-info", "savings-amount"); }
                     <span class="small text-muted"><i class="bi bi-graph-up-arrow me-1"></i> @Localizer["Dashboard.SavingsDesc"]</span>
                 </div>
             </div>
@@ -58,7 +73,7 @@
             <div class="card shadow-sm border-0 border-start border-danger border-4">
                 <div class="card-body">
                     <span class="text-muted small fw-semibold text-uppercase">@Localizer["Dashboard.Debts"]</span>
-                    <div class="h3 fw-bold mt-1 text-danger">@Model.Dashboard.TotalDebts.ToString("C2")</div>
+                    @{ RenderTotals(t => t.Debts, "text-danger", "debts-amount"); }
                     <span class="small text-muted"><i class="bi bi-credit-card-2-front me-1"></i> @Localizer["Dashboard.DebtsDesc"]</span>
                 </div>
             </div>

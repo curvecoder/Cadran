@@ -70,7 +70,8 @@ public sealed class AccountBalanceService(
 
         var summaries = new List<AccountBalanceSummaryDto>();
 
-        var totals = new NetWorthTotals();
+        // Sans taux de change, additionner des soldes de devises différentes donnerait un total faux : chaque devise a ses propres totaux.
+        var totalsByCurrency = new Dictionary<string, NetWorthTotals>(StringComparer.Ordinal);
 
         var typeIds = accounts
             .Select(a => a.CustomAccountTypeId)
@@ -91,10 +92,24 @@ public sealed class AccountBalanceService(
 
             summaries.Add(summary);
 
+            var currency = account.Currency.ToUpperInvariant();
+            if (!totalsByCurrency.TryGetValue(currency, out var totals))
+            {
+                totals = new NetWorthTotals();
+                totalsByCurrency.Add(currency, totals);
+            }
+
             totals.Add(account, balances.Current);
         }
 
-        return new DashboardSummaryDto(totals.NetWorth, totals.Liquid, totals.Savings, totals.Debts, summaries);
+        // La devise qui compte le plus de comptes vient en premier : c'est en général celle du foyer.
+        var currencyTotals = totalsByCurrency
+            .OrderByDescending(entry => entry.Value.AccountCount)
+            .ThenBy(entry => entry.Key, StringComparer.Ordinal)
+            .Select(entry => entry.Value.ToDto(entry.Key))
+            .ToList();
+
+        return new DashboardSummaryDto(currencyTotals, summaries);
     }
 
     public async Task<decimal> CalculateBalanceAtDateAsync(Guid accountId, DateTime targetDate, CancellationToken cancellationToken = default)

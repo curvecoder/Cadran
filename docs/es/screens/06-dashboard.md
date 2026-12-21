@@ -30,10 +30,12 @@ El **Panel Financiero** es el centro de control de Cadran. Muestra su patrimonio
 
 Las cuatro tarjetas superiores calculan su posición en tiempo real:
 
-- **Patrimonio Neto**: Saldo total consolidado (activos líquidos + inversiones - pasivos).
+- **Patrimonio Neto**: Activos líquidos + inversiones - pasivos, por divisa.
 - **Activos Líquidos**: Fondos disponibles de inmediato en cuentas corrientes y efectivo.
 - **Ahorro e Inversiones**: Valor total de libretas de ahorro, depósitos a plazo y carteras de valores.
 - **Deudas y Compromisos**: Importe total adeudado en tarjetas de crédito de pago aplazado o préstamos.
+
+Si sus cuentas usan varias divisas, cada tarjeta muestra un importe por divisa, empezando por la que tiene más cuentas. Cadran no convierte entre divisas.
 
 ---
 

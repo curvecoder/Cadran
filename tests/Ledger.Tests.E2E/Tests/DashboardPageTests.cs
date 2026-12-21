@@ -1,6 +1,9 @@
 using AwesomeAssertions;
+using Ledger.Features.Accounts.Entities;
 using Ledger.Tests.E2E.Infrastructure;
 using Ledger.Tests.E2E.Pages;
+using Microsoft.EntityFrameworkCore;
+using static Microsoft.Playwright.Assertions;
 
 namespace Ledger.Tests.E2E.Tests;
 
@@ -9,8 +12,30 @@ namespace Ledger.Tests.E2E.Tests;
 /// </summary>
 [Collection(E2ETestCollection.Name)]
 public sealed class DashboardPageTests(AppWebTestFixture webFixture, PlaywrightFixture playwrightFixture)
-    : E2ETestBase(webFixture, playwrightFixture)
+    : AuthenticatedE2ETestBase(webFixture, playwrightFixture)
 {
+    [Fact]
+    public async Task DashboardPage_WhenAccountsHaveDifferentCurrencies_ShowsOneNetWorthPerCurrency()
+    {
+        // Arrange
+        var email = await RegisterAndSignInAsync();
+        var euroAccountId = await CreateAccountAndGetIdAsync();
+        await SeedForUserAsync(email, async (db, userId) =>
+        {
+            var euroAccount = await db.BankAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == euroAccountId);
+            euroAccount.InitialBalance = 100m;
+            db.BankAccounts.Add(new BankAccount { Id = Guid.NewGuid(), UserId = userId, BankId = euroAccount.BankId, Name = "US Checking E2E", InitialBalance = 50m, Currency = "USD" });
+            await db.SaveChangesAsync();
+        });
+        var dashboardPage = new DashboardPage(Page);
+
+        // Act
+        await dashboardPage.NavigateAsync(BaseUrl);
+
+        // Assert
+        await Expect(dashboardPage.NetWorthAmounts).ToHaveTextAsync(["100,00 €", "50,00 $"]);
+    }
+
     [Fact]
     public async Task DashboardPage_WhenAuthenticatedUserAccessesAccounts_DisplaysKpiCardsAndEmptyState()
     {

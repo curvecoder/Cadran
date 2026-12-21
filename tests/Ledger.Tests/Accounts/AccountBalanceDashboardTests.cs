@@ -51,7 +51,64 @@ public sealed class AccountBalanceDashboardTests : IDisposable
         summary.ClearedBalance.Should().Be(1300m);
         summary.PendingBalance.Should().Be(-20m);
         summary.BankName.Should().Be("BNP Paribas");
-        dashboard.TotalLiquidAssets.Should().Be(1280m);
+        var totals = dashboard.TotalsByCurrency.Should().ContainSingle().Subject;
+        totals.LiquidAssets.Should().Be(1280m);
+    }
+
+    [Fact]
+    public async Task GetDashboardSummaryAsync_WhenAccountsHaveDifferentCurrencies_TotalsEachCurrencySeparatelyWithMostUsedFirst()
+    {
+        // Arrange
+        var euros = NewAccount("Courant", AccountType.Checking, 100m);
+        var dollars = NewAccount("US Checking", AccountType.Checking, 50m);
+        dollars.Currency = "USD";
+        var dollarSavings = NewAccount("US Savings", AccountType.Savings, 20m);
+        dollarSavings.Currency = "USD";
+        _context.BankAccounts.AddRange(euros, dollars, dollarSavings);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var dashboard = await _service.GetDashboardSummaryAsync();
+
+        // Assert
+        dashboard.TotalsByCurrency.Should().Equal(
+            new CurrencyTotalsDto("USD", 70m, 50m, 20m, 0m),
+            new CurrencyTotalsDto("EUR", 100m, 100m, 0m, 0m));
+    }
+
+    [Fact]
+    public async Task GetDashboardSummaryAsync_WhenCurrenciesHaveSameAccountCount_OrdersThemByUppercaseCode()
+    {
+        // Arrange
+        var dollars = NewAccount("US Checking", AccountType.Checking, 50m);
+        dollars.Currency = "USD";
+        var euros = NewAccount("Courant", AccountType.Checking, 100m);
+        euros.Currency = "eur";
+        _context.BankAccounts.AddRange(dollars, euros);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var dashboard = await _service.GetDashboardSummaryAsync();
+
+        // Assert
+        dashboard.TotalsByCurrency.Select(t => t.Currency).Should().Equal("EUR", "USD");
+    }
+
+    [Fact]
+    public async Task GetDashboardSummaryAsync_WhenCurrencyCodesDifferInCase_GroupsThemTogether()
+    {
+        // Arrange
+        var upper = NewAccount("Courant", AccountType.Checking, 100m);
+        var lower = NewAccount("Livret", AccountType.Savings, 30m);
+        lower.Currency = "eur";
+        _context.BankAccounts.AddRange(upper, lower);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var dashboard = await _service.GetDashboardSummaryAsync();
+
+        // Assert
+        dashboard.TotalsByCurrency.Should().Equal(new CurrencyTotalsDto("EUR", 130m, 100m, 30m, 0m));
     }
 
     [Fact]
@@ -65,10 +122,11 @@ public sealed class AccountBalanceDashboardTests : IDisposable
 
         var dashboard = await _service.GetDashboardSummaryAsync();
 
-        dashboard.TotalLiquidAssets.Should().Be(80m);
-        dashboard.TotalDebts.Should().Be(160m);
-        dashboard.TotalSavings.Should().Be(0m);
-        dashboard.TotalNetWorth.Should().Be(-80m);
+        var totals = dashboard.TotalsByCurrency.Should().ContainSingle().Subject;
+        totals.LiquidAssets.Should().Be(80m);
+        totals.Debts.Should().Be(160m);
+        totals.Savings.Should().Be(0m);
+        totals.NetWorth.Should().Be(-80m);
     }
 
     [Fact]
@@ -91,10 +149,11 @@ public sealed class AccountBalanceDashboardTests : IDisposable
 
         var dashboard = await _service.GetDashboardSummaryAsync();
 
-        dashboard.TotalDebts.Should().Be(900m);
-        dashboard.TotalLiquidAssets.Should().Be(170m);
-        dashboard.TotalSavings.Should().Be(5000m);
-        dashboard.TotalNetWorth.Should().Be(4270m);
+        var totals = dashboard.TotalsByCurrency.Should().ContainSingle().Subject;
+        totals.Debts.Should().Be(900m);
+        totals.LiquidAssets.Should().Be(170m);
+        totals.Savings.Should().Be(5000m);
+        totals.NetWorth.Should().Be(4270m);
     }
 
     [Fact]

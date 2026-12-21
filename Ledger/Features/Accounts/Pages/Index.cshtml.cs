@@ -8,7 +8,7 @@ namespace Ledger.Features.Accounts.Pages;
 [Authorize]
 public class IndexModel(IAccountBalanceService balanceService) : PageModel
 {
-    public DashboardSummaryDto Dashboard { get; set; } = new(0, 0, 0, 0, new List<AccountBalanceSummaryDto>());
+    public DashboardSummaryDto Dashboard { get; set; } = new([], []);
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken = default)
     {

@@ -9,10 +9,13 @@ public sealed class DashboardPage(IPage page) : BasePage(page)
 {
     private ILocator PageTitle => Page.Locator("h1.h3");
     private ILocator Subtitle => Page.Locator("p.text-muted.small");
-    private ILocator NetWorthValue => Page.Locator(".card:has-text('PATRIMOINE') .h3, .card:has-text('NET WORTH') .h3");
-    private ILocator LiquidAssetsValue => Page.Locator(".card:has-text('DISPONIBLE') .h3, .card:has-text('LIQUID') .h3");
-    private ILocator SavingsValue => Page.Locator(".card:has-text('ÉPARGNE') .h3, .card:has-text('SAVINGS') .h3");
-    private ILocator DebtsValue => Page.Locator(".card:has-text('DETTES') .h3, .card:has-text('DEBTS') .h3");
+    private ILocator NetWorthValue => NetWorthAmounts.First;
+    private ILocator LiquidAssetsValue => Page.GetByTestId("liquid-assets-amount").First;
+    private ILocator SavingsValue => Page.GetByTestId("savings-amount").First;
+    private ILocator DebtsValue => Page.GetByTestId("debts-amount").First;
+
+    /// <summary>Montants du patrimoine net, un par devise des comptes actifs.</summary>
+    public ILocator NetWorthAmounts => Page.GetByTestId("net-worth-amount");
     private ILocator AccountsHeading => Page.Locator("h2.h5");
     private ILocator EmptyAccountsCard => Page.Locator(".card:has-text('Aucun compte bancaire'), .card:has-text('No bank account')");
     private ILocator NewAccountButton => Page.Locator("a.btn-primary[href='/Accounts/CreateAccount']");

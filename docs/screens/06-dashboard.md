@@ -30,10 +30,12 @@ The **Financial Dashboard** is the command center of Cadran. It displays your ag
 
 The top cards calculate your balance in real time:
 
-- **Net Worth**: Total balance across all accounts (liquid assets + investments - liabilities).
+- **Net Worth**: Liquid assets + investments - liabilities, per currency.
 - **Liquid Assets**: Immediately accessible funds from checking accounts and cash wallets.
 - **Savings & Investments**: Total value of passbook accounts, term deposits, and investment portfolios.
 - **Debts & Liabilities**: Total outstanding balances on deferred credit cards, loans, or overdrafts.
+
+When your accounts use several currencies, each card shows one amount per currency, with the currency used by the most accounts first. Cadran does not convert between currencies.
 
 ---
 

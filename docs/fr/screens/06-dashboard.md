@@ -30,10 +30,12 @@ Le **Tableau de Bord Financier** constitue la tour de contrôle de Cadran. Il pr
 
 Les quatre cartes supérieures calculent en temps réel votre situation patrimoniale :
 
-- **Patrimoine Net** : Solde total consolidé de tous les comptes (actifs liquides + placements - dettes).
+- **Patrimoine Net** : Actifs liquides + placements - dettes, par devise.
 - **Liquidités** : Fonds immédiatement disponibles sur vos comptes courants et espèces.
 - **Épargne & Placements** : Valeur totale de vos livrets, comptes à terme et portefeuilles d'investissement.
 - **Dettes & Engagements** : Montant total dû sur vos cartes à débit différé, découverts et emprunts.
+
+Si vos comptes sont tenus dans plusieurs devises, chaque carte affiche un montant par devise, celle qui compte le plus de comptes en premier. Cadran ne convertit pas d'une devise à l'autre.
 
 ---
 

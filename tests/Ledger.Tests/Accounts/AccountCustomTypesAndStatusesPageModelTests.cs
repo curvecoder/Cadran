@@ -372,7 +372,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
     [Fact]
     public async Task AccountsIndexModel_OnGetAsync_LoadsDashboard()
     {
-        var summary = new DashboardSummaryDto(1500m, 3000m, 1500m, 0.5m, new List<AccountBalanceSummaryDto>());
+        var summary = new DashboardSummaryDto([new CurrencyTotalsDto("EUR", 1500m, 3000m, 1500m, 0.5m)], new List<AccountBalanceSummaryDto>());
         _mockBalanceService.Setup(s => s.GetDashboardSummaryAsync(It.IsAny<CancellationToken>())).ReturnsAsync(summary);
 
         var model = new Ledger.Features.Accounts.Pages.IndexModel(_mockBalanceService.Object);
@@ -380,7 +380,7 @@ public sealed class AccountCustomTypesAndStatusesPageModelTests : IDisposable
         var result = await model.OnGetAsync();
 
         result.Should().BeOfType<PageResult>();
-        model.Dashboard.TotalNetWorth.Should().Be(1500m);
+        model.Dashboard.TotalsByCurrency.Should().ContainSingle().Which.NetWorth.Should().Be(1500m);
     }
 
     #endregion

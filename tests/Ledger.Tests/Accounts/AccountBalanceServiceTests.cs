@@ -179,11 +179,12 @@ public sealed class AccountBalanceServiceTests : IDisposable
         dashboard.Accounts.Should().NotContain(a => a.AccountId == archivedAccount.Id);
         dashboard.Accounts.Should().HaveCount(3);
 
-        dashboard.TotalLiquidAssets.Should().Be(2000m);
-        dashboard.TotalSavings.Should().Be(15000m);
-        dashboard.TotalDebts.Should().Be(300m);
+        var totals = dashboard.TotalsByCurrency.Should().ContainSingle().Subject;
+        totals.LiquidAssets.Should().Be(2000m);
+        totals.Savings.Should().Be(15000m);
+        totals.Debts.Should().Be(300m);
         // NetWorth = TotalLiquid (2000) + TotalSavings (15000) - TotalDebts (300) = 16700
-        dashboard.TotalNetWorth.Should().Be(16700m);
+        totals.NetWorth.Should().Be(16700m);
     }
 
     [Fact]

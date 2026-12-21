@@ -21,13 +21,22 @@ public record AccountBalanceSummaryDto(
     AccountCategoryGroup? CustomCategoryGroup = null);
 
 /// <summary>
+/// Totaux du patrimoine dans une devise : seuls les comptes tenus dans cette devise y contribuent.
+/// </summary>
+/// <param name="Currency">Code ISO 4217 des comptes cumulés.</param>
+/// <param name="NetWorth">Liquidités plus épargne moins dettes.</param>
+/// <param name="LiquidAssets">Total des liquidités.</param>
+/// <param name="Savings">Total de l'épargne et des placements.</param>
+/// <param name="Debts">Total des dettes, exprimé en valeur positive.</param>
+public record CurrencyTotalsDto(string Currency, decimal NetWorth, decimal LiquidAssets, decimal Savings, decimal Debts);
+
+/// <summary>
 /// Synthèse financière globale du patrimoine de l'utilisateur.
 /// </summary>
+/// <param name="TotalsByCurrency">Totaux par devise, la plus représentée en premier ; vide sans compte actif.</param>
+/// <param name="Accounts">Soldes des comptes actifs, triés par nom.</param>
 public record DashboardSummaryDto(
-    decimal TotalNetWorth,
-    decimal TotalLiquidAssets,
-    decimal TotalSavings,
-    decimal TotalDebts,
+    IReadOnlyList<CurrencyTotalsDto> TotalsByCurrency,
     IReadOnlyList<AccountBalanceSummaryDto> Accounts);
 
 /// <summary>
