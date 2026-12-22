@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Ledger.Features.Accounts.Entities;
+using Ledger.Features.Accounts.Services;
 using Ledger.Features.Categories.Entities;
 using Ledger.Features.Recurring.Entities;
 using Ledger.Features.RulesEngine.Entities;
@@ -126,6 +127,67 @@ public sealed class AccountDetailsPageTests(AppWebTestFixture webFixture, Playwr
 
         // Assert
         await Expect(page.StatusButton(ids[0])).ToHaveTextAsync("Cleared");
+    }
+
+    [Fact]
+    public async Task NavigateAsync_WhenWindowIs1024PixelsWide_HasNoHorizontalScroll()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var page = new AccountDetailsPage(Page);
+        await Page.SetViewportSizeAsync(1024, 768);
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        (await page.HasHorizontalOverflowAsync()).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ExpensesKpi_WhenAccountHasNoDebit_ShowsZeroWithoutMinusSign()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var page = new AccountDetailsPage(Page);
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        await Expect(page.ExpensesKpi).ToHaveTextAsync("0,00 €");
+    }
+
+    [Fact]
+    public async Task FiltersAppliedBadge_WhenAccountOpensOnDefaultPeriod_IsHidden()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var page = new AccountDetailsPage(Page);
+
+        // Act
+        await page.NavigateAsync(BaseUrl, accountId);
+
+        // Assert
+        await Expect(page.FiltersAppliedBadge).ToBeHiddenAsync();
+    }
+
+    [Fact]
+    public async Task FiltersAppliedBadge_WhenAnotherPeriodIsChosen_IsShown()
+    {
+        // Arrange
+        await RegisterAndSignInAsync();
+        var accountId = await CreateAccountAndGetIdAsync();
+        var page = new AccountDetailsPage(Page);
+
+        // Act
+        await page.NavigateWithPeriodAsync(BaseUrl, accountId, BudgetPeriodCalculator.LastMonth);
+
+        // Assert
+        await Expect(page.FiltersAppliedBadge).ToBeVisibleAsync();
     }
 
     [Fact]

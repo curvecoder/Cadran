@@ -164,6 +164,24 @@ public sealed class TransactionsPageFilteringTests : IDisposable
         model.ActiveFilterCriteriaCount.Should().Be(unfiltered.ActiveFilterCriteriaCount + 1);
     }
 
+    [Theory]
+    [InlineData(BudgetPeriodCalculator.CurrentMonth, false)]
+    [InlineData(BudgetPeriodCalculator.LastMonth, true)]
+    public async Task OnGetAsync_WhenSalaryMonthStartsOn25th_CountsOnlyANonDefaultPeriodAsFilter(string requestedPeriod, bool expected)
+    {
+        // Arrange
+        _mockUiSettings.Setup(u => u.GetDefaultPeriodAsync(It.IsAny<CancellationToken>())).ReturnsAsync(BudgetPeriodCalculator.CurrentMonth);
+        _mockUiSettings.Setup(u => u.GetSalaryMonthStartDayAsync(It.IsAny<CancellationToken>())).ReturnsAsync(25);
+        var model = CreateModel();
+        model.Period = requestedPeriod;
+
+        // Act
+        await model.OnGetAsync();
+
+        // Assert
+        model.HasActiveFilters.Should().Be(expected);
+    }
+
     [Fact]
     public async Task OnGetAsync_WithOriginFilterImport_ExcludesManualTransactions()
     {

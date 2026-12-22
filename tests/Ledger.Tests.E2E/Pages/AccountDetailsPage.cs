@@ -15,6 +15,12 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
     /// <summary>Badge du type standard d’un compte sans type personnalisé.</summary>
     public ILocator AccountTypeBadge => Page.GetByTestId("account-type-badge");
 
+    /// <summary>Total des dépenses de la période affiché dans les indicateurs du compte.</summary>
+    public ILocator ExpensesKpi => Page.GetByTestId("kpi-expenses");
+
+    /// <summary>Badge signalant qu'au moins un filtre choisi restreint la liste.</summary>
+    public ILocator FiltersAppliedBadge => Page.GetByTestId("filters-applied-badge");
+
     public ManualEntryComponent ManualEntry { get; } = new(page);
 
     public ILocator SearchTermInput => Page.GetByPlaceholder("Libellé, référence, note...");
@@ -298,6 +304,10 @@ public sealed class AccountDetailsPage(IPage page) : BasePage(page)
 
     /// <summary>Liste de choix de la période du filtre.</summary>
     public ILocator PeriodSelect => Page.GetByLabel("Période", new() { Exact = true });
+
+    /// <summary>Ouvre le compte sur la période dont le code est donné.</summary>
+    public Task<IResponse?> NavigateWithPeriodAsync(string baseUrl, Guid accountId, string periodCode) =>
+        Page.GotoAsync($"{baseUrl}/Accounts/Details/{accountId}?Period={periodCode}");
 
     /// <summary>Date de début de la période personnalisée, remplie par le choix d'une période.</summary>
     public ILocator StartDateInput => Page.Locator("#startDateInput");

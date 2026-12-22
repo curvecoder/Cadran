@@ -11,4 +11,10 @@ public abstract class BasePage(IPage page)
     /// Instance Playwright de la page courante.
     /// </summary>
     protected IPage Page { get; } = page ?? throw new ArgumentNullException(nameof(page));
+
+    /// <summary>
+    /// Indique si la page est plus large que la fenêtre, ce qui fait apparaître une barre de défilement horizontale.
+    /// </summary>
+    public Task<bool> HasHorizontalOverflowAsync() =>
+        Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
 }

@@ -5,6 +5,7 @@
     "LocalDataNotice": "Données isolées & persistées en local"
   },
   "Nav": {
+    "MenuToggle": "Ouvrir le menu",
     "Accounts": "Comptes",
     "Transactions": "Opérations",
     "Categories": "Catégories",

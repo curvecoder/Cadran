@@ -578,7 +578,7 @@
                     {
                         <span class="text-muted me-2">@Localizer["Reports.PivotBalance"] :</span>
                         <span class="@(Model.PivotResult.GrandTotal >= 0 ? "text-success" : "text-danger")">
-                            @FormatSigned(Model.PivotResult.GrandTotal, "C2", culture)
+                            @SignedAmountFormatter.Format(Model.PivotResult.GrandTotal, "C2", culture)
                         </span>
                     }
                     else if (!pivotIsAverage)
@@ -685,7 +685,7 @@
                                                     }
                                                     else
                                                     {
-                                                        <span class="@(isCredit ? "text-success" : "text-dark")">@(isCredit ? "+" : "-") @Math.Abs(val).ToString("N2", culture)</span>
+                                                        <span class="@(isCredit ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(isCredit, val, "N2", culture)</span>
                                                     }
                                                     @if (hasAnomaly)
                                                     {
@@ -709,7 +709,7 @@
                                             else
                                             {
                                                 var rowIsCredit = IsCreditRowTotal(row, pivotByCategory, Model.PivotQuery.FlowFilter);
-                                                <span class="@(rowIsCredit ? "text-success" : "text-dark")">@(rowIsCredit ? "+" : "-") @Math.Abs(row.RowTotal).ToString("C2", culture)</span>
+                                                <span class="@(rowIsCredit ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(rowIsCredit, row.RowTotal, "C2", culture)</span>
                                             }
                                         </td>
 
@@ -789,7 +789,7 @@
                                                             }
                                                             else
                                                             {
-                                                                <span class="@(subIsCredit ? "text-success" : "text-dark")">@(subIsCredit ? "+" : "-") @Math.Abs(subVal).ToString("N2", culture)</span>
+                                                                <span class="@(subIsCredit ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(subIsCredit, subVal, "N2", culture)</span>
                                                             }
                                                             @if (subHasAnomaly)
                                                             {
@@ -811,7 +811,7 @@
                                                     }
                                                     else
                                                     {
-                                                        <span class="@(sub.IsIncome ? "text-success" : "text-dark")">@(sub.IsIncome ? "+" : "-") @Math.Abs(sub.RowTotal).ToString("C2", culture)</span>
+                                                        <span class="@(sub.IsIncome ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(sub.IsIncome, sub.RowTotal, "C2", culture)</span>
                                                     }
                                                 </td>
 
@@ -862,7 +862,7 @@
                                                                     }
                                                                     else
                                                                     {
-                                                                        <span class="@(thirdIsCredit ? "text-success" : "text-dark")">@(thirdIsCredit ? "+" : "-") @Math.Abs(thirdVal).ToString("N2", culture)</span>
+                                                                        <span class="@(thirdIsCredit ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(thirdIsCredit, thirdVal, "N2", culture)</span>
                                                                     }
                                                                     @if (thirdHasAnomaly)
                                                                     {
@@ -884,7 +884,7 @@
                                                             }
                                                             else
                                                             {
-                                                                <span class="@(third.IsIncome ? "text-success" : "text-dark")">@(third.IsIncome ? "+" : "-") @Math.Abs(third.RowTotal).ToString("C2", culture)</span>
+                                                                <span class="@(third.IsIncome ? "text-success" : "text-dark")">@SignedAmountFormatter.Format(third.IsIncome, third.RowTotal, "C2", culture)</span>
                                                             }
                                                         </td>
 
@@ -944,7 +944,7 @@
                                             <td class="text-end px-2 py-2 font-monospace @(signedValue >= 0 ? "text-success" : "text-dark")" data-testid="@($"{footer.TestId}-{colKey}")">
                                                 @if (signedValue != 0)
                                                 {
-                                                    <span>@FormatSigned(signedValue, "N2", culture)</span>
+                                                    <span>@SignedAmountFormatter.Format(signedValue, "N2", culture)</span>
                                                 }
                                                 else
                                                 {
@@ -953,12 +953,12 @@
                                             </td>
                                         }
                                         <td class="text-end px-3 py-2 font-monospace fs-6 @totalClass" data-testid="@($"{footer.TestId}-total")">
-                                            <span>@FormatSigned(footer.Total, "C2", culture)</span>
+                                            <span>@SignedAmountFormatter.Format(footer.Total, "C2", culture)</span>
                                         </td>
                                         <td class="text-end px-2 py-2 font-monospace text-dark">
                                             @if (pivotIsSum)
                                             {
-                                                <span>@FormatSigned(footer.Total / footerColsCount, "C2", culture)</span>
+                                                <span>@SignedAmountFormatter.Format(footer.Total / footerColsCount, "C2", culture)</span>
                                             }
                                         </td>
                                         <td class="text-center px-2 py-2 font-monospace">@(isBalanceRow || pivotIsAverage ? "" : "100%")</td>
@@ -1312,12 +1312,6 @@
             PivotFlowFilter.DebitsOnly => false,
             _ => row.RowTotal >= 0
         };
-    }
-
-    public static string FormatSigned(decimal value, string format, CultureInfo culture)
-    {
-        var sign = value >= 0 ? "+" : "-";
-        return $"{sign} {Math.Abs(value).ToString(format, culture)}";
     }
 
     public static string GetHeatmapBackground(decimal value, decimal grandTotal)

@@ -111,8 +111,7 @@ public abstract partial class TransactionOperationsPageModelBase(
     protected bool HasBaseActiveFilters =>
         !string.IsNullOrWhiteSpace(SearchTerm) ||
         CategoryId.HasValue ||
-        StartDate.HasValue ||
-        EndDate.HasValue ||
+        HasChosenDates ||
         Type.HasValue ||
         Origin.HasValue ||
         (AmountValue.HasValue && !string.IsNullOrWhiteSpace(AmountOperator)) ||
@@ -127,12 +126,34 @@ public abstract partial class TransactionOperationsPageModelBase(
             if (CategoryId.HasValue) count++;
             if (Type.HasValue) count++;
             if (Origin.HasValue) count++;
-            if (StartDate.HasValue || EndDate.HasValue) count++;
+            if (HasChosenDates) count++;
             if (AmountValue.HasValue && !string.IsNullOrWhiteSpace(AmountOperator)) count++;
             if (!string.IsNullOrWhiteSpace(RuleFilter) && !string.Equals(RuleFilter, "all", StringComparison.Ordinal)) count++;
             if (!string.IsNullOrWhiteSpace(RecurringFilter) && !string.Equals(RecurringFilter, "all", StringComparison.Ordinal)) count++;
             return count;
         }
+    }
+
+    // Les dates de la période par défaut sont posées à chaque ouverture : ce ne sont pas des filtres choisis par l'utilisateur.
+    private bool HasChosenDates => (StartDate.HasValue || EndDate.HasValue) && !IsDefaultPeriod;
+
+    private bool IsDefaultPeriod { get; set; }
+
+    /// <summary>
+    /// Fixe la période affichée à partir de la demande ou, à défaut, de la période par défaut des réglages.
+    /// </summary>
+    /// <param name="defaultPeriod">Code de la période par défaut des réglages.</param>
+    /// <param name="salaryMonthStartDay">Jour de début du mois salarial.</param>
+    protected void ApplyPeriod(string defaultPeriod, int salaryMonthStartDay = 1)
+    {
+        // Le jour est lu une seule fois : si minuit passait entre les deux calculs, la période par défaut passerait pour un filtre.
+        var today = LocalToday;
+        var resolved = BudgetPeriodCalculator.ResolvePeriod(Period, StartDate, EndDate, defaultPeriod, salaryMonthStartDay, today);
+        var byDefault = BudgetPeriodCalculator.ResolvePeriod(null, null, null, defaultPeriod, salaryMonthStartDay, today);
+        StartDate = resolved.StartDate;
+        EndDate = resolved.EndDate;
+        Period = resolved.Period;
+        IsDefaultPeriod = resolved.StartDate == byDefault.StartDate && resolved.EndDate == byDefault.EndDate;
     }
 
     // Retourne la période par défaut ; fixe aussi la taille de page effective (50 si le réglage est absent) et l'affichage des centimes.

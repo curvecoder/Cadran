@@ -168,8 +168,8 @@
                                                     <a href="/Categories/CreateOrEdit/@sub.Id" class="small text-muted text-decoration-none hover-primary" title="@Localizer["Categories.Edit"]">
                                                         @Localizer["Categories.Edit"]
                                                     </a>
-                                                    <form method="post" asp-page-handler="Delete" asp-route-id="@sub.Id" class="d-inline" onsubmit="return confirm('@string.Format(Localizer["Categories.DeleteSubConfirm"], subName)');">
-                                                        <button type="submit" class="btn btn-link p-0 small text-danger text-decoration-none" title="@Localizer["Categories.Delete"]">
+                                                    <form method="post" asp-page-handler="Delete" asp-route-id="@sub.Id" class="d-inline small" onsubmit="return confirm('@string.Format(Localizer["Categories.DeleteSubConfirm"], subName)');">
+                                                        <button type="submit" class="btn btn-link btn-text-size p-0 align-baseline text-danger text-decoration-none" title="@Localizer["Categories.Delete"]">
                                                             @Localizer["Categories.Delete"]
                                                         </button>
                                                     </form>

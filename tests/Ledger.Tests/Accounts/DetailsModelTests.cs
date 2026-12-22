@@ -212,6 +212,59 @@ public sealed class DetailsModelTests : IDisposable
         result.Should().BeOfType<NotFoundResult>();
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(BudgetPeriodCalculator.CurrentMonth)]
+    public async Task OnGetAsync_WhenPeriodIsTheDefaultOne_HasNoActiveFilters(string? requestedPeriod)
+    {
+        // Arrange
+        _mockUiSettings.Setup(u => u.GetDefaultPeriodAsync(It.IsAny<CancellationToken>())).ReturnsAsync(BudgetPeriodCalculator.CurrentMonth);
+        var model = CreateModel();
+        model.Period = requestedPeriod;
+
+        // Act
+        await model.OnGetAsync(_bankAccountId);
+
+        // Assert
+        model.HasActiveFilters.Should().BeFalse();
+        model.ActiveFilterCriteriaCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task OnGetAsync_WhenCustomDatesEqualTheDefaultPeriod_HasNoActiveFilters()
+    {
+        // Arrange
+        _mockUiSettings.Setup(u => u.GetDefaultPeriodAsync(It.IsAny<CancellationToken>())).ReturnsAsync(BudgetPeriodCalculator.CurrentMonth);
+        var byDefault = CreateModel();
+        await byDefault.OnGetAsync(_bankAccountId);
+        var model = CreateModel();
+        model.Period = BudgetPeriodCalculator.Custom;
+        model.StartDate = byDefault.StartDate;
+        model.EndDate = byDefault.EndDate;
+
+        // Act
+        await model.OnGetAsync(_bankAccountId);
+
+        // Assert
+        model.HasActiveFilters.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task OnGetAsync_WhenAnotherPeriodIsChosen_HasOneActiveFilter()
+    {
+        // Arrange
+        _mockUiSettings.Setup(u => u.GetDefaultPeriodAsync(It.IsAny<CancellationToken>())).ReturnsAsync(BudgetPeriodCalculator.CurrentMonth);
+        var model = CreateModel();
+        model.Period = BudgetPeriodCalculator.LastMonth;
+
+        // Act
+        await model.OnGetAsync(_bankAccountId);
+
+        // Assert
+        model.HasActiveFilters.Should().BeTrue();
+        model.ActiveFilterCriteriaCount.Should().Be(1);
+    }
+
     [Fact]
     public async Task OnPostDeleteTransactionAsync_WhenInvoked_RemovesTransaction()
     {

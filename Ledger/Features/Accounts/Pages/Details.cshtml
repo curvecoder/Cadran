@@ -296,7 +296,8 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <div class="text-muted small text-truncate" style="font-size: 0.70rem; text-transform: uppercase; letter-spacing: 0.5px;">@Localizer["Accounts.Expenses"]</div>
-                            <div class="fw-bold text-danger mt-0" style="font-size: 1.05rem;">-@Model.TotalFilteredDebits.ToCurrency(currency, Model.ShowKpiCents)</div>
+                            @* Le signe vient du calcul et non du texte : sans dépense, le total reste « 0,00 » au lieu de « -0,00 ». *@
+                            <div class="fw-bold text-danger mt-0" style="font-size: 1.05rem;" data-testid="kpi-expenses">@((0m - Model.TotalFilteredDebits).ToCurrency(currency, Model.ShowKpiCents))</div>
                         </div>
                         <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-2 d-none d-sm-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
                             <i class="bi bi-arrow-down-right" style="font-size: 0.85rem;"></i>
@@ -364,7 +365,7 @@
                     }
                     @if (Model.HasActiveFilters)
                     {
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" data-testid="filters-applied-badge">
                             <i class="bi bi-funnel me-1"></i>@Localizer["Accounts.FiltersApplied"]
                         </span>
                     }

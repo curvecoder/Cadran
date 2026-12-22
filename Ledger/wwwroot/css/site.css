@@ -29,3 +29,8 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Un bouton placé à côté d'un lien de texte garde la taille du texte qui l'entoure : la classe .btn impose sinon sa propre taille de police. */
+.btn.btn-text-size {
+  font-size: inherit;
+}
