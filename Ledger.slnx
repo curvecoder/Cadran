@@ -4,6 +4,9 @@
     <Project Path="tests/Ledger.Tests.E2E/Ledger.Tests.E2E.csproj" />
     <Project Path="tests/Cadran.Launcher.Tests/Cadran.Launcher.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Cadran.ReleaseTraces/Cadran.ReleaseTraces.csproj" />
+  </Folder>
   <Project Path="Ledger/Ledger.csproj" />
   <Project Path="Cadran.Launcher/Cadran.Launcher.csproj" />
 </Solution>

@@ -46,6 +46,9 @@ try {
     # update-cadran lit ce fichier pour connaître la version installée sans lancer le binaire.
     Set-Content -Path (Join-Path $winPublishDir "VERSION") -Value $Version -Encoding ASCII -NoNewline
 
+    # A release names no folder of the machine that built it: the check stops the run before any archive is written.
+    & "$PSScriptRoot/Assert-ReleaseTraces.ps1" -Folder $winPublishDir
+
     $winZip = Join-Path $DistDir "Cadran-$Version-win-x64.zip"
     Write-Host "Creating $winZip ..." -ForegroundColor Yellow
     Compress-Archive -Path "$winPublishDir\*" -DestinationPath $winZip -CompressionLevel Optimal
@@ -63,6 +66,7 @@ try {
         "-c", "Release",
         "-r", "linux-x64",
         "--self-contained", "true",
+        "-p:CadranRelease=true",
         "-p:PublishSingleFile=true",
         "-p:IncludeNativeLibrariesForSelfExtract=true",
         "-o", $linuxPublishDir
@@ -75,6 +79,8 @@ try {
     Copy-Item "LICENSE" (Join-Path $linuxPublishDir "LICENSE") -Force
     Copy-Item "scripts/update-cadran.sh" (Join-Path $linuxPublishDir "update-cadran.sh") -Force
     [System.IO.File]::WriteAllText((Join-Path $linuxPublishDir "VERSION"), $Version)
+
+    & "$PSScriptRoot/Assert-ReleaseTraces.ps1" -Folder $linuxPublishDir
 
     $linuxTar = Join-Path $DistDir "Cadran-$Version-linux-x64.tar.gz"
     Write-Host "Creating $linuxTar ..." -ForegroundColor Yellow

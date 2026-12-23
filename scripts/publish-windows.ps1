@@ -33,7 +33,8 @@ try {
     New-Item -ItemType Directory -Path $backupsDir -Force | Out-Null
 
     Write-Step "2. Publishing Cadran server engine (into app/ subfolder)"
-    $publishArgs = @("publish", "Ledger/Ledger.csproj", "-c", $Configuration, "-r", "win-x64", "-o", $appTargetDir)
+    # CadranRelease maps the source and build folders to /_/ and /_build/ in binaries and debug files (Directory.Build.props).
+    $publishArgs = @("publish", "Ledger/Ledger.csproj", "-c", $Configuration, "-r", "win-x64", "-o", $appTargetDir, "-p:CadranRelease=true")
     if ($SelfContained) {
         $publishArgs += "--self-contained"
         $publishArgs += "-p:PublishSingleFile=true"
@@ -50,6 +51,7 @@ try {
         "publish", "Cadran.Launcher/Cadran.Launcher.csproj",
         "-c", $Configuration,
         "-r", "win-x64",
+        "-p:CadranRelease=true",
         "-p:PublishSingleFile=true",
         "-p:IncludeNativeLibrariesForSelfExtract=true",
         "-o", $tempLauncherDir
