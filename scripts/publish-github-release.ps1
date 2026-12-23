@@ -68,8 +68,8 @@ We are excited to announce the release of **Cadran $Tag**!
 Cadran is a modern, local-first, privacy-first personal finance, budget tracking, and wealth management platform built on ASP.NET Core 9, C# 12, Entity Framework Core, and Encrypted SQLite (SQLCipher).
 
 ### What's New in $Tag
-- **Fixes**: the end-to-end test suite now runs on its own temporary database instead of a shared file that grew with every run (the suite took 18 minutes instead of about one). No change to the application itself.
-- **Documentation**: new guide 25 (English and French) for matching manual entries with imported transactions, with screenshots.
+- **Build**: the release files no longer hold the folders of the machine that built them. The packaging script checks every staged file before writing an archive. Earlier releases were removed for that reason, and their tags remain.
+- **Frameworks**: StatementForge 1.1.2, SqliteForge 1.1.3 and LocaleForge 1.1.2, packed the same way. No change to the application itself.
 
 ### Key Features
 - **Local-First & Privacy-First**: 100% data sovereignty. All records stored locally in encrypted SQLite (`cadran.db`). Zero telemetry, zero external scrapers.
